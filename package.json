@@ -1,0 +1,15 @@
+{
+  "name": "memoless",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "check:w": "node scripts/check-w-transfer.mjs",
+    "lint": "node --check scripts/check-w-transfer.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
