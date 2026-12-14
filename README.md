@@ -13,7 +13,7 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 | Piece | State |
 | --- | --- |
 | Pay a `W…` address and read the invoice id back from the event | **Done**, verified on testnet (below) |
-| `memoless` Soroban contract (invoices, cancel, withdraw, refund) | Not started |
+| `memoless` Soroban contract (invoices, cancel, withdraw, refund) | **Done**: 15 tests, deployed on testnet (below) |
 | Reconciler (paid, partial, overpaid, unknown id, no id) | Not started |
 | Invoice page and dashboard | Not started |
 | One-command demo | Not started |
@@ -36,6 +36,38 @@ A payment straight to the `C…` address, with no id, has only the amount as dat
 | 0.5 XLM to the contract, no id (`npm run check:w`) | [`2f1898c1…`](https://stellar.expert/explorer/testnet/tx/2f1898c122532507a81811b94b783f0863fbb5feee7876148abd84b03d81cf48) | none |
 
 Receiver contract used for this check: `CD63HHHLMRTDI22C7OIBUY7LVJXPGF2YAVY7PZAMASTXL3SB5HCNNGRJ` (testnet).
+
+## The contract
+
+`contracts/memoless` (Rust, soroban-sdk 30). The business deploys it and is its owner.
+
+| Function | Who | What |
+| --- | --- | --- |
+| `__constructor(owner)` | deployer | Sets the owner |
+| `create_invoice(id, amount, token, due)` | owner | Records what invoice `id` expects. Errors: id already used, amount not positive, due date not in the future |
+| `cancel_invoice(id)` | owner | Marks it cancelled. Payments to its address still arrive and can be refunded |
+| `refund(id, to, amount)` | owner | Sends the invoice's token back, for an overpayment or a payment to a cancelled invoice |
+| `withdraw(token, to, amount)` | owner | Moves collected funds out; also how a payment with an unknown id or no id goes back |
+| `invoice(id)`, `owner()` | anyone | Reads |
+
+The contract does not run when it is paid and never marks an invoice as paid: it can't see who paid. Settlement comes from the reconciler reading the token's events. Funds only leave with the owner's signature.
+
+Each write emits an event (`invoice_created`, `invoice_cancelled`, `refunded`, `withdrawn`) with the id as a topic.
+
+Testnet deployment (14 Dec 2026):
+
+| | |
+| --- | --- |
+| Contract | `CA3D7KKVKTMZLHOP2E7LR6TC2ZCXVJM7LZL56UXVU7FP5CEP6COKJWSI` |
+| Wasm hash | `a9f4203390c43446f31fc3f9cacf33f5f68b14057fcbeb70edc875d8637cf67f` |
+| First invoice | [`3527f5ee…`](https://stellar.expert/explorer/testnet/tx/3527f5eea6648ebc4b7a8cc6e93a10114cd57de1e89e63600e74e402b0406dbe) |
+
+Build and test:
+
+```bash
+cargo test --package memoless
+stellar contract build --package memoless   # stellar-cli 30+
+```
 
 ## How to run the check
 
