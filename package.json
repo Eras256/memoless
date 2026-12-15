@@ -4,12 +4,22 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "check:w": "node scripts/check-w-transfer.mjs",
-    "lint": "node --check scripts/check-w-transfer.mjs"
+    "build": "tsc",
+    "lint": "tsc --noEmit && node --check scripts/check-w-transfer.mjs",
+    "test": "tsc && node --test dist/*.test.js",
+    "reconcile": "tsc && node dist/cli.js",
+    "demo": "tsc && node dist/demo.js",
+    "check:w": "node scripts/check-w-transfer.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
   }
 }

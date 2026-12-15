@@ -14,9 +14,9 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 | --- | --- |
 | Pay a `W…` address and read the invoice id back from the event | **Done**, verified on testnet (below) |
 | `memoless` Soroban contract (invoices, cancel, withdraw, refund) | **Done**: 15 tests, deployed on testnet (below) |
-| Reconciler (paid, partial, overpaid, unknown id, no id) | Not started |
-| Invoice page and dashboard | Not started |
-| One-command demo | Not started |
+| Reconciler (paid, partial, overpaid, unknown id, no id) | **Done**: 12 tests, ran on testnet (below) |
+| Invoice page and dashboard | In progress (`app/`) |
+| One-command demo (`npm run demo`) | **Done**, last run below |
 
 ## What we verified on testnet (14 Dec 2026)
 
@@ -36,6 +36,48 @@ A payment straight to the `C…` address, with no id, has only the amount as dat
 | 0.5 XLM to the contract, no id (`npm run check:w`) | [`2f1898c1…`](https://stellar.expert/explorer/testnet/tx/2f1898c122532507a81811b94b783f0863fbb5feee7876148abd84b03d81cf48) | none |
 
 Receiver contract used for this check: `CD63HHHLMRTDI22C7OIBUY7LVJXPGF2YAVY7PZAMASTXL3SB5HCNNGRJ` (testnet).
+
+## Run the demo
+
+Needs Node 22.12+ and internet. No keys, no Rust, nothing to configure.
+
+```bash
+npm install
+npm run demo
+```
+
+It funds two new testnet accounts with Friendbot (a business and a customer), deploys the business's own Memoless contract from the wasm already on testnet, creates invoices 1001-1004, cancels 1004, and has the customer pay. Then it reconciles, the owner refunds what the reconciler says, and it reconciles again. It saves every hash to `demo-output/last-run.json`.
+
+Last run (14 Dec 2026), contract [`CD6QPNKB…W3NE`](https://stellar.expert/explorer/testnet/contract/CD6QPNKBEUCIH6YPNLM4GSPFHSY2JGQQEBELBYL5HQUB4LUYGTNOW3NE):
+
+| Case | Paid to | Transaction | Reconciler says |
+| --- | --- | --- | --- |
+| Invoice 1001, 10 XLM, paid 10 | its `W…` | [`da799678…`](https://stellar.expert/explorer/testnet/tx/da7996786f4011ec121ccb7f77522a51c43de37d4cb741f80bd812da2a84c189) | `paid` |
+| Invoice 1002, 10 XLM, paid 4 | its `W…` | [`d2ce4df6…`](https://stellar.expert/explorer/testnet/tx/d2ce4df6b2454595116abd370630615fb4188b81ce383f292338102b6ab01b12) | `partial`, 6 missing |
+| Invoice 1003, 10 XLM, paid 13 | its `W…` | [`519ad55f…`](https://stellar.expert/explorer/testnet/tx/519ad55f49eee3a0474d3fb32942e9fd6ffb62e0ac55c57ed62d96167c586f22) | `overpaid`, refund 3 |
+| Invoice 1004 cancelled, paid 5 | its `W…` | [`3f991353…`](https://stellar.expert/explorer/testnet/tx/3f99135320015747f51ac5c3f5711f6cbdb1acf54b0643c939150009deaed5b2) | `cancelled_paid`, refund 5 |
+| Id 9999, no invoice, paid 2 | a `W…` with id 9999 | [`72c4bac7…`](https://stellar.expert/explorer/testnet/tx/72c4bac717ac214316b664614782db2501943b6656e71f3b46180cf9dddb8268) | `unknown_id` |
+| No id, paid 1 | the plain `C…` | [`23af0069…`](https://stellar.expert/explorer/testnet/tx/23af0069361e62fcacdbb1c3d7c57a811cfcb0f764745a9722334171161a3c19) | `no_id` |
+| Owner refunds 3 on 1003 | `refund` | [`91bf7ded…`](https://stellar.expert/explorer/testnet/tx/91bf7ded5b9da87f502a7232a922527efad7287aacf8206043e46323af2c7a94) | 1003 becomes `paid` |
+| Owner refunds 5 on 1004 | `refund` | [`37d879ec…`](https://stellar.expert/explorer/testnet/tx/37d879ec26e7d6841636936fa44ff2b316dd1823ed955d8c3ce51c177afdee39) | 1004 becomes `cancelled` |
+| Owner returns the 3 unmatched XLM | `withdraw` | [`97791749…`](https://stellar.expert/explorer/testnet/tx/9779174971b01feb54353e51a9b85ee3ccd98c523b084c709e7c9b1ce282e98e) | listed under `withdrawn` |
+
+## The reconciler
+
+`npm run reconcile -- --contract C... [--start-ledger N] [--tokens C1,C2] [--json]`
+
+It rebuilds the invoices from the contract's own events, reads every `transfer` of the invoices' tokens whose `to` is the contract (one RPC filter per token), and groups payments by `to_muxed_id`.
+
+| Status | Meaning |
+| --- | --- |
+| `open` | Nothing paid yet |
+| `partial` | Paid less than the amount; `missing` says how much |
+| `paid` | Paid exactly, after refunds |
+| `overpaid` | Paid more; `to refund` says how much |
+| `cancelled_paid` | Paid after it was cancelled; refund it |
+| `cancelled` | Cancelled, nothing left to refund |
+
+Payments it can't match are listed apart: `unknown_id` (a `W…` id with no invoice), `no_id` (paid to the plain `C…`) and `wrong_token` (right id, other token). The matching itself is a pure function (`src/reconcile.ts`) with 12 tests: `npm test`.
 
 ## The contract
 
@@ -79,6 +121,23 @@ STELLAR_SECRET=S... RECEIVER=C... INVOICE_ID=1001 npm run check:w
 ```
 
 It sends 1 XLM to the invoice's `W…` address and 0.5 XLM straight to the contract, then prints both transfer events.
+
+## Real or simulated
+
+| | |
+| --- | --- |
+| Network | Stellar **testnet** only |
+| Money | Testnet XLM from Friendbot. The contract takes any token (USDC included), but the demo bills in XLM so it runs with no faucet or trustline |
+| Payments, refunds, events | Real testnet transactions, linked above |
+| Customer and business | Fresh accounts created by the demo; not real people |
+| Payment page | In progress |
+
+## Limits
+
+- The contract can't see payments, so it can't block a payment to a cancelled invoice or refund on its own. The reconciler reports, the owner signs the refund.
+- Stellar RPC keeps events for 120,960 ledgers, about 7 days (testnet `getHealth`, 14 Dec 2026). Run the reconciler at least weekly, or point it at an RPC or indexer with longer history.
+- `withdraw` isn't tied to a payment, so returned unknown-id or no-id payments still show as unmatched; the withdrawal is listed next to them.
+- Amounts in the tables are shown with 7 decimals (XLM and SAC tokens).
 
 ## Stack
 
