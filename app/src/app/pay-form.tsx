@@ -1,29 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  NETWORK_PASSPHRASE,
-  buildPayment,
-  explorerTxUrl,
-  isInvoiceAddress,
-  submitSigned,
-} from "@/lib/stellar";
-
-type Kit = typeof import("@creit.tech/stellar-wallets-kit/sdk").StellarWalletsKit;
-
-// The wallets kit touches the DOM, so it is loaded in the browser only.
-async function loadKit(): Promise<Kit> {
-  const [{ StellarWalletsKit }, { defaultModules }, { Networks }] = await Promise.all([
-    import("@creit.tech/stellar-wallets-kit/sdk"),
-    import("@creit.tech/stellar-wallets-kit/modules/utils"),
-    import("@creit.tech/stellar-wallets-kit/types"),
-  ]);
-  StellarWalletsKit.init({ modules: defaultModules(), network: Networks.TESTNET });
-  return StellarWalletsKit;
-}
+import { useEffect, useState, type FormEvent } from "react";
+import { buildPayment, explorerTxUrl, isInvoiceAddress, submitSigned } from "@/lib/stellar";
+import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 
 export default function PayForm() {
-  const kitRef = useRef<Promise<Kit> | null>(null);
   const [address, setAddress] = useState<string | null>(null);
   const [destination, setDestination] = useState("");
   const [amount, setAmount] = useState("1");
@@ -32,21 +13,21 @@ export default function PayForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    kitRef.current ??= loadKit();
+    void getKit();
+    // A payment link can fill in the invoice address and amount: /?to=W…&amount=10
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get("to");
+    const preset = params.get("amount");
+    if (to) setDestination(to);
+    if (preset) setAmount(preset);
   }, []);
-
-  function kit(): Promise<Kit> {
-    kitRef.current ??= loadKit();
-    return kitRef.current;
-  }
 
   async function connect() {
     setError(null);
     try {
-      const { address: connected } = await (await kit()).authModal();
-      setAddress(connected);
+      setAddress(await connectWallet());
     } catch (e) {
-      setError(messageOf(e, "Could not connect the wallet."));
+      setError(errorMessage(e, "Could not connect the wallet."));
     }
   }
 
@@ -62,13 +43,9 @@ export default function PayForm() {
     setBusy(true);
     try {
       const unsigned = await buildPayment(address, destination, amount);
-      const { signedTxXdr } = await (await kit()).signTransaction(unsigned, {
-        networkPassphrase: NETWORK_PASSPHRASE,
-        address,
-      });
-      setHash(await submitSigned(signedTxXdr));
+      setHash(await submitSigned(await signWithWallet(unsigned, address)));
     } catch (e) {
-      setError(messageOf(e, "The payment did not go through."));
+      setError(errorMessage(e, "The payment did not go through."));
     } finally {
       setBusy(false);
     }
@@ -128,10 +105,3 @@ export default function PayForm() {
   );
 }
 
-function messageOf(e: unknown, fallback: string): string {
-  if (e instanceof Error && e.message) return e.message;
-  if (typeof e === "object" && e !== null && "message" in e && typeof e.message === "string") {
-    return e.message;
-  }
-  return fallback;
-}
