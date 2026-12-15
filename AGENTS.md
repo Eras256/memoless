@@ -8,6 +8,8 @@ How to install and run this repo.
 - Reconcile any Memoless contract: `npm run reconcile -- --contract C... [--start-ledger N] [--json]`.
 - Tests: `npm test` (reconciler) and `cargo test --package memoless` (contract, Rust stable).
 - Build the contract: `stellar contract build --package memoless` (stellar-cli 30+).
+- Payment page (testnet): `cd app && npm install && npm run dev`, then open http://localhost:3000.
+  It needs a browser wallet set to testnet. `npm run build` in `app/` builds it.
 - Day-1 check: `STELLAR_SECRET=S... RECEIVER=C... INVOICE_ID=1001 npm run check:w` (a funded testnet secret).
 - Optional environment: `RPC_URL` (default testnet RPC), `MEMOLESS_WASM_HASH`, `MEMOLESS_CONTRACT`, `START_LEDGER`.
 
