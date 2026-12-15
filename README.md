@@ -6,6 +6,8 @@ A business that bills in USDC on Stellar usually receives every payment in one a
 
 What a missing memo costs is written in wallets' own help pages. LOBSTR's support page, for example: if the destination needs a memo and none is sent, "your money will not be returned to LOBSTR and won’t be visible on your exchange account automatically" ([LOBSTR support](https://lobstr.freshdesk.com/support/solutions/articles/151000001167-i-forgot-to-specify-memo-for-transaction), modified 26 Apr 2024).
 
+Stellar's own docs say memos "were previously used to differentiate between individual accounts in a pooled account - something we used muxed accounts for now" ([Operations and Transactions](https://developers.stellar.org/docs/learn/fundamentals/transactions/operations-and-transactions)).
+
 Since Protocol 30 (CAP-84), a contract can be paid at a `W…` address: the contract id plus a 64-bit number. Memoless gives each invoice its own `W…` address and reconciles payments from the token's transfer events, so the customer just pays the address.
 
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
@@ -142,6 +144,10 @@ It sends 1 XLM to the invoice's `W…` address and 0.5 XLM straight to the contr
 - Stellar RPC keeps events for 120,960 ledgers, about 7 days (testnet `getHealth`, 14 Dec 2026). Run the reconciler at least weekly, or point it at an RPC or indexer with longer history.
 - `withdraw` isn't tied to a payment, so returned unknown-id or no-id payments still show as unmatched; the withdrawal is listed next to them.
 - Amounts in the tables are shown with 7 decimals (XLM and SAC tokens).
+
+## Wallets
+
+Varial (formerly Freighter) can send to `W…` addresses: [stellar/freighter#3047](https://github.com/stellar/freighter/pull/3047) ("support muxed contract (W) destinations") and #3049 (history) are in every release since 5.52.0, including 5.54.0 (checked against the release tags on 14 Dec 2026). Per that PR, only SAC transfers accept `W…` (XLM, USDC and other classic assets), and the memo field is disabled because the id travels in the address. A payment from the page signed in Varial is still to be recorded here.
 
 ## Stack
 
