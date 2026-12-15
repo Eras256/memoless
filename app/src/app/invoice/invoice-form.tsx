@@ -70,7 +70,9 @@ export default function InvoiceForm() {
         amountXlm: amount,
         due: dueSeconds(due),
       });
-      const link = `${window.location.origin}/?${new URLSearchParams({
+      // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
+      const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const link = `${window.location.origin}${base}/?${new URLSearchParams({
         to: created.address,
         amount: amount.trim(),
       })}`;
