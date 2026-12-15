@@ -153,6 +153,7 @@ Varial (formerly Freighter) can send to `W…` addresses: [stellar/freighter#304
 
 - `@stellar/stellar-sdk` 17.5.0 (`encodeMuxedContractAddress`, `addSacTransferOperation`). 16.x rejects `W…` addresses.
 - stellar-cli 30.0.1 and soroban-sdk 30 for the contract.
+- Payment and invoice pages in `app/`: Next.js 16.5.1, `@creit.tech/stellar-wallets-kit` 2.8.0 for the browser wallet, and `qrcode` 1.5.4 (MIT) for the invoice QR.
 
 ## References
 
