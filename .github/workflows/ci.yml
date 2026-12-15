@@ -25,4 +25,12 @@ jobs:
           targets: wasm32v1-none
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --package memoless
-      - run: cargo build --package memoless --target wasm32v1-none --release
+      # soroban-sdk 30 only builds a contract through stellar-cli 30+.
+      - name: Install stellar-cli 30.0.1
+        run: |
+          f=stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          curl -sSLO "https://github.com/stellar/stellar-cli/releases/download/v30.0.1/$f"
+          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  $f" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin" && tar xzf "$f" -C "$HOME/.local/bin" stellar
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: stellar contract build --package memoless
