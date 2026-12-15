@@ -93,3 +93,11 @@ test('invoices come back sorted by id', () => {
   const r = reconcile([inv(30, 1), inv(2, 1), inv(10, 1)], []);
   assert.deepEqual(r.invoices.map((x) => x.id), ['2', '10', '30']);
 });
+
+import { cursorLedger } from './chain.js';
+
+test('cursorLedger reads the ledger from a getEvents cursor', () => {
+  // Real cursor from testnet: ledger 6253909 ends the scanned range.
+  assert.equal(cursorLedger('0026860338922127359-4294967295'), 6253909);
+  assert.equal(cursorLedger('0026829067265245183-4294967295'), 6246628);
+});

@@ -8,17 +8,42 @@ const PAGE = 1000;
 
 type EventFilter = { type: 'contract'; contractIds: string[]; topics?: string[][] };
 
+/** Ledger a getEvents cursor points at (the high 32 bits of its TOID). */
+export function cursorLedger(cursor: string): number {
+  const toid = cursor.split('-')[0] ?? '0';
+  return Number(BigInt(toid) >> 32n);
+}
+
+// RPC refuses ranges that cost too much ("request exceeded processing limit
+// threshold"), and a cursor can't be combined with endLedger. So: walk the
+// range in windows with startLedger/endLedger; if a window fills a page, keep
+// going with the cursor and drop what falls past the window. Halve the window
+// when RPC refuses it.
+const isTooBig = (e: unknown) => /processing limit|exceeded/i.test(String((e as { message?: string })?.message ?? e));
+
 async function allEvents(server: rpc.Server, filters: EventFilter[], startLedger: number) {
   const out: rpc.Api.EventResponse[] = [];
-  let cursor: string | undefined;
-  for (;;) {
-    const res = cursor
-      ? await server.getEvents({ cursor, filters, limit: PAGE })
-      : await server.getEvents({ startLedger, filters, limit: PAGE });
-    out.push(...res.events);
-    if (res.events.length < PAGE) return out;
-    cursor = res.cursor;
+  const latest = (await server.getLatestLedger()).sequence;
+  let from = startLedger;
+  let size = 10_000;
+  while (from <= latest) {
+    const to = Math.min(from + size, latest + 1);
+    try {
+      const inWindow = (e: rpc.Api.EventResponse) => e.ledger < to;
+      let res = await server.getEvents({ startLedger: from, endLedger: to, filters, limit: PAGE });
+      const found = res.events.filter(inWindow);
+      while (res.events.length === PAGE && res.cursor && cursorLedger(res.cursor) < to) {
+        res = await server.getEvents({ cursor: res.cursor, filters, limit: PAGE });
+        found.push(...res.events.filter(inWindow));
+      }
+      out.push(...found);
+      from = to;
+    } catch (e) {
+      if (!isTooBig(e) || size <= 100) throw e;
+      size = Math.floor(size / 2);
+    }
   }
+  return out;
 }
 
 const native = (v: Parameters<typeof scValToNative>[0]): unknown => scValToNative(v);

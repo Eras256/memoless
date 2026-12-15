@@ -4,6 +4,8 @@
 
 A business that bills in USDC on Stellar usually receives every payment in one account or contract and relies on the customer typing the right memo to know who paid. A transaction that calls a contract can't carry a memo at all. When the memo is missing or wrong, someone reconciles the payment by hand.
 
+What a missing memo costs is written in wallets' own help pages. LOBSTR's support page, for example: if the destination needs a memo and none is sent, "your money will not be returned to LOBSTR and won’t be visible on your exchange account automatically" ([LOBSTR support](https://lobstr.freshdesk.com/support/solutions/articles/151000001167-i-forgot-to-specify-memo-for-transaction), modified 26 Apr 2024).
+
 Since Protocol 30 (CAP-84), a contract can be paid at a `W…` address: the contract id plus a 64-bit number. Memoless gives each invoice its own `W…` address and reconciles payments from the token's transfer events, so the customer just pays the address.
 
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
@@ -76,6 +78,8 @@ It rebuilds the invoices from the contract's own events, reads every `transfer` 
 | `overpaid` | Paid more; `to refund` says how much |
 | `cancelled_paid` | Paid after it was cancelled; refund it |
 | `cancelled` | Cancelled, nothing left to refund |
+
+Without `--start-ledger` it reads everything RPC still keeps (about 7 days), in windows of up to 10,000 ledgers, halving a window when RPC says it costs too much; that takes a minute or two on testnet. Pass `--start-ledger` with a ledger just before the contract was deployed to make it fast.
 
 Payments it can't match are listed apart: `unknown_id` (a `W…` id with no invoice), `no_id` (paid to the plain `C…`) and `wrong_token` (right id, other token). The matching itself is a pure function (`src/reconcile.ts`) with 12 tests: `npm test`.
 
