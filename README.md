@@ -41,6 +41,10 @@ A payment straight to the `C…` address, with no id, has only the amount as dat
 
 Receiver contract used for this check: `CD63HHHLMRTDI22C7OIBUY7LVJXPGF2YAVY7PZAMASTXL3SB5HCNNGRJ` (testnet).
 
+## Try it in the browser
+
+Payment page, testnet only: https://eras256.github.io/memoless/ (deployed by `.github/workflows/pages.yml` from `main`). Set your wallet to Testnet and fund it with Friendbot first.
+
 ## Run the demo
 
 Needs Node 22.12+ and internet. No keys, no Rust, nothing to configure.
