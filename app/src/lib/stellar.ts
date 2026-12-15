@@ -27,13 +27,13 @@ export function xlmToStroops(input: string): string {
   const value = input.trim();
   const match = /^(\d+)(?:\.(\d{1,7}))?$/.exec(value);
   if (!match) {
-    throw new Error("Escribe un monto en XLM, con hasta 7 decimales.");
+    throw new Error("Enter an amount in XLM, with up to 7 decimals.");
   }
   const whole = match[1] ?? "0";
   const fraction = (match[2] ?? "").padEnd(7, "0");
   const stroops = BigInt(whole) * 10_000_000n + BigInt(fraction);
   if (stroops <= 0n) {
-    throw new Error("El monto tiene que ser mayor que cero.");
+    throw new Error("The amount must be greater than zero.");
   }
   return stroops.toString();
 }
@@ -61,11 +61,11 @@ export async function submitSigned(signedXdr: string): Promise<string> {
   const tx = TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASE);
   const sent = await server.sendTransaction(tx);
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
-    throw new Error(`La red no aceptó la transacción (${sent.status}).`);
+    throw new Error(`The network rejected the transaction (${sent.status}).`);
   }
   const result = await server.pollTransaction(sent.hash, { attempts: 30 });
   if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    throw new Error(`La transacción ${sent.hash} terminó en ${result.status}.`);
+    throw new Error(`Transaction ${sent.hash} ended as ${result.status}.`);
   }
   return sent.hash;
 }

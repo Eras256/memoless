@@ -4,9 +4,9 @@ export default function Home() {
   return (
     <main>
       <h1>Memoless</h1>
-      <p>Paga una factura a su dirección W… en testnet. Sin memo.</p>
+      <p>Pay an invoice at its own W… address on testnet. No memo needed.</p>
       <PayForm />
-      <p className="muted">Solo testnet. Nada aquí mueve dinero real.</p>
+      <p className="muted">Testnet only. Nothing here moves real money.</p>
     </main>
   );
 }

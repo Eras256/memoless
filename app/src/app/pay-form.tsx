@@ -46,7 +46,7 @@ export default function PayForm() {
       const { address: connected } = await (await kit()).authModal();
       setAddress(connected);
     } catch (e) {
-      setError(messageOf(e, "No se pudo conectar la cartera."));
+      setError(messageOf(e, "Could not connect the wallet."));
     }
   }
 
@@ -56,7 +56,7 @@ export default function PayForm() {
     setError(null);
     setHash(null);
     if (!isInvoiceAddress(destination)) {
-      setError("La dirección tiene que ser una W… válida (contrato + id de factura).");
+      setError("Enter a valid W… address (contract + invoice id).");
       return;
     }
     setBusy(true);
@@ -68,7 +68,7 @@ export default function PayForm() {
       });
       setHash(await submitSigned(signedTxXdr));
     } catch (e) {
-      setError(messageOf(e, "El pago no se completó."));
+      setError(messageOf(e, "The payment did not go through."));
     } finally {
       setBusy(false);
     }
@@ -79,18 +79,18 @@ export default function PayForm() {
       <section>
         {address ? (
           <p>
-            Cartera (testnet): <span className="mono">{address}</span>
+            Wallet (testnet): <span className="mono">{address}</span>
           </p>
         ) : (
           <button type="button" onClick={connect}>
-            Conectar cartera
+            Connect wallet
           </button>
         )}
       </section>
 
       <form onSubmit={pay} style={{ display: "grid", gap: "1rem" }}>
         <label>
-          Dirección de la factura (W…)
+          Invoice address (W…)
           <input
             className="mono"
             value={destination}
@@ -102,7 +102,7 @@ export default function PayForm() {
           />
         </label>
         <label>
-          Monto en XLM
+          Amount (XLM)
           <input
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
@@ -111,14 +111,14 @@ export default function PayForm() {
           />
         </label>
         <button type="submit" disabled={!address || busy}>
-          {busy ? "Pagando…" : "Pagar"}
+          {busy ? "Paying…" : "Pay"}
         </button>
       </form>
 
       {error && <p className="error">{error}</p>}
       {hash && (
         <p>
-          Pagado. Transacción:{" "}
+          Paid. Transaction:{" "}
           <a className="mono" href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
             {hash}
           </a>
