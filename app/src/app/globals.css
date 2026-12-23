@@ -1253,3 +1253,71 @@ main.tool {
 .tool-step .actions button {
   flex: 1 1 14rem;
 }
+
+/* Landing toy */
+.toy {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.toy-invoice {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+}
+
+.toy-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.toy-row.is-edited {
+  outline: 3px dashed var(--orange);
+  outline-offset: 0;
+}
+
+.toy-row.is-edited::after {
+  content: "edited";
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.toy .actions button[aria-pressed="true"] {
+  background: var(--orange);
+  transform: translate(var(--press), var(--press));
+  box-shadow: none;
+}
+
+/* Pay a test invoice */
+.test-run {
+  display: grid;
+  gap: 1rem;
+}
+
+.test-run > button {
+  justify-self: start;
+}
+
+.test-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.test-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.test-steps .status-icon {
+  margin-top: 0.2em;
+}
