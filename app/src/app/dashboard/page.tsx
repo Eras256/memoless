@@ -1,4 +1,4 @@
-import DashboardView from "./dashboard-view";
+import DashboardSwitch from "./dashboard-switch";
 
 export default function Dashboard() {
   return (
@@ -10,23 +10,14 @@ export default function Dashboard() {
             Who <span className="tilt">paid?</span>
           </h1>
           <p className="lead">
-            Every invoice of your contract, with the payments next to it. Payments that match no invoice are listed
-            apart.
+            The invoices you made on this device, with what each one has received. Collect sends the money to the
+            account written in the invoice.
           </p>
         </div>
       </section>
       <section className="block block-white">
         <div className="block-inner">
-          <DashboardView />
-          <details className="details">
-            <summary>How this page reads your contract</summary>
-            <p>
-              It runs the same reconciler as <code>npm run reconcile</code>, here in your browser. It reads the
-              contract&apos;s invoice events and the token transfers to it, each with its invoice number, and matches
-              every payment to its invoice. The contract keeps the invoices; the matching happens here. Testnet keeps
-              about 7 days of events.
-            </p>
-          </details>
+          <DashboardSwitch />
         </div>
       </section>
     </main>
