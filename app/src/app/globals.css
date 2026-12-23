@@ -1390,3 +1390,22 @@ main.tool {
 .account-group {
   white-space: nowrap;
 }
+
+/* Landing: the demo video, when there is one */
+.demo-video {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+.demo-video h3 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.demo-video video {
+  width: 100%;
+  height: auto;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+  background: var(--ink);
+}

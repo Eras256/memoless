@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DemoVideo from "@/components/demo-video";
 import ForgeryToy from "@/components/forgery-toy";
 import Reveal from "@/components/reveal";
 import ShareButton from "@/components/share-button";
@@ -89,6 +90,7 @@ export default function Home() {
             invoice and collects it. The payment and the collect link to the explorer.
           </p>
           <TestRun />
+          <DemoVideo />
         </div>
       </section>
 
