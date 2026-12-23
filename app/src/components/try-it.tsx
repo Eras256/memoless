@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Mailbox, MysteryCrate, type MailboxState } from "./mailbox";
 
-// "Pay the wrong amount": the same outcomes the reconciler reports, on an example invoice for 10.
+// "Pay the wrong amount": what each amount leads to, on an example invoice for 10.
 const CHOICES: { key: string; label: string; state: MailboxState; status: string; text: string }[] = [
   { key: "4", label: "4", state: "partial", status: "Partly paid", text: "Partly paid. 6 still missing." },
   { key: "10", label: "10", state: "paid", status: "Paid", text: "Paid. Nothing to do." },
