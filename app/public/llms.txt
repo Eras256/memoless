@@ -34,6 +34,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 - Freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
 - The problem: the FBI received reports of $3,046,598,558 lost to business email compromise in 2025, in every form, not only invoices ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26).
+- Users: none yet. One developer who works with us on another project tried the pages; [their answer, good and bad](https://github.com/Eras256/memoless#what-a-first-tester-told-us), is in the README.
 - Who would pay: the business, for keeping invoices and customers in one place. This is a plan: it isn't built or tested with any business.
 
 ## Code

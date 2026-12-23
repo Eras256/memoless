@@ -254,9 +254,9 @@ export default function InvoiceForm() {
           </p>
           {result.invoice.payee.startsWith("G") && (
             <details className="details">
-              <summary>Have a website? Let new customers check your account there</summary>
+              <summary>Optional: let new customers check your account on your website</summary>
               <p>
-                Put this line in a file called <span className="mono">stellar.toml</span>, inside a folder called{" "}
+                You can get paid without this, and it may need help from whoever runs your site. Put this line in a file called <span className="mono">stellar.toml</span>, inside a folder called{" "}
                 <span className="mono">.well-known</span> on your site. If you already have that file, add your account to
                 its list.
               </p>

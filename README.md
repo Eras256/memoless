@@ -175,6 +175,36 @@ npm test
 | Asking the business's website | Run on the live site, 23 Dec 2026, with a simulated wallet: the example studio's website lists the account, the customer [pays 20 XLM](https://stellar.expert/explorer/testnet/tx/d574cea239c25f31f738e836d92248406baf50bce47af5beb72ef10ebbe28e57) and the studio's account [gets them](https://stellar.expert/explorer/testnet/tx/666cf3b2f25a7bd24ffd7be21260ede61c3d74b872c773648c922da4bae8021f). We also asked a real company's website, `circle.com`: it lists its own account and not the forger's. That was only a read. Circle has nothing to do with this project |
 | [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. An invoice in two payments was only run in Chrome with a simulated wallet, a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). |
 | Users | None yet |
+| Outside opinions | [One](#what-a-first-tester-told-us), from a developer who works with us on another project |
+
+## What a first tester told us
+
+On 23 Dec 2026 we asked @edgadafi, a developer we know, to try the pages. They aren't a customer, and they aren't neutral either: they contribute code to another open source project of ours and use it in their own product. They answered in writing, in Spanish, and said we could quote them by name. The translation is ours; their words are below.
+
+- **Would you bill with it?** "Yes, I would consider it for international USDC payments from recurring customers: removing the memo removes operating errors, and blocking account changes in email threads goes after a real risk."
+- **Has an invoice's account ever been changed on you?** They didn't remember a case.
+
+What they found confusing, and what we did:
+
+| They said | Now |
+| --- | --- |
+| The perfect forgery matches its address, which can make people "think the filter failed" | The page says why it matches, and what to do on a first payment |
+| It isn't obvious "who pays the gas of the collect", or why anyone else would send it | The pages say that the wallet that signs pays the fee, usually the business's |
+| Setting up SEP-1 on their own domain is "a high barrier" for a small business or a freelancer | Still true. The page now says it's optional and may need help |
+
+<details>
+<summary>Their words, in Spanish</summary>
+
+> **¿Qué no entendiste?** Para un cliente no técnico hay dos fricciones:
+>
+> - "Make a perfect forgery" sí coincide en dirección puede confundir al principio y hacer pensar que el filtro falló, hasta que queda claro que la primera vez depende de verificar el sitio web del negocio o llamar.
+> - "Pay before its contract exists" y "anyone can send the collect" suenan raros, no queda obvio quién paga el gas del cobro ni por qué alguien externo querría ejecutarlo. Además, pedir que una pyme o freelancer configure SEP-1 en su dominio es una barrera alta.
+>
+> **¿Cobrarías con ella? ¿Por qué?** Sí la consideraría para cobros internacionales en USDC a clientes recurrentes: eliminar el memo quita errores operativos y bloquear cambios de cuenta en hilos de correo ataca un riesgo real.
+>
+> **¿Te han cambiado la cuenta de una factura, o a alguien que conozcas?** No recuerdo, si cambian la cuenta avisan al iniciar el proceso.
+
+</details>
 
 ## What it doesn't do
 
