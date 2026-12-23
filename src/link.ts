@@ -3,8 +3,15 @@
 import { StrKey } from '@stellar/stellar-sdk';
 import { total, type Invoice } from './address.ts';
 
-const U64_MAX = 18_446_744_073_709_551_615n;
 const I128_MAX = 2n ** 127n - 1n;
+/** End of the year 9999, the last date a date field can hold. */
+const DUE_MAX = 253_402_300_799;
+// Control and invisible characters, and the ones that reverse the reading order:
+// with them, the text on screen isn't the text in the invoice.
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b\u2028-\u202e\u2060-\u2069\ufeff]/g;
+
+/** Text for an invoice, without the characters a link is refused for. */
+export const cleanText = (s: string) => s.replace(HIDDEN, '').trim();
 
 export interface InvoiceLink {
   invoice: Invoice;
@@ -31,13 +38,14 @@ export function decodeLink(text: string): InvoiceLink {
   const link = raw as Partial<InvoiceLink> | null;
   const i = link?.invoice as Partial<Invoice> | undefined;
   const text_ = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
+  const shown = (v: unknown, max: number): v is string => text_(v, max) && v !== '' && cleanText(v) === v.trim();
   const ok =
     i !== undefined && i !== null &&
     typeof link?.address === 'string' && StrKey.isValidContract(link.address) &&
-    text_(i.number, 40) && text_(i.from, 80) && text_(i.to, 80) && text_(i.concept, 400) && text_(i.secret, 128) &&
+    shown(i.number, 40) && shown(i.from, 80) && shown(i.to, 80) && shown(i.concept, 400) && text_(i.secret, 128) &&
     typeof i.token === 'string' && StrKey.isValidContract(i.token) &&
     typeof i.payee === 'string' && (StrKey.isValidEd25519PublicKey(i.payee) || StrKey.isValidContract(i.payee)) &&
-    typeof i.due === 'number' && Number.isSafeInteger(i.due) && i.due >= 0 && BigInt(i.due) <= U64_MAX &&
+    typeof i.due === 'number' && Number.isSafeInteger(i.due) && i.due >= 0 && i.due <= DUE_MAX &&
     Array.isArray(i.parts) && i.parts.length >= 1 && i.parts.length <= 12 &&
     i.parts.every((p) => typeof p === 'string' && /^[1-9]\d{0,38}$/.test(p));
   if (!ok) throw new Error('This link is not a complete invoice. Ask for it again.');

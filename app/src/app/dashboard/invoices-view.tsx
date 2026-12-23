@@ -7,7 +7,7 @@ import Link from "next/link";
 import { TESTNET_FACTORY, invoiceContract, total } from "@memoless/address.ts";
 import { oldestLedger } from "@memoless/chain.ts";
 import { decodeLink } from "@memoless/link.ts";
-import { collectOperation, readParts, readStatus, type InvoiceStatus } from "@memoless/status.ts";
+import { collectOperation, paidPerPart, readParts, readStatus, type InvoiceStatus } from "@memoless/status.ts";
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
@@ -236,9 +236,7 @@ export function Detail({
     void (async () => {
       try {
         const split = await readParts(server, invoice, read.status.contractId, await oldestLedger(server));
-        const paid = split.parts.map((p) => BigInt(p.paid));
-        const adds = paid.reduce((a, b) => a + b, 0n) === BigInt(read.status.received);
-        if (current) setParts(adds ? paid : "gone");
+        if (current) setParts(paidPerPart(split, BigInt(read.status.received)) ?? "gone");
       } catch {
         if (current) setParts("gone");
       }

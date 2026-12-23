@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { TESTNET_FACTORY, invoiceContract, type Invoice } from "@memoless/address.ts";
-import { encodeLink } from "@memoless/link.ts";
+import { cleanText, encodeLink } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
@@ -32,7 +32,7 @@ function newSecret(): string {
 }
 
 function need(value: string, label: string, max: number): string {
-  const v = value.trim();
+  const v = cleanText(value);
   if (!v) throw new Error(`Fill in ${label}.`);
   if (v.length > max) throw new Error(`${label[0]!.toUpperCase()}${label.slice(1)} can be up to ${max} characters.`);
   return v;

@@ -10,6 +10,8 @@ import {
 
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const NETWORK_PASSPHRASE = Networks.TESTNET;
+/** Seconds a payment stays valid once built. After that the network can't take it. */
+const VALID_FOR = 120;
 const EXPLORER_TX = "https://stellar.expert/explorer/testnet/tx/";
 
 const server = new rpc.Server(RPC_URL);
@@ -52,19 +54,21 @@ export async function buildPayment(
     networkPassphrase: NETWORK_PASSPHRASE,
   })
     .addSacTransferOperation(destination.trim(), asset, xlmToStroops(amountXlm))
-    .setTimeout(120)
+    .setTimeout(VALID_FOR)
     .build();
   return tx.toXDR();
 }
 
-// Sends a signed transaction and waits for the ledger to include it.
+// Sends a signed transaction and waits for the ledger to include it. It asks once a
+// second until the transaction can't enter any more: giving up earlier would turn the
+// pay button back on while the first payment can still arrive.
 export async function submitSigned(signedXdr: string): Promise<string> {
   const tx = TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASE);
   const sent = await server.sendTransaction(tx);
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
     throw new Error(`The network rejected the transaction (${sent.status}).`);
   }
-  const result = await server.pollTransaction(sent.hash, { attempts: 30 });
+  const result = await server.pollTransaction(sent.hash, { attempts: VALID_FOR + 15 });
   if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
     throw new Error(`Transaction ${sent.hash} ended as ${result.status}.`);
   }

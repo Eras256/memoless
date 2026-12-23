@@ -74,6 +74,17 @@ export async function readParts(server: rpc.Server, invoice: Invoice, contractId
   return { parts, other: other.map((p) => ({ tx: p.tx, amount: p.amount.toString() })) };
 }
 
+/**
+ * How much arrived for each payment, or null when the history no longer covers
+ * everything received. Money sent without a payment number counts as covered: a
+ * stranger's tiny transfer must not hide that the deposit was paid.
+ */
+export function paidPerPart(split: Awaited<ReturnType<typeof readParts>>, received: bigint): bigint[] | null {
+  const paid = split.parts.map((p) => BigInt(p.paid));
+  const seen = [...paid, ...split.other.map((o) => BigInt(o.amount))].reduce((a, b) => a + b, 0n);
+  return seen === received ? paid : null;
+}
+
 /** The factory call that opens the invoice if needed and sends its balance to the payee. Anyone can sign it. */
 export function collectOperation(invoice: Invoice, factory: string) {
   return new Contract(factory).call('collect', termsToScVal(termsOf(invoice)));

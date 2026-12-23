@@ -7,7 +7,7 @@ import { checkInvoice, type Check } from "@memoless/check.ts";
 import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
 import { oldestLedger } from "@memoless/chain.ts";
-import { readParts, readStatus } from "@memoless/status.ts";
+import { paidPerPart, readParts, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
@@ -142,9 +142,8 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       if (received > 0n && received < BigInt(status.amount) && invoice.parts.length > 1) {
         try {
           const split = await readParts(server, invoice, status.contractId, await oldestLedger(server));
-          const sum = split.parts.reduce((s, p) => s + BigInt(p.paid), 0n);
           // Only trust the split when the history still covers everything received.
-          if (sum === received) partsPaid = split.parts.map((p) => BigInt(p.paid));
+          partsPaid = paidPerPart(split, received);
         } catch {
           partsPaid = null;
         }
@@ -248,7 +247,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         {check.verdict === "other_account" && check.before && (
           <div className="accounts">
             <div>
-              <p className="hint">You paid {invoice.from} before at</p>
+              <p className="hint">You paid {check.beforeName ?? invoice.from} before at</p>
               <Account value={check.before} />
             </div>
             <div>

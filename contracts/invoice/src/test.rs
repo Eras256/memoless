@@ -70,3 +70,42 @@ fn collecting_nothing_does_nothing() {
     assert_eq!(c.collect(&s.terms.token), 0);
     assert_eq!(c.terms(), s.terms);
 }
+
+// A token that lies about its balance and never moves anything.
+#[contract]
+struct BadToken;
+
+#[contractimpl]
+impl BadToken {
+    pub fn balance(_env: Env, _id: Address) -> i128 {
+        i128::MAX
+    }
+    pub fn transfer(_env: Env, _from: Address, _to: Address, _amount: i128) {
+        panic!()
+    }
+}
+
+#[test]
+fn a_bad_billed_token_does_not_lock_the_others() {
+    let s = setup();
+    let bad = s.env.register(BadToken, ());
+    let id = s.env.register(Invoice, (Terms { token: bad.clone(), ..s.terms.clone() },));
+    let c = InvoiceClient::new(&s.env, &id);
+    token::TokenClient::new(&s.env, &s.other).transfer(&s.payer, &id, &50);
+    s.env.set_auths(&[]);
+    assert!(c.try_collect(&bad).is_err());
+    assert_eq!(c.collect(&s.other), 50);
+    assert_eq!(balance(&s.env, &s.other, &s.terms.payee), 50);
+}
+
+#[test]
+fn a_payee_that_cannot_receive_yet_leaves_the_money_waiting() {
+    let s = setup();
+    // An account with no trustline for the token.
+    let payee = Address::from_str(&s.env, "GDW63O6232VJBXRM26IPRZVAXXGU55XYKGZWM2UQ6YITPW6KNEBQ7V37");
+    let id = s.env.register(Invoice, (Terms { payee, ..s.terms.clone() },));
+    let c = InvoiceClient::new(&s.env, &id);
+    token::TokenClient::new(&s.env, &s.terms.token).transfer(&s.payer, &id, &1000);
+    assert!(c.try_collect(&s.terms.token).is_err());
+    assert_eq!((balance(&s.env, &s.terms.token, &id), c.received()), (1000, 1000));
+}

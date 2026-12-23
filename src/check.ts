@@ -17,12 +17,28 @@ export interface Check {
   verdict: Verdict;
   /** The address these terms really give. */
   expected: string;
-  /** For `other_account`: the account paid before. */
+  /** For `other_account`: the account paid before, and the name it was paid under. */
   before?: string;
+  beforeName?: string;
 }
 
+// Characters that look the same on screen: Cyrillic and Greek letters, and 0/o, 1/i/l.
+const LOOKALIKES: Record<string, string> = {
+  а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', ѕ: 's', і: 'l', ј: 'j', ԁ: 'd', һ: 'h', ӏ: 'l',
+  α: 'a', β: 'b', ε: 'e', ζ: 'z', η: 'h', ι: 'l', κ: 'k', μ: 'm', ν: 'n', ο: 'o', ρ: 'p', τ: 't', υ: 'y', χ: 'x',
+  '0': 'o', '1': 'l', i: 'l', ı: 'l',
+};
+
+// Two names a person could take for the same one. Accents, capitals, spaces,
+// punctuation and invisible characters don't count. It catches the usual tricks,
+// not every one: a name it misses still gets `new_account`, never `ok`.
 const same = (a: string, b: string) => fold(a) === fold(b);
-const fold = (s: string) => s.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+function fold(s: string): string {
+  const plain = s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '');
+  const letters = [...plain].filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c) && !/\p{Default_Ignorable_Code_Point}/u.test(c));
+  // A name with no letters at all (only symbols) is compared as it is.
+  return letters.map((c) => LOOKALIKES[c] ?? c).join('') || s.trim();
+}
 
 /**
  * An address that matches proves the terms weren't edited after it was made. It
@@ -37,6 +53,6 @@ export function checkInvoice(
   const paid = known.filter((k) => same(k.name, invoice.from));
   if (paid.some((k) => k.payee === invoice.payee)) return { verdict: 'ok', expected };
   const before = paid.at(-1);
-  if (before) return { verdict: 'other_account', expected, before: before.payee };
+  if (before) return { verdict: 'other_account', expected, before: before.payee, beforeName: before.name };
   return { verdict: 'new_account', expected };
 }
