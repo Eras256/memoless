@@ -166,8 +166,8 @@ export default function Home() {
           </h2>
           <ul className="honest">
             <li>
-              It doesn&rsquo;t prove who made the invoice. If it&rsquo;s the first time you pay that business, call them
-              and compare the account.
+              It doesn&rsquo;t prove who made the invoice. If it&rsquo;s the first time you pay that business, ask
+              their website from the payment page, or call them and compare the account.
             </li>
             <li>It doesn&rsquo;t protect someone who pays an account copied from an email without opening the link.</li>
             <li>It runs on practice money with no value, and no outside expert has reviewed the code yet.</li>
