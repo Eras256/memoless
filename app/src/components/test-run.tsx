@@ -59,7 +59,7 @@ export default function TestRun() {
           {error}
         </p>
       )}
-      <p className="scene-note">Test money. A throwaway key, gone when you close the page.</p>
+      <p className="scene-note">Test money. The accounts are gone when you close the page.</p>
     </div>
   );
 }
