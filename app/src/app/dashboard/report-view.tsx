@@ -1,17 +1,10 @@
 // The tables for one report: invoices, payments that match no invoice, withdrawals.
 // No state, so it renders the same for any Report.
+import { StatusBadge } from "@/components/status";
 import { XLM_TOKEN } from "@/lib/invoice";
-import { units, type InvoiceRow, type InvoiceStatus, type Report, type UnmatchedRow } from "@/lib/report";
+import { units, type InvoiceRow, type Report, type UnmatchedRow } from "@/lib/report";
 import { explorerTxUrl } from "@/lib/stellar";
 
-const STATUS: Record<InvoiceStatus, string> = {
-  open: "Open",
-  partial: "Partly paid",
-  paid: "Paid",
-  overpaid: "Overpaid",
-  cancelled: "Cancelled",
-  cancelled_paid: "Paid after cancel",
-};
 
 const REASON: Record<UnmatchedRow["reason"], string> = {
   unknown_id: "No invoice with this id",
@@ -55,7 +48,7 @@ export default function ReportView({
       </p>
 
       <section>
-        <h2>Invoices</h2>
+        <h2>All invoices</h2>
         {report.invoices.length === 0 ? (
           <p>No invoices.</p>
         ) : (
@@ -79,7 +72,7 @@ export default function ReportView({
                   <tr key={i.id}>
                     <td>{i.id}</td>
                     <td>
-                      <span className={`status ${i.status}`}>{STATUS[i.status]}</span>
+                      <StatusBadge status={i.status} />
                     </td>
                     <td className="num">
                       {units(i.amount)} {token(i.token)}
@@ -116,7 +109,7 @@ export default function ReportView({
         )}
       </section>
 
-      <section>
+      <section id="unmatched">
         <h2>Payments that match no invoice</h2>
         {report.unmatched.length === 0 ? (
           <p>None.</p>

@@ -27,6 +27,15 @@ export function parseInvoiceId(value: string): bigint {
   return id;
 }
 
+/** The contract and the invoice number inside a W… address, or null if it isn't one. */
+export function splitInvoiceAddress(address: string): { contractId: string; id: bigint } | null {
+  const w = address.trim();
+  if (!StrKey.isValidMuxedContract(w)) return null;
+  const raw = StrKey.decodeMuxedContract(w);
+  const id = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getBigUint64(32);
+  return { contractId: StrKey.encodeContract(raw.slice(0, 32)), id };
+}
+
 /** The address a customer pays for this invoice: contract id + invoice id. */
 export function invoiceAddress(contractId: string, id: bigint): string {
   return encodeMuxedContractAddress(contractId.trim(), id.toString());
@@ -44,6 +53,8 @@ export async function createInvoice(opts: {
   amountXlm: string;
   /** Due date, unix seconds. */
   due: number;
+  /** Called once the wallet has signed, before the transaction is sent. */
+  onSigned?: () => void;
 }): Promise<CreatedInvoice> {
   const contractId = opts.contractId.trim();
   const client = await contract.Client.from({
@@ -51,7 +62,11 @@ export async function createInvoice(opts: {
     rpcUrl: RPC_URL,
     networkPassphrase: NETWORK_PASSPHRASE,
     publicKey: opts.owner,
-    signTransaction: async (xdr) => ({ signedTxXdr: await signWithWallet(xdr, opts.owner) }),
+    signTransaction: async (xdr) => {
+      const signedTxXdr = await signWithWallet(xdr, opts.owner);
+      opts.onSigned?.();
+      return { signedTxXdr };
+    },
   });
   const tx = await contract.Client.invoke(client, "create_invoice", {
     id: opts.id,

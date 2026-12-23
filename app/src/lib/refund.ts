@@ -7,7 +7,7 @@ import { signSendConfirm } from "@/lib/confirm";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
 import { signWithWallet } from "@/lib/wallet";
 
-async function client(contractId: string, signer?: string) {
+async function client(contractId: string, signer?: string, onSigned?: () => void) {
   return contract.Client.from({
     contractId: contractId.trim(),
     rpcUrl: RPC_URL,
@@ -15,7 +15,11 @@ async function client(contractId: string, signer?: string) {
     ...(signer
       ? {
           publicKey: signer,
-          signTransaction: async (xdr: string) => ({ signedTxXdr: await signWithWallet(xdr, signer) }),
+          signTransaction: async (xdr: string) => {
+            const signedTxXdr = await signWithWallet(xdr, signer);
+            onSigned?.();
+            return { signedTxXdr };
+          },
         }
       : {}),
   });
@@ -31,17 +35,43 @@ export function isAccountAddress(value: string): boolean {
   return StrKey.isValidEd25519PublicKey(value.trim());
 }
 
-async function send(contractId: string, owner: string, method: string, args: Record<string, unknown>): Promise<string> {
-  const tx = await contract.Client.invoke(await client(contractId, owner), method, args);
+async function send(
+  contractId: string,
+  owner: string,
+  method: string,
+  args: Record<string, unknown>,
+  onSigned?: () => void,
+): Promise<string> {
+  const tx = await contract.Client.invoke(await client(contractId, owner, onSigned), method, args);
   return signSendConfirm(tx, "Nothing was sent");
 }
 
 /** Sends `amount` (stroops) of invoice `id`'s token back to `to`. */
-export function refundInvoice(opts: { contractId: string; owner: string; id: bigint; to: string; amount: bigint }) {
-  return send(opts.contractId, opts.owner, "refund", { id: opts.id, to: opts.to.trim(), amount: opts.amount });
+export function refundInvoice(opts: {
+  contractId: string;
+  owner: string;
+  id: bigint;
+  to: string;
+  amount: bigint;
+  onSigned?: () => void;
+}) {
+  return send(opts.contractId, opts.owner, "refund", { id: opts.id, to: opts.to.trim(), amount: opts.amount }, opts.onSigned);
 }
 
 /** Sends `amount` (stroops) of `token` back to `to`: how an unmatched payment is returned. */
-export function withdrawPayment(opts: { contractId: string; owner: string; token: string; to: string; amount: bigint }) {
-  return send(opts.contractId, opts.owner, "withdraw", { token: opts.token, to: opts.to.trim(), amount: opts.amount });
+export function withdrawPayment(opts: {
+  contractId: string;
+  owner: string;
+  token: string;
+  to: string;
+  amount: bigint;
+  onSigned?: () => void;
+}) {
+  return send(
+    opts.contractId,
+    opts.owner,
+    "withdraw",
+    { token: opts.token, to: opts.to.trim(), amount: opts.amount },
+    opts.onSigned,
+  );
 }

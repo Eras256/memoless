@@ -1,18 +1,24 @@
-import Link from "next/link";
 import InvoiceForm from "./invoice-form";
 
 export default function NewInvoice() {
   return (
-    <main className="page">
-      <h1>New invoice</h1>
-      <p>
-        Create an invoice on your Memoless contract. It gets its own W… address, a QR code and a
-        payment link for the customer.
-      </p>
-      <InvoiceForm />
-      <p className="muted">
-        Testnet only. Billed in XLM. <Link href="/pay">Pay an invoice</Link> · <Link href="/dashboard">Dashboard</Link>
-      </p>
+    <main className="tool">
+      <section className="block block-lilac page-head" aria-labelledby="page-title">
+        <div className="block-inner">
+          <p className="badge">Practice mode. No real money.</p>
+          <h1 id="page-title">
+            Make an <span className="tilt">invoice.</span>
+          </h1>
+          <p className="lead">
+            Type the amount. The invoice gets its own address, a QR code and a link to send your customer.
+          </p>
+        </div>
+      </section>
+      <section className="block block-white">
+        <div className="block-inner tool-inner">
+          <InvoiceForm />
+        </div>
+      </section>
     </main>
   );
 }
