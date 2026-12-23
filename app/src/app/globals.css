@@ -54,3 +54,55 @@ button:disabled {
   opacity: 0.7;
   font-size: 0.9rem;
 }
+
+main.wide {
+  max-width: 60rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #8884;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+.txs {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status.paid,
+.status.cancelled {
+  color: #2e7d32;
+}
+
+.status.partial,
+.status.open {
+  color: #b26a00;
+}
+
+.status.overpaid,
+.status.cancelled_paid {
+  color: #c62828;
+}
