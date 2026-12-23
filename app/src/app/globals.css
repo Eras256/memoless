@@ -1306,6 +1306,10 @@ main.tool {
   justify-self: start;
 }
 
+.test-run .scene-note {
+  text-align: left;
+}
+
 .test-steps {
   list-style: none;
   margin: 0;
