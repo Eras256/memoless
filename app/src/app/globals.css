@@ -523,6 +523,8 @@ main.landing {
 
 /* Hero scene */
 .hero-wall {
+  /* the coins and the mailboxes measure their offsets from here */
+  position: relative;
   display: grid;
   gap: 1rem;
   padding: 1.25rem;

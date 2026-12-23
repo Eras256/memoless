@@ -41,9 +41,11 @@ export default function HeroWall() {
         const coin = coinRefs.current[n];
         const target = on ? boxRefs.current[n] : crate.current;
         if (!coin || !target) continue;
-        const c = coin.getBoundingClientRect();
-        const t = target.getBoundingClientRect();
-        next[n] = { x: t.left + t.width / 2 - (c.left + c.width / 2), y: t.top + t.height * 0.35 - (c.top + c.height / 2) };
+        // Layout offsets, not getBoundingClientRect: a coin that already moved carries its transform.
+        next[n] = {
+          x: target.offsetLeft + target.offsetWidth / 2 - (coin.offsetLeft + coin.offsetWidth / 2),
+          y: target.offsetTop + target.offsetHeight * 0.35 - (coin.offsetTop + coin.offsetHeight / 2),
+        };
       }
       setOffsets(next);
     }

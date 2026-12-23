@@ -139,6 +139,7 @@ export default function Home() {
             <li>It runs on practice money only.</li>
             <li>It can&rsquo;t stop someone from paying the wrong amount. It shows you, and you decide.</li>
             <li>The practice network forgets activity after about 7 days.</li>
+            <li>You need your own contract first. This site can&rsquo;t create one for you yet.</li>
           </ul>
         </div>
       </section>
