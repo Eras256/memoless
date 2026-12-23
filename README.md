@@ -19,8 +19,8 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 | Pay a `W…` address and read the invoice id back from the event | **Done**, verified on testnet (below) |
 | `memoless` Soroban contract (invoices, cancel, withdraw, refund) | **Done**: 15 tests, deployed on testnet (below) |
 | Reconciler (paid, partial, overpaid, unknown id, no id) | **Done**: 15 tests, ran on testnet (below) |
-| Payment page and invoice page | Online (`app/`); a payment signed from them is still to be recorded here |
-| Dashboard | In progress |
+| Payment page and invoice page | **Done**: online (`app/`); a run signed from them is recorded below |
+| Dashboard | **Done**: `/dashboard` shows every invoice from the reconciler; the owner signs refunds from it |
 | One-command demo (`npm run demo`) | **Done**, last run below |
 
 ## What we verified on testnet (14 Dec 2026)
@@ -42,9 +42,27 @@ A payment straight to the `C…` address, with no id, has only the amount as dat
 
 Receiver contract used for this check: `CD63HHHLMRTDI22C7OIBUY7LVJXPGF2YAVY7PZAMASTXL3SB5HCNNGRJ` (testnet).
 
+## A run from the public pages (23 Dec 2026)
+
+Made from the pages on GitHub Pages and signed in Varial 5.55.0 on testnet. This is our own test, not a customer: the same wallet owns the contract and paid the invoice.
+
+Contract `CAMW7SXKJLPJPNWRLUB4LOYBELNAV63KXFG5QI323UAHCRUZEI2GXTYF`, start ledger 6394175.
+
+| Step | Transaction | Reconciler after it |
+| --- | --- | --- |
+| Create invoice 1 for 2 XLM (`/invoice`) | [`f9556f5a…`](https://stellar.expert/explorer/testnet/tx/f9556f5a5f6311eaf455dae69917dadf9245177aeb6a0f8e313cc794e8cdbc16) | `open` |
+| Pay 3 XLM to its `W…` address, no memo (payment page) | [`4c78c407…`](https://stellar.expert/explorer/testnet/tx/4c78c407498a1ce1df3810283fbc2af6d1c22350888c203fc36079d35493a03e) | `overpaid`, 1 to refund |
+| Refund 1 XLM from the dashboard | [`9c3111cf…`](https://stellar.expert/explorer/testnet/tx/9c3111cfa6882d56ab92b8327edf49c71c5d3a3508ca8307dc3d24b0505538ed) | `paid` |
+
+`npm run reconcile -- --contract CAMW7SXKJLPJPNWRLUB4LOYBELNAV63KXFG5QI323UAHCRUZEI2GXTYF --start-ledger 6394175` shows invoice 1 as `paid`, with 3 paid and 1 refunded. Testnet RPC drops these events after about 7 days, so after that the command finds nothing; the transactions stay on the explorer.
+
 ## Try it in the browser
 
-Payment page, testnet only: https://eras256.github.io/memoless/ (deployed by `.github/workflows/pages.yml` from `main`). Set your wallet to Testnet and fund it with Friendbot first.
+Testnet only, deployed by `.github/workflows/pages.yml` from `main`. Set your wallet to Testnet and fund it with Friendbot first.
+
+- Pay an invoice: https://eras256.github.io/memoless/pay/ (payment links fill in the address and amount)
+- Create an invoice: https://eras256.github.io/memoless/invoice/
+- Dashboard: https://eras256.github.io/memoless/dashboard/ (a contract id and a start ledger)
 
 ## Run the demo
 
@@ -142,8 +160,8 @@ It sends 1 XLM to the invoice's `W…` address and 0.5 XLM straight to the contr
 | Network | Stellar **testnet** only |
 | Money | Testnet XLM from Friendbot. The contract takes any token (USDC included), but the demo bills in XLM so it runs with no faucet or trustline |
 | Payments, refunds, events | Real testnet transactions, linked above |
-| Customer and business | Fresh accounts created by the demo; not real people |
-| Payment and invoice pages | Build real testnet transactions that the visitor's wallet signs; no run recorded here yet |
+| Customer and business | Fresh accounts created by the demo, and our own test wallet for the run from the pages; not real people or customers |
+| Payment, invoice and dashboard pages | Build real testnet transactions that the visitor's wallet signs; one run recorded above, with our own wallet |
 
 ## Limits
 
@@ -154,13 +172,13 @@ It sends 1 XLM to the invoice's `W…` address and 0.5 XLM straight to the contr
 
 ## Wallets
 
-Varial (formerly Freighter) can send to `W…` addresses: [stellar/freighter#3047](https://github.com/stellar/freighter/pull/3047) ("support muxed contract (W) destinations") and #3049 (history) are in every release since 5.52.0, including 5.54.0 (checked against the release tags on 14 Dec 2026). Per that PR, only SAC transfers accept `W…` (XLM, USDC and other classic assets), and the memo field is disabled because the id travels in the address. A payment from the page signed in Varial is still to be recorded here.
+Varial (formerly Freighter) can send to `W…` addresses: [stellar/freighter#3047](https://github.com/stellar/freighter/pull/3047) ("support muxed contract (W) destinations") and #3049 (history) are in every release since 5.52.0, including 5.54.0 (checked against the release tags on 14 Dec 2026). Per that PR, only SAC transfers accept `W…` (XLM, USDC and other classic assets), and the memo field is disabled because the id travels in the address. The run above (23 Dec 2026) was signed in Varial 5.55.0, the version the wallet showed; we checked the release tags only up to 5.54.0.
 
 ## Stack
 
 - `@stellar/stellar-sdk` 17.5.0 (`encodeMuxedContractAddress`, `addSacTransferOperation`). 16.x rejects `W…` addresses.
 - stellar-cli 30.0.1 and soroban-sdk 30 for the contract.
-- Payment and invoice pages in `app/`: Next.js 16.5.1, `@creit.tech/stellar-wallets-kit` 2.8.0 for the browser wallet, and `qrcode` 1.5.4 (MIT) for the invoice QR.
+- Payment, invoice and dashboard pages in `app/`: Next.js 16.5.1, `@creit.tech/stellar-wallets-kit` 2.8.0 for the browser wallet, and `qrcode` 1.5.4 (MIT) for the invoice QR.
 
 ## References
 
