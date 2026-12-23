@@ -21,13 +21,19 @@ Nothing to install, and no wallet.
 1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): already paid, 100 of 100 XLM.
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, a button pays one and collects it with real testnet transactions and throwaway accounts.
 
-The attack on testnet, from one run of the demo:
+### What we say, and where to check it
 
-1. [The customer pays 50 XLM](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) to an address that has no contract yet.
-2. [A thief puts their own account in the invoice and collects](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed). They get 0: an edited invoice has another address.
-3. [The thief sends the collect of the real invoice](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19). The 50 XLM go to the studio.
+| We say | Check it |
+| --- | --- |
+| You can pay an invoice before its contract exists | [50 XLM paid to an address with no contract yet](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) |
+| An edited invoice collects nothing | [A thief puts their own account in the invoice, collects and gets 0](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed) |
+| The money can only go to the account in the invoice | [The thief sends the collect of the real invoice, and the 50 XLM go to the studio](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19) |
+| It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
+| Nobody can change where an invoice pays, us included | No owner, admin or upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
+| The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
+| This repo started during the event | [First commit](https://github.com/Eras256/memoless/commit/e75cc07), 14 Dec 2026 |
 
-To see it happen again with new accounts, run the demo below.
+To see the attack again with new accounts, run the demo below.
 
 ## What is new, and what isn't
 
@@ -133,6 +139,11 @@ npm test
 ## Built with
 
 `@stellar/stellar-sdk` 17.5.0, soroban-sdk 30, stellar-cli 30.0.1. Pages: Next.js 16.5.1 and Stellar Wallets Kit 2.8.0.
+
+## Who made it
+
+- [Giovanny Amador](https://github.com/Eras256): the contracts, the checks in `src/`, the demo and this README.
+- [Monserrat Mendoza](https://github.com/M0nsxx): the pages in `app/`, their design, and the wallet test with Varial.
 
 ## How we used AI
 
