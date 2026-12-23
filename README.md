@@ -49,6 +49,19 @@ What the customer sees before paying (`src/check.ts`):
 | The customer pays the second half | [`4f1b410c…`](https://stellar.expert/explorer/testnet/tx/4f1b410cc25bb8dfbca6bf6dee94aa8bbbaf8803a4f85367353916d43684b9a7) | 100 of 100, `paid` |
 | The studio collects | [`3e2c4e1b…`](https://stellar.expert/explorer/testnet/tx/3e2c4e1b7f233f2608ea243d35a66809bb36f55a9088d917b83dbd675d43224f) | Everything is in the studio's account |
 
+### The same with USDC
+
+20 testnet USDC ([Circle's issuer](https://developers.circle.com/stablecoins/usdc-contract-addresses)) in two payments, invoice `CDM2KTRRTOHXZXPQ2243ZFE6BNIB2KCMWQ3N6QJM4XFEEXKUVVXTVIOF`. The studio's account didn't accept USDC yet when the customer paid. A one-off run, not part of `npm run demo`.
+
+| Step | Transaction | Result |
+| --- | --- | --- |
+| The customer pays 10 USDC | [`14c7cc7f…`](https://stellar.expert/explorer/testnet/tx/14c7cc7f041fbac4fa64fe2bdf7bcc51940a75a196084b2f653bad088a708f21) | 10 of 20 received |
+| The studio tries to collect | none: it fails before sending | The 10 USDC wait in the invoice |
+| The studio accepts USDC (trustline) | [`b26ed6e8…`](https://stellar.expert/explorer/testnet/tx/b26ed6e87b3b14eab181405ee4464caad624e0d4ec79bf648791004052e927bd) | |
+| The studio collects | [`e9935f3d…`](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) | 10 USDC in its account |
+| The customer pays the other 10 | [`9fc69403…`](https://stellar.expert/explorer/testnet/tx/9fc694033725959776b65d3a58cd5b9e81614dda62dad717480492e8fd65b7d2) | 20 of 20, `paid` |
+| The studio collects | [`769a9b3d…`](https://stellar.expert/explorer/testnet/tx/769a9b3de201629d88d070db70d385f7328109c817efed612271d59a18655463) | 20 USDC in its account |
+
 ## Contracts
 
 | | Testnet |
@@ -74,7 +87,7 @@ npm test
 | --- | --- |
 | Contracts, payments, collections | Real testnet transactions, linked above |
 | Studio, customer and thief | Accounts the demo makes, not real people or customers |
-| Money | Testnet XLM, so the demo needs no faucet. The contracts take any token contract, USDC included; we haven't run this version with USDC yet |
+| Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
 | Paying from a browser wallet | Not tested yet with this version |
 | [The pages](https://eras256.github.io/memoless/) in `app/` | Work on testnet, but still run the [first version](docs/first-version.md) (one contract per business). They are moving to this one |
 | Users | None yet |
