@@ -59,6 +59,11 @@ main.wide {
   max-width: 60rem;
 }
 
+/* main is a grid: without this its children grow to the table's width on a phone. */
+main > * {
+  min-width: 0;
+}
+
 .scroll {
   overflow-x: auto;
 }
@@ -94,15 +99,15 @@ td.num {
 
 .status.paid,
 .status.cancelled {
-  color: #2e7d32;
+  color: light-dark(#2e7d32, #66bb6a);
 }
 
 .status.partial,
 .status.open {
-  color: #b26a00;
+  color: light-dark(#a15c00, #ffb74d);
 }
 
 .status.overpaid,
 .status.cancelled_paid {
-  color: #c62828;
+  color: light-dark(#c62828, #ef9a9a);
 }
