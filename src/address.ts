@@ -6,7 +6,7 @@ import {
 } from '@stellar/stellar-sdk';
 
 /** Factory on testnet, deployed 23 Dec 2026 (UTC). It has no owner and can't be changed. */
-export const TESTNET_FACTORY = 'CCNVBY2GNRMJ4HRSC6N26MPLXV5XIU6JHJNMM4MZDDMACHB25QXIJMHG';
+export const TESTNET_FACTORY = 'CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK';
 
 export interface Invoice {
   number: string;

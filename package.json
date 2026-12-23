@@ -13,7 +13,7 @@
     "test": "tsc && node --test dist/*.test.js",
     "reconcile": "tsc && node dist/cli.js",
     "demo": "tsc && node dist/demo.js",
-    "demo:invoice": "tsc && node dist/demo-invoice.js",
+    "demo:v1": "tsc && node dist/demo-v1.js",
     "check:w": "node scripts/check-w-transfer.mjs"
   },
   "dependencies": {

@@ -1,124 +1,122 @@
-// npm run demo: one run on testnet, from zero.
-// 1. Two fresh accounts from Friendbot: the business (owner) and a customer.
-// 2. The business deploys its own Memoless contract from the wasm already on testnet.
-// 3. It creates invoices; the customer pays their W… addresses, a wrong id and the plain address.
-// 4. The reconciler reads the events; the owner refunds what it says; it reconciles again.
-// Keys live only in memory for this run. Writes demo-output/last-run.json.
+// npm run demo: the address is the invoice, on testnet, from zero.
+// Three fresh accounts from Friendbot: a studio, its customer and a thief.
+// Keys live only in memory for this run. Writes demo-output/run.json.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import {
-  Asset, Keypair, Networks, TransactionBuilder, contract, encodeMuxedContractAddress, rpc,
-} from '@stellar/stellar-sdk';
+import { Asset, Contract, Keypair, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr } from '@stellar/stellar-sdk';
+import { TESTNET_FACTORY, invoiceContract, paymentAddress, termsOf, termsToScVal, type Invoice } from './address.ts';
 import { TESTNET_RPC } from './chain.ts';
-import { printReport, units } from './format.ts';
-import { reconcileContract } from './report.ts';
+import { checkInvoice, type KnownPayee } from './check.ts';
+import { units } from './format.ts';
+import { collectOperation, readParts, readStatus } from './status.ts';
 
-const RPC_URL = process.env.RPC_URL ?? TESTNET_RPC;
-const PASSPHRASE = Networks.TESTNET;
-// Wasm of contracts/memoless uploaded to testnet on 14 Dec 2026. Override with MEMOLESS_WASM_HASH.
-const WASM_HASH = process.env.MEMOLESS_WASM_HASH ?? 'a9f4203390c43446f31fc3f9cacf33f5f68b14057fcbeb70edc875d8637cf67f';
+const PASS = Networks.TESTNET;
+const FACTORY = process.env.MEMOLESS_FACTORY ?? TESTNET_FACTORY;
+const server = new rpc.Server(process.env.RPC_URL ?? TESTNET_RPC);
+const token = Asset.native().contractId(PASS);
 const XLM = 10_000_000n;
-
-const server = new rpc.Server(RPC_URL);
-const token = Asset.native().contractId(PASSPHRASE);
-const log = (s: string) => console.log(s);
 const txs: Record<string, string> = {};
+const log = (s = '') => console.log(s);
 
 async function friendbot(kp: Keypair) {
   const r = await fetch(`https://friendbot.stellar.org/?addr=${kp.publicKey()}`);
   if (!r.ok) throw new Error(`Friendbot failed for ${kp.publicKey()}: ${r.status}`);
 }
 
-async function payTo(payer: Keypair, destination: string, amount: bigint): Promise<string> {
-  const account = await server.getAccount(payer.publicKey());
-  const tx = new TransactionBuilder(account, { fee: '1000000', networkPassphrase: PASSPHRASE })
-    .addSacTransferOperation(destination, Asset.native(), amount)
-    .setTimeout(60)
-    .build();
-  tx.sign(payer);
+async function submit(label: string, signer: Keypair, tx: ReturnType<TransactionBuilder['build']>) {
+  tx.sign(signer);
   const sent = await server.sendTransaction(tx);
-  if (sent.status === 'ERROR') throw new Error(`payment to ${destination} was rejected`);
+  if (sent.status !== 'PENDING') throw new Error(`${label} was rejected: ${sent.status}`);
   const done = await server.pollTransaction(sent.hash, { attempts: 30 });
-  if (done.status !== 'SUCCESS') throw new Error(`payment ${sent.hash} ended ${done.status}`);
-  return sent.hash;
+  if (done.status !== 'SUCCESS') throw new Error(`${label} ${sent.hash} ended ${done.status}`);
+  txs[label] = sent.hash;
+  return done.returnValue;
 }
 
-type Call = { signAndSend: () => Promise<{ sendTransactionResponse?: { hash: string } }> };
-type MemolessClient = contract.Client & Record<string, (args: Record<string, unknown>) => Promise<Call>>;
+const builder = async (kp: Keypair) =>
+  new TransactionBuilder(await server.getAccount(kp.publicKey()), { fee: '1000000', networkPassphrase: PASS }).setTimeout(60);
 
-async function send(label: string, call: Promise<Call>): Promise<string> {
-  const sent = await (await call).signAndSend();
-  const hash = sent.sendTransactionResponse?.hash ?? '';
-  txs[label] = hash;
-  return hash;
+/** A plain token transfer. It works the same whether or not the contract exists. */
+async function pay(label: string, from: Keypair, to: string, amount: bigint) {
+  await submit(label, from, (await builder(from)).addSacTransferOperation(to, Asset.native(), amount).build());
 }
 
-const report = (contractId: string, start: number) =>
-  reconcileContract(server, contractId, { startLedger: start, tokens: [token] });
+async function collect(label: string, signer: Keypair, i: Invoice): Promise<bigint> {
+  const tx = (await builder(signer)).addOperation(collectOperation(i, FACTORY)).build();
+  const value = await submit(label, signer, await server.prepareTransaction(tx) as typeof tx);
+  return scValToNative(value as xdr.ScVal) as bigint;
+}
 
-const owner = Keypair.random();
-const customer = Keypair.random();
-log('Funding a business account and a customer account with Friendbot…');
-await Promise.all([friendbot(owner), friendbot(customer)]);
+const show = async (i: Invoice) => {
+  const s = await readStatus(server, i, FACTORY, PASS);
+  log(`   status: ${s.state}, received ${units(s.received)} of ${units(s.amount)} XLM, contract ${s.opened ? 'exists' : 'does not exist yet'}, to collect ${units(s.toCollect)}`);
+  return s;
+};
+
+const [studio, customer, thief] = [Keypair.random(), Keypair.random(), Keypair.random()];
+log('Funding three new testnet accounts with Friendbot: a studio, its customer and a thief…');
+await Promise.all([studio, customer, thief].map(friendbot));
 const start = (await server.getLatestLedger()).sequence;
 
-log('Deploying the business\'s Memoless contract…');
-const deployed = await contract.Client.deploy(
-  { owner: owner.publicKey() },
-  {
-    wasmHash: WASM_HASH,
-    networkPassphrase: PASSPHRASE,
-    rpcUrl: RPC_URL,
-    publicKey: owner.publicKey(),
-    ...contract.basicNodeSigner(owner, PASSPHRASE),
-  },
-);
-const deploySent = await deployed.signAndSend();
-const client = deploySent.result as MemolessClient;
-const contractId = client.options.contractId;
-txs.deploy = deploySent.sendTransactionResponse?.hash ?? '';
-log(`  contract ${contractId}`);
+const invoice: Invoice = {
+  number: '0042', from: 'Estudio Nopal', to: 'Acme', concept: 'Brand design', token, payee: studio.publicKey(),
+  due: Math.floor(Date.now() / 1000) + 14 * 24 * 3600,
+  parts: [String(50n * XLM), String(50n * XLM)],
+  secret: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('hex'),
+};
+const address = invoiceContract(invoice, FACTORY, PASS);
+log(`\n1. The studio makes invoice 0042: 100 XLM, half now and half on delivery. No transaction, no fee.\n   address ${address}`);
+const onChain = await server.simulateTransaction((await builder(studio)).addOperation(
+  new Contract(FACTORY).call('address', termsToScVal(termsOf(invoice))),
+).build());
+if (!rpc.Api.isSimulationSuccess(onChain) || scValToNative(onChain.result!.retval) !== address) throw new Error('the factory gives another address');
+log('   the factory contract gives the same address');
 
-const due = BigInt(Math.floor(Date.now() / 1000) + 7 * 24 * 3600);
-const invoices: [number, bigint][] = [[1001, 10n * XLM], [1002, 10n * XLM], [1003, 10n * XLM], [1004, 5n * XLM]];
-log('Creating invoices 1001-1004 (billed in testnet XLM)…');
-for (const [id, amount] of invoices) {
-  await send(`create_${id}`, client.create_invoice!({ id: BigInt(id), amount, token, due }));
-}
-await send('cancel_1004', client.cancel_invoice!({ id: 1004n }));
+log('\n2. A thief edits the invoice on its way to the customer.');
+const known: KnownPayee[] = [{ name: 'Estudio Nopal', payee: studio.publicKey() }];
+const edited = { ...invoice, payee: thief.publicKey() };
+const forged = invoiceContract(edited, FACTORY, PASS);
+const checks = {
+  original: checkInvoice(invoice, address, known, FACTORY, PASS).verdict,
+  accountEdited: checkInvoice(edited, address, known, FACTORY, PASS).verdict,
+  accountEditedAndAddressRedone: checkInvoice(edited, forged, known, FACTORY, PASS).verdict,
+  sameButCustomerNeverPaidTheStudio: checkInvoice(edited, forged, [], FACTORY, PASS).verdict,
+};
+log(`   original invoice                                   -> ${checks.original}`);
+log(`   account edited, same address                       -> ${checks.accountEdited}`);
+log(`   account edited, address worked out again           -> ${checks.accountEditedAndAddressRedone}`);
+log(`   the same, but the customer never paid this studio  -> ${checks.sameButCustomerNeverPaidTheStudio} (it can only warn)`);
 
-const W = (id: number) => encodeMuxedContractAddress(contractId, String(id));
-log('The customer pays…');
-const payments: [string, string, bigint][] = [
-  ['pay_1001_exact', W(1001), 10n * XLM],
-  ['pay_1002_partial', W(1002), 4n * XLM],
-  ['pay_1003_over', W(1003), 13n * XLM],
-  ['pay_1004_cancelled', W(1004), 5n * XLM],
-  ['pay_9999_unknown_id', W(9999), 2n * XLM],
-  ['pay_no_id', contractId, 1n * XLM],
-];
-for (const [label, dest, amount] of payments) {
-  txs[label] = await payTo(customer, dest, amount);
-  log(`  ${label.padEnd(22)} ${units(amount.toString()).padStart(3)} XLM -> ${dest.slice(0, 10)}…  ${txs[label]}`);
-}
+log('\n3. The customer pays the first half. The invoice contract does not exist yet.');
+const before = await show(invoice);
+if (before.opened) throw new Error('the contract should not exist yet');
+await pay('pay_first_half', customer, paymentAddress(address, 1), 50n * XLM);
+const half = await show(invoice);
 
-log('\nReconciliation:\n');
-const first = await report(contractId, start);
-log(printReport(first));
+log('\n4. The thief tries to collect with their own account in the terms.');
+const stolen = await collect('thief_collects_own_terms', thief, edited);
+log(`   got ${units(stolen.toString())} XLM: those terms are another, empty address`);
 
-log('\nThe owner sends back what the reconciler says…');
-for (const row of first.invoices.filter((r) => BigInt(r.toRefund) > 0n)) {
-  await send(`refund_${row.id}`, client.refund!({ id: BigInt(row.id), to: customer.publicKey(), amount: BigInt(row.toRefund) }));
-}
-const strays = first.unmatched.reduce((s, u) => s + BigInt(u.amount), 0n);
-if (strays > 0n) {
-  await send('withdraw_unmatched', client.withdraw!({ token, to: customer.publicKey(), amount: strays }));
-}
+log('\n5. The thief sends the collect for the real invoice. Anyone can.');
+const sent = await collect('thief_collects_real_terms', thief, invoice);
+const toStudio = await server.getEvents({ startLedger: start, filters: [{ type: 'contract', contractIds: [address] }], limit: 10 });
+const paidTo = (scValToNative(toStudio.events[0]!.topic[1]!)) as string;
+if (paidTo !== studio.publicKey()) throw new Error('the money went to another account');
+log(`   ${units(sent.toString())} XLM went to the studio. The thief paid the fee.`);
+const collected = await show(invoice);
 
-log('\nReconciliation after refunds:\n');
-const second = await report(contractId, start);
-log(printReport(second));
+log('\n6. The customer pays the second half and the studio collects it.');
+await pay('pay_second_half', customer, paymentAddress(address, 2), 50n * XLM);
+await collect('studio_collects', studio, invoice);
+const after = await show(invoice);
+const parts = await readParts(server, invoice, address, start);
+for (const p of parts.parts) log(`   payment ${p.payment}: ${units(p.paid)} of ${units(p.amount)} XLM  ${p.transactions.join(' ')}`);
+if (after.state !== 'paid' || stolen !== 0n) throw new Error('the run did not end as expected');
 
+log('\nTransactions:');
+for (const [k, v] of Object.entries(txs)) log(`   ${k.padEnd(26)} https://stellar.expert/explorer/testnet/tx/${v}`);
 mkdirSync('demo-output', { recursive: true });
-const out = { network: 'testnet', ranAt: new Date().toISOString(), contractId, wasmHash: WASM_HASH, owner: owner.publicKey(), customer: customer.publicKey(), startLedger: start, transactions: txs, before: first, after: second };
-writeFileSync('demo-output/last-run.json', JSON.stringify(out, null, 2));
-log(`\nSaved demo-output/last-run.json. Explorer: https://stellar.expert/explorer/testnet/contract/${contractId}`);
+writeFileSync('demo-output/run.json', JSON.stringify({
+  network: 'testnet', ranAt: new Date().toISOString(), factory: FACTORY, startLedger: start, invoice, address, forgedAddress: forged,
+  checks, status: { before, half, collected, after }, parts, transactions: txs,
+}, null, 2));
+log('\nSaved demo-output/run.json');

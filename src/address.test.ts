@@ -19,7 +19,7 @@ const check = (i: Invoice, a = address, known = [{ name: 'Estudio Nopal', payee 
 
 test('gives the address the factory gave on testnet for the same terms', () => {
   const terms = { amount: 10_000_000_000n, details: new Uint8Array(32).fill(7), due: 1_798_675_200n, payee, token };
-  assert.equal(addressOfTerms(terms, TESTNET_FACTORY, PASS), 'CDJY3DJ5QYGIPRGRUKW7FEUFXVQVSJPKVTOHYE5A5VCTCF3NJ3KA7BDT');
+  assert.equal(addressOfTerms(terms, TESTNET_FACTORY, PASS), 'CBZVRR2MQZBXZOLAKBP3QUSEGDDBR66H7227ENHOJKFO5OV5UYYGME63');
 });
 
 test('any edit gives another address', () => {
