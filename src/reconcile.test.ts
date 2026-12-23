@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reconcile, type Invoice, type Payment, type Refund } from './reconcile.js';
+import { reconcile, type Invoice, type Payment, type Refund } from './reconcile.ts';
 
 const USDC = 'CUSDC';
 const XLM = 'CXLM';
@@ -94,7 +94,7 @@ test('invoices come back sorted by id', () => {
   assert.deepEqual(r.invoices.map((x) => x.id), ['2', '10', '30']);
 });
 
-import { cursorLedger } from './chain.js';
+import { cursorLedger } from './chain.ts';
 
 test('cursorLedger reads the ledger from a getEvents cursor', () => {
   // Real cursor from testnet: ledger 6253909 ends the scanned range.

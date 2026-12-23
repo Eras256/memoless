@@ -1,7 +1,7 @@
 // Reads what the reconciler needs from Stellar RPC: the contract's own events
 // (invoices, cancellations, refunds, withdrawals) and the token transfers to it.
 import { Address, nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
-import type { Invoice, Payment, Refund } from './reconcile.js';
+import type { Invoice, Payment, Refund } from './reconcile.ts';
 
 export const TESTNET_RPC = 'https://soroban-testnet.stellar.org';
 const PAGE = 1000;

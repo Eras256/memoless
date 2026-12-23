@@ -1,4 +1,4 @@
-import type { Report } from './reconcile.js';
+import type { Report } from './reconcile.ts';
 
 const STROOPS = 10_000_000n;
 export function units(v: string): string {
