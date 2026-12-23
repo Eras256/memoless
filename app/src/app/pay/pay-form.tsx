@@ -18,6 +18,8 @@ import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import LegacyPay from "./legacy-pay";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
+import WebsiteCheckForm from "@/components/website-check";
+import type { WebsiteCheck } from "@memoless/website.ts";
 
 type Phase = "idle" | "sign" | "send" | "paid";
 
@@ -128,6 +130,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const token = tokenByContract(invoice.token);
   const [wallet, setWallet] = useState<string | null>(null);
   const [compared, setCompared] = useState(false);
+  const [website, setWebsite] = useState<WebsiteCheck | null>(null);
   const [phase, setPhase] = useState<Phase[]>(() => invoice.parts.map(() => "idle"));
   const [hashes, setHashes] = useState<(string | null)[]>(() => invoice.parts.map(() => null));
   const [error, setError] = useState<string | null>(null);
@@ -243,6 +246,16 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               <Account value={invoice.payee} />
             </div>
           </div>
+        )}
+        {check.verdict === "new_account" && invoice.payee.startsWith("G") && (
+          <WebsiteCheckForm
+            account={invoice.payee}
+            onAnswer={(answer) => {
+              setWebsite(answer);
+              // A new answer needs a new yes from the person.
+              setCompared(false);
+            }}
+          />
         )}
         {check.verdict === "other_account" && check.before && (
           <div className="accounts">
@@ -360,8 +373,10 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           <h2 className="tool-step-title">Pay</h2>
           {check.verdict === "new_account" && (
             <label className="choice-row">
-              <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />I compared the
-              whole account with the business
+              <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />
+              {website?.answer === "listed"
+                ? `${website.host} is this business's real website`
+                : "I compared the whole account with the business"}
             </label>
           )}
           {wallet ? (
@@ -391,7 +406,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           ) : plan.allOff ? (
             <p className="hint">Paying is off: see the note above.</p>
           ) : needsCompare ? (
-            <p className="hint">Tick &quot;I compared the account&quot; once you&apos;ve checked the whole account with the business.</p>
+            <p className="hint">Tick the box above once you&apos;ve checked it. Then you can pay.</p>
           ) : !wallet ? (
             <p className="hint">Connect a wallet set to Testnet, with some {token.code}.</p>
           ) : null}
