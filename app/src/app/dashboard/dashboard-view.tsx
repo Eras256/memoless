@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { isContractId } from "@/lib/invoice";
 import { loadReport, type Report } from "@/lib/report";
 import { errorMessage } from "@/lib/wallet";
+import RefundPanel, { type Pending } from "./refund-panel";
 import ReportView from "./report-view";
 
 function parseLedger(value: string): number {
@@ -19,23 +20,32 @@ export default function DashboardView() {
   const [startLedger, setStartLedger] = useState("");
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
-  const [shown, setShown] = useState<string | null>(null);
+  const [shown, setShown] = useState<{ contractId: string; startLedger: number } | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function load(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function read(id: string, from: number) {
     setError(null);
-    setReport(null);
     setLoading(true);
     try {
-      if (!isContractId(contractId)) throw new Error("Enter the contract id (C…).");
-      const id = contractId.trim();
-      setReport(await loadReport(id, parseLedger(startLedger)));
-      setShown(id);
+      setReport(await loadReport(id, from));
+      setShown({ contractId: id, startLedger: from });
     } catch (e) {
       setError(errorMessage(e, "Could not read the contract."));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function load(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReport(null);
+    setPending(null);
+    try {
+      if (!isContractId(contractId)) throw new Error("Enter the contract id (C…).");
+      await read(contractId.trim(), parseLedger(startLedger));
+    } catch (e) {
+      setError(errorMessage(e, "Could not read the contract."));
     }
   }
 
@@ -86,7 +96,24 @@ export default function DashboardView() {
         </p>
       )}
 
-      {report && !empty && shown && <ReportView report={report} contractId={shown} />}
+      {pending && shown && (
+        <RefundPanel
+          key={pending.kind === "refund" ? `r${pending.id}` : `w${pending.tx}`}
+          contractId={shown.contractId}
+          pending={pending}
+          onDone={() => void read(shown.contractId, shown.startLedger)}
+          onClose={() => setPending(null)}
+        />
+      )}
+
+      {report && !empty && shown && (
+        <ReportView
+          report={report}
+          contractId={shown.contractId}
+          onRefund={(i) => setPending({ kind: "refund", id: i.id, token: i.token, max: i.toRefund })}
+          onReturn={(u) => setPending({ kind: "withdraw", token: u.token, max: u.amount, to: u.from, tx: u.tx })}
+        />
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 // The tables for one report: invoices, payments that match no invoice, withdrawals.
 // No state, so it renders the same for any Report.
 import { XLM_TOKEN } from "@/lib/invoice";
-import { units, type InvoiceStatus, type Report, type UnmatchedRow } from "@/lib/report";
+import { units, type InvoiceRow, type InvoiceStatus, type Report, type UnmatchedRow } from "@/lib/report";
 import { explorerTxUrl } from "@/lib/stellar";
 
 const STATUS: Record<InvoiceStatus, string> = {
@@ -31,7 +31,23 @@ function Tx({ hash, label }: { hash: string; label?: string }) {
   );
 }
 
-export default function ReportView({ report, contractId }: { report: Report; contractId: string }) {
+/** Rows the owner can still send money back for. */
+export const canRefund = (i: InvoiceRow) =>
+  (i.status === "overpaid" || i.status === "cancelled_paid") && BigInt(i.toRefund) > 0n;
+
+export default function ReportView({
+  report,
+  contractId,
+  onRefund,
+  onReturn,
+}: {
+  report: Report;
+  contractId: string;
+  /** When set, overpaid and paid-after-cancel invoices get a Refund button. */
+  onRefund?: (invoice: InvoiceRow) => void;
+  /** When set, payments that match no invoice get a Return button. */
+  onReturn?: (payment: UnmatchedRow) => void;
+}) {
   return (
     <>
       <p className="muted">
@@ -55,6 +71,7 @@ export default function ReportView({ report, contractId }: { report: Report; con
                   <th className="num">To refund</th>
                   <th className="num">Missing</th>
                   <th>Transactions</th>
+                  {onRefund && <th />}
                 </tr>
               </thead>
               <tbody>
@@ -82,6 +99,15 @@ export default function ReportView({ report, contractId }: { report: Report; con
                         {i.payments.length + i.refunds.length === 0 && "—"}
                       </div>
                     </td>
+                    {onRefund && (
+                      <td>
+                        {canRefund(i) && (
+                          <button type="button" onClick={() => onRefund(i)}>
+                            Refund
+                          </button>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -104,6 +130,7 @@ export default function ReportView({ report, contractId }: { report: Report; con
                   <th className="num">Amount</th>
                   <th>From</th>
                   <th>Transaction</th>
+                  {onReturn && <th />}
                 </tr>
               </thead>
               <tbody>
@@ -120,6 +147,13 @@ export default function ReportView({ report, contractId }: { report: Report; con
                     <td>
                       <Tx hash={u.tx} />
                     </td>
+                    {onReturn && (
+                      <td>
+                        <button type="button" onClick={() => onReturn(u)}>
+                          Return
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
