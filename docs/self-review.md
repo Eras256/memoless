@@ -1,0 +1,27 @@
+# Self-review, 23 December 2026
+
+We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. Testnet only.
+
+## Found and fixed
+
+| What could happen | Fix |
+| --- | --- |
+| A forger copies the name of a business the customer already paid, with a Cyrillic letter, an accent or an invisible character in it. The page said "first time you pay this business" instead of "Stop". | Names are compared by how they look (`src/check.ts`). |
+| Once the deposit was paid, anyone could send a tiny amount to the invoice's address and the page would offer the deposit again. Nobody could take the money, but the customer could pay twice. We did it on testnet: [the deposit](https://stellar.expert/explorer/testnet/tx/b87d53f5f18d24d5624524190785229058a1a61bb4e2c4b24a1963cfde25bf28), then [0.0000001 XLM from a stranger](https://stellar.expert/explorer/testnet/tx/71af61a2588fea8284eadd5c5c9323e31088d0057026c03626f8ed8bc8bc4e95). | Money sent without a payment number no longer hides which payments arrived (`paidPerPart` in `src/status.ts`). |
+| After 30 seconds without an answer from the network, the pay button came back, while the first payment was still valid for 120. | The page waits until the first payment can't arrive any more. |
+| A link could carry characters that reverse the text on screen, empty names or an impossible date. | Those links are refused (`src/link.ts`). |
+
+## Checked, nothing to fix
+
+- **The page and the contract give the same address.** 60 random invoices (odd text, huge amounts, contract accounts), each compared with the factory on testnet.
+- **Damaged links.** 200,000 links with random characters changed: none opened as a different, valid invoice.
+- **A token that lies** about its balance can't lock other money in the invoice. A payee that can't receive a token yet leaves the money waiting. Both are now contract tests.
+- **A collected invoice doesn't go back to unpaid** when the network archives its contract. We read this in the RPC's code; we didn't wait for a real one to be archived.
+- **No secret keys** in the repo's history, searched by pattern.
+
+## Known and left as it is
+
+- The libraries we use have open advisories (`npm audit`), most of them inside the wallet kit, in the WalletConnect packages. Fixing them means changing major versions, so we didn't do it days before the deadline.
+- The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
+- If a business you paid gets a new account, invoices with the old account still say "same account you paid before".
+- If a deposit is older than about 7 days, the network no longer says which payment it was. The page warns and tells the customer to ask the business before paying again.

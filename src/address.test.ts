@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { Asset, Keypair, Networks, StrKey, extractBaseAddress } from '@stellar/stellar-sdk';
 import { TESTNET_FACTORY, addressOfTerms, invoiceContract, paymentAddress, type Invoice } from './address.ts';
 import { checkInvoice } from './check.ts';
-import { decodeLink, encodeLink } from './link.ts';
-import { stateOf } from './status.ts';
+import { cleanText, decodeLink, encodeLink } from './link.ts';
+import { paidPerPart, stateOf } from './status.ts';
 
 const PASS = Networks.TESTNET;
 const token = Asset.native().contractId(PASS);
@@ -53,15 +53,41 @@ test('the check says no, and which no', () => {
   assert.equal(check(forged, forgedAddress, []), 'new_account');
 });
 
+test('a name made to look like one paid before is not taken for a new business', () => {
+  const as = (from: string, name = 'Estudio Nopal') => {
+    const i = { ...invoice, payee: thief, from };
+    return check(i, invoiceContract(i, TESTNET_FACTORY, PASS), [{ name, payee }]);
+  };
+  for (const from of ['Estudi\u043e N\u043epal', 'Estudio No\u200bpal', 'Estudio\u00ad Nopal', 'Estudio N\u00f3pal', 'Estudio \u039dopal',
+    'Estudio NopaI', 'Estudio Nopa1', 'EstudioNopal', 'Estudio Nopal.']) assert.equal(as(from), 'other_account', from);
+  for (const from of ['Estudio Nogal', 'Nopal', '***']) assert.equal(as(from), 'new_account', from);
+  assert.equal(as('日本', '東京'), 'new_account');
+  assert.equal(as('★', '✿'), 'new_account');
+  assert.equal(checkInvoice({ ...invoice, payee: thief, from: 'ESTUDIO N\u00d3PAL' }, invoiceContract({ ...invoice, payee: thief, from: 'ESTUDIO N\u00d3PAL' }, TESTNET_FACTORY, PASS),
+    [{ name: 'Estudio Nopal', payee }], TESTNET_FACTORY, PASS).beforeName, 'Estudio Nopal');
+});
+
+test("a stranger's transfer doesn't hide a deposit that was paid", () => {
+  const split = (other: string[]) => ({
+    parts: [{ payment: 1, amount: '50', paid: '50', transactions: [] }, { payment: 2, amount: '50', paid: '0', transactions: [] }],
+    other: other.map((amount) => ({ tx: '', amount })),
+  });
+  assert.deepEqual(paidPerPart(split([]), 50n), [50n, 0n]);
+  assert.deepEqual(paidPerPart(split(['1']), 51n), [50n, 0n]);
+  assert.equal(paidPerPart(split([]), 60n), null); // older payments the history no longer has
+});
+
 test('a link comes back the same, and a bad one is refused', () => {
   const text = encodeLink({ invoice, address });
   assert.match(text, /^[\w-]+$/);
   assert.deepEqual(decodeLink(text), { invoice, address });
   const bad = (change: object) => encodeLink({ address, invoice: { ...invoice, ...change } });
   for (const t of ['', '%%%', text.slice(0, 50), encodeLink({ address: 'C1', invoice }), bad({ parts: [] }), bad({ parts: ['-1'] }),
-    bad({ parts: ['1e9'] }), bad({ payee: 'GABC' }), bad({ due: 1.5 }), bad({ from: 7 }), bad({ concept: 'x'.repeat(401) })]) {
+    bad({ parts: ['1e9'] }), bad({ payee: 'GABC' }), bad({ due: 1.5 }), bad({ from: 7 }), bad({ concept: 'x'.repeat(401) }),
+    bad({ from: 'abc\u202egpj' }), bad({ concept: 'a\u0000b' }), bad({ from: '' }), bad({ due: Number.MAX_SAFE_INTEGER })]) {
     assert.throws(() => decodeLink(t), /Ask for it again/);
   }
+  assert.equal(cleanText(' abc\u202e\u200bd '), 'abcd');
 });
 
 test('states', () => {

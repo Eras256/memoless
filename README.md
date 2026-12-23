@@ -130,11 +130,13 @@ npm test
 ## What it doesn't do
 
 - **It doesn't prove who made an invoice.** A forger can write a new one with their own account and its address will match. The customer finds out only by comparing the account with one they already know.
+- **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine. The check only helps on the real site, so open it from your own bookmark and paste the link there.
+- **It doesn't catch every imitated name.** Swapped letters, accents and invisible characters in the name of a business you already paid are caught. A different spelling shows up as a business you never paid, and the page asks you to compare the account.
 - **It only covers payments to the address.** A customer who skips the check and pays an account from an email isn't covered.
 - **Classic payments can't reach it.** Many exchanges send those; a `C…` or `W…` address needs a token transfer.
 - **It doesn't give refunds.** The money goes to the business, which sends back an overpayment with a normal payment.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
-- **It isn't audited.**
+- **It isn't audited.** We reviewed it ourselves and wrote down [what we found and fixed](docs/self-review.md).
 
 ## Built with
 
