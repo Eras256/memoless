@@ -21,6 +21,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [An edited invoice collects 0](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed): a thief collects with their own account in the terms.
 - [The money goes to the account on the invoice](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19): the thief sends the real collect and the studio gets the 50 XLM.
 - [Testnet USDC](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f): 10 USDC collected.
+- Paid by hand from these pages with a real wallet, Varial: 1 USDC [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Our own test, not a customer.
 - [The factory contract](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK): CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK. No owner, no admin, no upgrade.
 
 ## What is new, and what isn't
