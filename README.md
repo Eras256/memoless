@@ -18,8 +18,9 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 | --- | --- |
 | Pay a `W…` address and read the invoice id back from the event | **Done**, verified on testnet (below) |
 | `memoless` Soroban contract (invoices, cancel, withdraw, refund) | **Done**: 15 tests, deployed on testnet (below) |
-| Reconciler (paid, partial, overpaid, unknown id, no id) | **Done**: 12 tests, ran on testnet (below) |
-| Invoice page and dashboard | In progress (`app/`) |
+| Reconciler (paid, partial, overpaid, unknown id, no id) | **Done**: 15 tests, ran on testnet (below) |
+| Payment page and invoice page | Online (`app/`); a payment signed from them is still to be recorded here |
+| Dashboard | In progress |
 | One-command demo (`npm run demo`) | **Done**, last run below |
 
 ## What we verified on testnet (14 Dec 2026)
@@ -89,6 +90,8 @@ Without `--start-ledger` it reads everything RPC still keeps (about 7 days), in 
 
 Payments it can't match are listed apart: `unknown_id` (a `W…` id with no invoice), `no_id` (paid to the plain `C…`) and `wrong_token` (right id, other token). The matching itself is a pure function (`src/reconcile.ts`) with 12 tests: `npm test`.
 
+The CLI, the demo and the app's pages all call the same function, `reconcileContract` (`src/report.ts`); pages import it through `app/src/lib/report.ts`.
+
 ## The contract
 
 `contracts/memoless` (Rust, soroban-sdk 30). The business deploys it and is its owner.
@@ -140,7 +143,7 @@ It sends 1 XLM to the invoice's `W…` address and 0.5 XLM straight to the contr
 | Money | Testnet XLM from Friendbot. The contract takes any token (USDC included), but the demo bills in XLM so it runs with no faucet or trustline |
 | Payments, refunds, events | Real testnet transactions, linked above |
 | Customer and business | Fresh accounts created by the demo; not real people |
-| Payment page | In progress |
+| Payment and invoice pages | Build real testnet transactions that the visitor's wallet signs; no run recorded here yet |
 
 ## Limits
 

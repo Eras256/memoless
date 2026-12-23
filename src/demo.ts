@@ -8,9 +8,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import {
   Asset, Keypair, Networks, TransactionBuilder, contract, encodeMuxedContractAddress, rpc,
 } from '@stellar/stellar-sdk';
-import { readContract, readPayments, TESTNET_RPC } from './chain.js';
-import { reconcile, type Report } from './reconcile.js';
-import { printReport, units } from './format.js';
+import { TESTNET_RPC } from './chain.ts';
+import { printReport, units } from './format.ts';
+import { reconcileContract } from './report.ts';
 
 const RPC_URL = process.env.RPC_URL ?? TESTNET_RPC;
 const PASSPHRASE = Networks.TESTNET;
@@ -52,11 +52,8 @@ async function send(label: string, call: Promise<Call>): Promise<string> {
   return hash;
 }
 
-async function report(contractId: string, start: number): Promise<Report> {
-  const state = await readContract(server, contractId, start);
-  const payments = await readPayments(server, contractId, [token], start);
-  return reconcile(state.invoices, payments, state.refunds);
-}
+const report = (contractId: string, start: number) =>
+  reconcileContract(server, contractId, { startLedger: start, tokens: [token] });
 
 const owner = Keypair.random();
 const customer = Keypair.random();
