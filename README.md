@@ -12,7 +12,60 @@ Since Protocol 30 (CAP-84), a contract can be paid at a `W…` address: the cont
 
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 
-## Status
+## The address is the invoice
+
+A forged invoice looks like the real one with another account on it. Here an invoice's address is worked out from the invoice itself: who gets paid, the token, the amount, the date and the text. Change one of them and the address is another one.
+
+- **The business** makes the invoice without sending a transaction and without its own contract.
+- **The customer** pays with a normal token transfer. The invoice contract doesn't need to exist yet.
+- **Anyone** can send the `collect` that creates the contract and moves the money, because it can only go to the account written in the invoice.
+- **Each payment** has its own `W…` address on that invoice: 1 for the deposit, 2 for the balance.
+
+**This is the contract and the logic. The pages in `app/` still use the first version (one contract per business) described further down; they move to this one next.**
+
+Run it on testnet, with no keys and nothing to configure:
+
+```bash
+npm install
+npm run demo:invoice
+```
+
+Last run (23 Dec 2026, UTC), three new accounts: a studio, its customer and a thief. Invoice for 100 XLM in two payments, address `CDLYHYXE6LB7DQ7HEKX4C4UINMMIU3X5FOVPW7XDN47KI2EX6HOU5USC`.
+
+| Step | Transaction | Result |
+| --- | --- | --- |
+| The customer pays the first half before the contract exists | [`92e6d49b…`](https://stellar.expert/explorer/testnet/tx/92e6d49b558a5204276558ce47cabf264b702ff32b7f2ed2700ffd1d22bcfcc7) | 50 of 100 received |
+| The thief collects with their own account in the terms | [`f2e589a0…`](https://stellar.expert/explorer/testnet/tx/f2e589a0d6d91c0c861af399aa457374f8e3482661fcc3b6a00960f6dee16740) | Gets 0: other terms, other address |
+| The thief sends the collect of the real invoice | [`8041b69b…`](https://stellar.expert/explorer/testnet/tx/8041b69b2b7c7b3b189a26031e64821db25e34e1d19badf03c348aca5f04170f) | 50 go to the studio; the thief paid the fee |
+| The customer pays the second half | [`efefb884…`](https://stellar.expert/explorer/testnet/tx/efefb884f2952bc35767b0c5386e44228375263e73d565a4143266a6d95bf033) | 100 of 100, `paid` |
+| The studio collects | [`d6d429cb…`](https://stellar.expert/explorer/testnet/tx/d6d429cbff21b3a8e67cd7f01dff327d10edc72333277c0e669501760703a0d1) | Everything is in the studio's account |
+
+What the customer's side answers before paying (`src/check.ts`):
+
+| Verdict | When |
+| --- | --- |
+| `ok` | The address matches and this account was paid before |
+| `changed` | The invoice was edited: its terms give another address |
+| `other_account` | The address matches, but this business was paid at another account before |
+| `new_account` | The address matches and this business was never paid before. It can only warn: call them and compare the account |
+
+| Contract | Testnet |
+| --- | --- |
+| `contracts/factory`: gives each invoice its address, creates it, collects | [`CCNVBY2G…JMHG`](https://stellar.expert/explorer/testnet/contract/CCNVBY2GNRMJ4HRSC6N26MPLXV5XIU6JHJNMM4MZDDMACHB25QXIJMHG), wasm `995705315d64e1ad41ae40391ac1e3377da6f934a10af86d1bec7910f47e650a` |
+| `contracts/invoice`: one per invoice, no owner | wasm `c13ab5df459b5ba1284e1bc398df96c21b7fd230a74b3afcc75a9232baf1dc57` |
+
+Neither has an owner, an admin or an upgrade. `src/address.ts` works out the address with no network, and a test compares it with what the factory answered on testnet.
+
+What it doesn't do:
+
+- A matching address proves the invoice wasn't edited after it was made. It doesn't prove who made it. A forger can write a new invoice with their own account; the customer finds out only by comparing the account with one they already know.
+- It holds only for payments sent to the address. A customer who ignores the page and pays an account from an email isn't covered.
+- Classic payments (what many exchanges send) can't reach a `C…` or `W…` address. The wallet has to send a token transfer.
+- The money goes to the payee, so an overpayment is sent back by the business with a normal payment.
+- When an invoice is collected, its account and amount become public, like any transfer. Invoices don't share a contract, so one customer's address doesn't lead to another's.
+- Not audited. Testnet only.
+
+## Status of the first version
 
 | Piece | State |
 | --- | --- |
