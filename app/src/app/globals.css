@@ -1430,6 +1430,8 @@ main.tool {
   gap: 0.5rem;
   padding: 0.75rem;
   background: var(--paper);
+  /* White box in both modes, so the error text keeps its dark red. */
+  color-scheme: light;
   border: var(--bw) solid var(--ink);
 }
 
