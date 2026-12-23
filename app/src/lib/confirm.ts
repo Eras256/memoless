@@ -6,11 +6,13 @@ import { contract, rpc } from "@stellar/stellar-sdk";
 
 export async function signSendConfirm(tx: contract.AssembledTransaction<unknown>, failed: string): Promise<string> {
   let sent: contract.SentTransaction<unknown>;
+  // The hash is known as soon as the transaction is submitted; keep it for the message below.
+  let submitted = "";
   try {
-    sent = await tx.signAndSend();
+    sent = await tx.signAndSend({ watcher: { onSubmitted: (r) => (submitted = r?.hash ?? "") } });
   } catch (e) {
     if (e instanceof contract.SentTransaction.Errors.TransactionStillPending) {
-      throw new Error("The network hasn't confirmed the transaction yet. Look it up on the explorer before trying again.");
+      throw new Error(`Transaction ${submitted} is not confirmed yet. Look it up on the explorer before trying again.`);
     }
     throw e;
   }

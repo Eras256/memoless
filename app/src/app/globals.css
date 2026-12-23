@@ -133,6 +133,13 @@ button:disabled {
   background: var(--paper);
 }
 
+/* On black, a white button with a white shadow reads as one shape. */
+@media (prefers-color-scheme: dark) {
+  .btn-white {
+    box-shadow: var(--press) var(--press) 0 var(--cobalt);
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
