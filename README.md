@@ -10,17 +10,34 @@ Memoless works out an invoice's Stellar address from the invoice itself: who get
 
 **Who it is for:** freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
 
+**Who would pay:** the business, for keeping its invoices and customers in one place across devices. Checking and paying an invoice would stay free. This is a plan: it isn't built, and we haven't tested it with any business.
+
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 
 ## For judges, 60 seconds
 
-Nothing to install. Three testnet transactions from the same invoice:
+Nothing to install, and no wallet.
+
+1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): already paid, 100 of 100 XLM.
+2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, a button pays one and collects it with real testnet transactions and throwaway accounts.
+
+The attack on testnet, from one run of the demo:
 
 1. [The customer pays 50 XLM](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) to an address that has no contract yet.
 2. [A thief puts their own account in the invoice and collects](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed). They get 0: an edited invoice has another address.
 3. [The thief sends the collect of the real invoice](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19). The 50 XLM go to the studio.
 
 To see it happen again with new accounts, run the demo below.
+
+## What is new, and what isn't
+
+**New here:** the invoice's own terms decide the address. The customer's page works it out again before paying, so an edited invoice gives itself away. The invoice travels in the link, not on a server of ours.
+
+**Not new:**
+
+- **Paying an address before its contract exists.** Ethereum has it with [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
+- **One `W…` address per invoice.** It tells the business which invoice was paid. Our first version did only that, and other projects do it too. It doesn't tell the customer whether the invoice was edited.
+- **Escrow** holds the money until something happens. Memoless doesn't: it can go to the business at any time.
 
 ## How to run
 
@@ -101,7 +118,7 @@ npm test
 | Studio, customer and thief | Accounts the demo makes, not real people or customers |
 | Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
 | Paying from a browser wallet | Tested once with Varial on testnet: 1 XLM from our payment page ([`9806d057…`](https://stellar.expert/explorer/testnet/tx/9806d057cc67ddbcdc4553a3b210abcc743ea5fc5ea6cc7b3d0554ee5bd20190)) and 1 XLM with its own Send ([`1f9dcfb0…`](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224)), both to an invoice address with no contract yet. That invoice came from an earlier build of the factory. Our own test; no other wallet tried |
-| [The pages](https://eras256.github.io/memoless/) in `app/` | Work on testnet, but still run the [first version](docs/first-version.md) (one contract per business). They are moving to this one |
+| [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. We ran all of it in Chrome with a simulated wallet, a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). Paying USDC from the pages isn't tested yet. The [first version](docs/first-version.md) still opens from old links |
 | Users | None yet |
 
 ## What it doesn't do
@@ -113,15 +130,13 @@ npm test
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
 - **It isn't audited.**
 
-## What is already out there
-
-- **Paying an address before its contract exists** is a known technique: Ethereum has it with [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html). What we add is making the invoice's own terms the source of that address, and checking them on the customer's side.
-- **One `W…` address per invoice** tells the business which invoice was paid. Our first version did only that, and other projects do it too. It doesn't tell the customer whether the invoice was edited.
-- **Escrow** holds the money until something happens. Memoless doesn't: it can go to the business at any time.
-
 ## Built with
 
 `@stellar/stellar-sdk` 17.5.0, soroban-sdk 30, stellar-cli 30.0.1. Pages: Next.js 16.5.1 and Stellar Wallets Kit 2.8.0.
+
+## How we used AI
+
+We wrote this with Claude Code. Every commit that isn't a merge carries a `Co-Authored-By: Claude` line with the model that wrote it, and every pull request review says in its first line that it was AI-assisted. We decided what to build and did the Varial wallet test by hand.
 
 ## License
 
