@@ -1,7 +1,7 @@
-// "Pay a test invoice": the whole story on testnet with no wallet. Two keys are
+// "Pay a test invoice": the whole story on testnet with no wallet. Three keys are
 // made in this tab's memory, funded by Friendbot, and dropped when the page
 // closes. They are never saved, logged or sent anywhere but to sign here.
-import { Asset, Keypair, TransactionBuilder, rpc, type Transaction } from "@stellar/stellar-sdk";
+import { Asset, Keypair, TransactionBuilder, rpc, scValToNative, type Transaction } from "@stellar/stellar-sdk";
 import { TESTNET_FACTORY, invoiceContract, paymentAddress, type Invoice } from "@memoless/address.ts";
 import { collectOperation, readStatus } from "@memoless/status.ts";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
@@ -11,7 +11,7 @@ const server = new rpc.Server(RPC_URL);
 const XLM = TOKENS.find((t) => t.code === "XLM")!;
 const AMOUNT = "100000000"; // 10 test XLM
 
-export type StepKey = "fund" | "invoice" | "pay" | "check" | "collect";
+export type StepKey = "fund" | "invoice" | "pay" | "check" | "steal" | "collect";
 
 export interface Step {
   key: StepKey;
@@ -37,15 +37,25 @@ async function submit(signer: Keypair, build: (b: TransactionBuilder) => Transac
   if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
     throw new Error(`Transaction ${sent.hash} ended as ${done.status}.`);
   }
-  return sent.hash;
+  return { hash: sent.hash, value: done.returnValue };
 }
+
+/** Sends the collect for these terms and says how much it moved, as the contract reports it. */
+async function collect(signer: Keypair, invoice: Invoice) {
+  const { hash, value } = await submit(signer, (b) => b.addOperation(collectOperation(invoice, TESTNET_FACTORY)), true);
+  if (!value) throw new Error(`Transaction ${hash} didn't say how much it moved.`);
+  return { hash, moved: scValToNative(value) as bigint };
+}
+
+const balanceOf = async (kp: Keypair) => (await server.getAccountEntry(kp.publicKey())).balance;
 
 /** Runs the test and reports each step as it finishes. */
 export async function runTestInvoice(onStep: (step: Step) => void): Promise<void> {
   const studio = Keypair.random();
   const customer = Keypair.random();
-  await Promise.all([friendbot(studio.publicKey()), friendbot(customer.publicKey())]);
-  onStep({ key: "fund", text: "Two throwaway accounts got test money from Friendbot: a studio and its customer." });
+  const thief = Keypair.random();
+  await Promise.all([studio, customer, thief].map((kp) => friendbot(kp.publicKey())));
+  onStep({ key: "fund", text: "Three throwaway accounts got test money from Friendbot: a studio, its customer and a thief." });
 
   const invoice: Invoice = {
     number: "TEST-1",
@@ -59,10 +69,10 @@ export async function runTestInvoice(onStep: (step: Step) => void): Promise<void
     secret: Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""),
   };
   const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
-  onStep({ key: "invoice", text: `The studio made a 10 XLM invoice. No transaction: its address was worked out here.` });
+  onStep({ key: "invoice", text: "The studio made a 10 XLM invoice. No transaction: its address was worked out here." });
 
   const paid = await submit(customer, (b) => b.addSacTransferOperation(paymentAddress(address, 1), Asset.native(), AMOUNT));
-  onStep({ key: "pay", text: "The customer paid the invoice's address. Its contract didn't exist yet.", hash: paid });
+  onStep({ key: "pay", text: "The customer paid the invoice's address. Its contract didn't exist yet.", hash: paid.hash });
 
   const status = await readStatus(server, invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
   onStep({
@@ -70,7 +80,22 @@ export async function runTestInvoice(onStep: (step: Step) => void): Promise<void
     text: `The invoice reads as ${status.state}: ${Number(status.received) / 1e7} of 10 XLM received, waiting to be collected.`,
   });
 
-  // Anyone can send the collect; here the customer does, and the money still goes to the studio.
-  const collected = await submit(customer, (b) => b.addOperation(collectOperation(invoice, TESTNET_FACTORY)), true);
-  onStep({ key: "collect", text: "The customer sent the collect. The 10 XLM went to the studio's account.", hash: collected });
+  // First try: the thief's own account in the terms. Other terms, other address, and it's empty.
+  const stolen = await collect(thief, { ...invoice, payee: thief.publicKey() });
+  if (stolen.moved !== 0n) throw new Error("The thief's collect moved money. That should never happen.");
+  onStep({
+    key: "steal",
+    text: "The thief put their own account on the invoice and collected. They got 0: that's another address, and it's empty.",
+    hash: stolen.hash,
+  });
+
+  // Second try: the real collect. Anyone can send it, and the money still goes to the studio.
+  const before = await balanceOf(studio);
+  const sent = await collect(thief, invoice);
+  if ((await balanceOf(studio)) - before !== BigInt(AMOUNT)) throw new Error("The studio didn't get the whole amount.");
+  onStep({
+    key: "collect",
+    text: "So the thief sent the real collect. All 10 XLM went to the studio, and the thief paid the fee.",
+    hash: sent.hash,
+  });
 }

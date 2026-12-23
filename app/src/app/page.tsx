@@ -73,7 +73,9 @@ export default function Home() {
             <h1 id="hero-title">
               The address is <span className="tilt">the invoice.</span>
             </h1>
-            <p className="lead">Change the account on it and the address stops matching. Try it.</p>
+            <p className="lead">
+              Pay it before its contract exists. The money can only go to the account on the invoice.
+            </p>
             <p className="hero-points">No contract of your own · Nothing to install · Free to try</p>
           </div>
           <ForgeryToy />
@@ -86,8 +88,8 @@ export default function Home() {
             Pay a <span className="tilt tilt-white">test invoice.</span>
           </h2>
           <p className="lead">
-            No wallet, no sign-up. This page makes a throwaway key, gets it test money from Friendbot, pays a test
-            invoice and collects it. The payment and the collect link to the explorer.
+            No wallet, no sign-up. This page makes throwaway accounts and pays an invoice on testnet. Then a thief tries
+            to take the money, twice. The payment and both attempts link to the explorer.
           </p>
           <TestRun />
           <DemoVideo />
@@ -99,6 +101,7 @@ export default function Home() {
           <h2 id="compare-title">
             Same invoice. <span className="tilt">Account changed.</span>
           </h2>
+          <p className="lead">Someone gets into the email thread, changes the account and sends the invoice on.</p>
           <div className="compare">
             <div className="compare-side">
               <h3>A normal invoice</h3>
@@ -116,24 +119,11 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="block block-lilac" aria-labelledby="story-title">
-        <div className="block-inner">
-          <p className="badge">Example</p>
-          <h2 id="story-title">
-            It looks <span className="tilt">the same.</span>
-          </h2>
-          <p className="lead">
-            Estudio Nopal sends a customer an invoice for 100 USDC. Someone gets into the email thread, changes the
-            account and sends it on. It looks the same.
-          </p>
           <p className="story-fact">
             <strong>$3,046,598,558</strong> reported lost to business email compromise in 2025. That covers every form
             of it, not only invoices. <a href={IC3}>FBI IC3 2025 report</a>
           </p>
-          <p className="hint">Estudio Nopal is an example story, not a customer.</p>
+          <p className="hint">Estudio Nopal is an example, not a customer.</p>
         </div>
       </section>
 

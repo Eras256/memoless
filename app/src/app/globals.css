@@ -679,6 +679,7 @@ main.landing {
 
 .step {
   background: var(--paper);
+  color: var(--ink);
   border: var(--bw) solid var(--ink);
   box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
   padding: 1.5rem;
