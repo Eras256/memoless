@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import DashboardSwitch from "./dashboard-switch";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function Dashboard() {
   return (

@@ -13,7 +13,8 @@ const SITE = `https://eras256.github.io${process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Memoless: the address is the invoice",
+  // Each page sets its own title; the template adds the name. The landing uses the default.
+  title: { default: "Memoless: the address is the invoice", template: "%s · Memoless" },
   description:
     "Change the account on an invoice and its address stops matching, so your customer's page says so before they pay. Try it with practice money on Stellar testnet.",
   // public/og.png: 1200×630, drawn for this repo.

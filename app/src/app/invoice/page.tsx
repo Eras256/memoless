@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import InvoiceForm from "./invoice-form";
+
+export const metadata: Metadata = { title: "Make an invoice" };
 
 export default function NewInvoice() {
   return (
