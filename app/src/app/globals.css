@@ -1422,3 +1422,69 @@ main.tool {
   box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
   background: var(--ink);
 }
+
+/* /pay: ask the business's own website */
+.website-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--paper);
+  /* White box in both modes, so the error text keeps its dark red. */
+  color-scheme: light;
+  border: var(--bw) solid var(--ink);
+}
+
+.website-check label {
+  font-weight: 800;
+}
+
+.website-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.website-row input {
+  flex: 1 1 7rem;
+  width: 0;
+  min-width: 0;
+}
+
+.website-answer {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: var(--bw) solid var(--ink);
+}
+
+.website-listed {
+  background: var(--lime);
+}
+
+.website-not_listed {
+  background: var(--orange);
+}
+
+.website-no_list,
+.website-unreadable {
+  background: var(--lilac);
+}
+
+.website-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* The line to publish on your own site: wraps instead of scrolling the page. */
+.toml-line {
+  margin: 0;
+  padding: 0.75rem;
+  border: var(--bw) solid var(--ink);
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

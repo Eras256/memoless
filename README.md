@@ -70,7 +70,17 @@ What the customer sees before paying (`src/check.ts`):
 | `ok` | The address matches and this account was paid before |
 | `changed` | The invoice was edited: its terms give another address |
 | `other_account` | The address matches, but this business was paid at another account before |
-| `new_account` | The address matches and this business was never paid before. It can only warn: call them and compare the account |
+| `new_account` | The address matches and this business was never paid before. Ask their website, or call them and compare the account |
+
+On that first payment the customer can type the business's website, and the page asks the site itself (`src/website.ts`). It reads the `ACCOUNTS` list in the site's `stellar.toml`, the file [SEP-1](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md) defines for this, straight from the browser:
+
+| The site says | The page says |
+| --- | --- |
+| It lists this account | Go ahead if that's their real website |
+| It lists other accounts | Don't pay until they confirm it by phone |
+| No list, or it can't be read | Nothing good or bad: call them |
+
+The website is never taken from the invoice, because a forger would write their own.
 
 ## A run on testnet
 
@@ -129,7 +139,8 @@ npm test
 
 ## What it doesn't do
 
-- **It doesn't prove who made an invoice.** A forger can write a new one with their own account and its address will match. The customer finds out only by comparing the account with one they already know.
+- **It doesn't prove who made an invoice.** A forger can write a new one with their own account and its address will match. The customer finds out by comparing the account with one they already know, or by asking the business's website.
+- **The website check needs the business to publish the file.** Few small businesses do today, so most first payments still need a call. It shows that the site claims the account, not who is behind the site: a lookalike site can list its own.
 - **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine. The check only helps on the real site, so open it from your own bookmark and paste the link there.
 - **It doesn't catch every imitated name.** Swapped letters, accents and invisible characters in the name of a business you already paid are caught. A different spelling shows up as a business you never paid, and the page asks you to compare the account.
 - **It only covers payments to the address.** A customer who skips the check and pays an account from an email isn't covered.

@@ -252,6 +252,22 @@ export default function InvoiceForm() {
               ? "Saved on this device only. Keep the link."
               : "This browser wouldn't save it. Keep the link: it's the only copy."}
           </p>
+          {result.invoice.payee.startsWith("G") && (
+            <details className="details">
+              <summary>Have a website? Let new customers check your account there</summary>
+              <p>
+                Put this line in a file called <span className="mono">stellar.toml</span>, inside a folder called{" "}
+                <span className="mono">.well-known</span> on your site. If you already have that file, add your account to
+                its list.
+              </p>
+              <pre className="mono toml-line">{`ACCOUNTS = ["${result.invoice.payee}"]`}</pre>
+              <p>
+                A customer who never paid you can then type your website on the payment page and see that this account is
+                yours. Other pages must be allowed to read the file: your host has to send the header{" "}
+                <span className="mono">Access-Control-Allow-Origin: *</span>.
+              </p>
+            </details>
+          )}
           <details className="details">
             <summary>Details</summary>
             <p>
