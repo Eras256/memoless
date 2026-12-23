@@ -187,7 +187,8 @@ export default function InvoicesView() {
 export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: Read; onRefresh: () => void }) {
   const { invoice } = entry;
   const code = tokenByContract(invoice.token)?.code ?? "?";
-  const [parts, setParts] = useState<bigint[] | null>(null);
+  // "loading" while readParts runs; "gone" only when the history is missing or doesn't add up.
+  const [parts, setParts] = useState<bigint[] | "loading" | "gone">("loading");
   const [phase, setPhase] = useState<"idle" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -195,15 +196,21 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
   // The split per payment only shows while RPC keeps the history (about 7 days).
   useEffect(() => {
     if (read.kind !== "read" || invoice.parts.length < 2 || read.status.received === "0") return;
+    let current = true;
+    setParts("loading");
     void (async () => {
       try {
         const split = await readParts(server, invoice, read.status.contractId, await oldestLedger(server));
         const paid = split.parts.map((p) => BigInt(p.paid));
-        if (paid.reduce((a, b) => a + b, 0n) === BigInt(read.status.received)) setParts(paid);
+        const adds = paid.reduce((a, b) => a + b, 0n) === BigInt(read.status.received);
+        if (current) setParts(adds ? paid : "gone");
       } catch {
-        setParts(null);
+        if (current) setParts("gone");
       }
     })();
+    return () => {
+      current = false;
+    };
   }, [read, invoice]);
 
   async function collect() {
@@ -284,9 +291,11 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
 
       {invoice.parts.length === 2 && s && BigInt(s.received) > 0n && (
         <p className="hint">
-          {parts
-            ? `Deposit: ${units(parts[0]!)} of ${units(BigInt(invoice.parts[0]!))} ${code}. Balance: ${units(parts[1]!)} of ${units(BigInt(invoice.parts[1]!))} ${code}.`
-            : "The network no longer shows which payment each amount was (it keeps about 7 days), so only the total is shown."}
+          {parts === "loading"
+            ? "Checking which payment each amount was..."
+            : parts === "gone"
+              ? "The network no longer shows which payment each amount was (it keeps about 7 days), so only the total is shown."
+              : `Deposit: ${units(parts[0]!)} of ${units(BigInt(invoice.parts[0]!))} ${code}. Balance: ${units(parts[1]!)} of ${units(BigInt(invoice.parts[1]!))} ${code}.`}
         </p>
       )}
 
