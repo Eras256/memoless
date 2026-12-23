@@ -8,7 +8,7 @@ export default function Home() {
       <p>Pay an invoice at its own W… address on testnet. No memo needed.</p>
       <PayForm />
       <p className="muted">
-        Testnet only. Nothing here moves real money. <Link href="/invoice">Create an invoice</Link>
+        Testnet only. Nothing here moves real money. <Link href="/invoice">Create an invoice</Link> · <Link href="/dashboard">Dashboard</Link>
       </p>
     </main>
   );

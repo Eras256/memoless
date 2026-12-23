@@ -11,7 +11,7 @@ export default function NewInvoice() {
       </p>
       <InvoiceForm />
       <p className="muted">
-        Testnet only. Billed in XLM. <Link href="/">Pay an invoice</Link>
+        Testnet only. Billed in XLM. <Link href="/">Pay an invoice</Link> · <Link href="/dashboard">Dashboard</Link>
       </p>
     </main>
   );
