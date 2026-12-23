@@ -86,7 +86,7 @@ export default function Home() {
           </h2>
           <p className="lead">
             No wallet, no sign-up. This page makes a throwaway key, gets it test money from Friendbot, pays a test
-            invoice and collects it. Every step links to the explorer.
+            invoice and collects it. The payment and the collect link to the explorer.
           </p>
           <TestRun />
         </div>

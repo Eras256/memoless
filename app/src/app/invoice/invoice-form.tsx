@@ -19,11 +19,11 @@ function inDays(days: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** End of the chosen day in the browser's time zone, as unix seconds. */
+/** End of the chosen day in UTC, as unix seconds, so it shows as the same day in every time zone. */
 function dueSeconds(date: string): number {
-  const end = new Date(`${date}T23:59:59`);
-  if (Number.isNaN(end.getTime())) throw new Error("Pick a due date.");
-  return Math.floor(end.getTime() / 1000);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) throw new Error("Pick a due date.");
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59) / 1000;
 }
 
 /** 16 random bytes in hex, so nobody can guess the invoice from its address. */
@@ -111,7 +111,7 @@ export default function InvoiceForm() {
       const can = await canReceive(account, token);
       const warning =
         can === "no_trustline"
-          ? `Your account doesn't accept ${token.code} yet. Payments will wait safely in the invoice; add ${token.code} to your wallet before you collect them.`
+          ? `Your account doesn't accept ${token.code} yet. Payments will wait in the invoice; add ${token.code} to your wallet before you collect them.`
           : can === "no_account"
             ? "That account doesn't exist on testnet yet. Fund it with Friendbot before you collect."
             : null;

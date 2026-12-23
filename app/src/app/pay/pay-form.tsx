@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { rpc } from "@stellar/stellar-sdk";
 import { TESTNET_FACTORY, paymentAddress, total } from "@memoless/address.ts";
 import { checkInvoice, type Check } from "@memoless/check.ts";
 import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
+import { oldestLedger } from "@memoless/chain.ts";
+import { readParts, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { knownPayees, rememberPayee } from "@/lib/saved";
-import { NETWORK_PASSPHRASE, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
+import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import LegacyPay from "./legacy-pay";
@@ -25,13 +29,17 @@ function codeFrom(text: string): string {
   return t.startsWith("i=") ? t.slice(2) : t;
 }
 
-const tail = (account: string) => account.slice(-6);
+const server = new rpc.Server(RPC_URL);
 
+/** The whole account in groups of 4, so it can be read out and compared in full. */
 function Account({ value }: { value: string }) {
   return (
-    <span className="mono account">
-      {value.slice(0, -6)}
-      <strong className="account-tail">{tail(value)}</strong>
+    <span className="mono account" aria-label={value}>
+      {groupsOf4(value).map((g, i) => (
+        <span key={i} className="account-group">
+          {g}
+        </span>
+      ))}
     </span>
   );
 }
@@ -42,11 +50,14 @@ export default function PayForm() {
   const [check, setCheck] = useState<Check | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
+  // The link's own code: a new link in the same tab gets a fresh InvoicePay (new check, phases and box).
+  const [code, setCode] = useState("");
 
-  function open(code: string) {
+  function open(next: string) {
     setLinkError(null);
     try {
-      const decoded = decodeLink(code);
+      const decoded = decodeLink(next);
+      setCode(next);
       setLink(decoded);
       setCheck(checkInvoice(decoded.invoice, decoded.address, knownPayees(), TESTNET_FACTORY, NETWORK_PASSPHRASE));
       setMode("invoice");
@@ -58,9 +69,18 @@ export default function PayForm() {
 
   useEffect(() => {
     void getKit();
-    if (window.location.hash.startsWith("#i=")) open(window.location.hash.slice(3));
+    const fromHash = codeFromHash(window.location.hash);
+    if (fromHash) open(fromHash);
     else if (new URLSearchParams(window.location.search).get("to")) setMode("legacy");
     else setMode("paste");
+    // Another invoice link opened in this same tab only changes the hash.
+    const onHash = () => {
+      const next = codeFromHash(window.location.hash);
+      if (next) open(next);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (mode === "loading") return <p>Reading the invoice…</p>;
@@ -100,7 +120,7 @@ export default function PayForm() {
       </form>
     );
   }
-  return <InvoicePay link={link} check={check} />;
+  return <InvoicePay key={code} link={link} check={check} />;
 }
 
 export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check }) {
@@ -111,14 +131,48 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const [phase, setPhase] = useState<Phase[]>(() => invoice.parts.map(() => "idle"));
   const [hashes, setHashes] = useState<(string | null)[]>(() => invoice.parts.map(() => null));
   const [error, setError] = useState<string | null>(null);
+  const [network, setNetwork] = useState<NetworkRead>({ kind: "loading" });
+
+  /** What the network says was already paid on this invoice. Never "unpaid" when the read fails. */
+  async function readNetwork(): Promise<NetworkRead> {
+    try {
+      const status = await readStatus(server, invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
+      let partsPaid: bigint[] | null = null;
+      const received = BigInt(status.received);
+      if (received > 0n && received < BigInt(status.amount) && invoice.parts.length > 1) {
+        try {
+          const split = await readParts(server, invoice, status.contractId, await oldestLedger(server));
+          const sum = split.parts.reduce((s, p) => s + BigInt(p.paid), 0n);
+          // Only trust the split when the history still covers everything received.
+          if (sum === received) partsPaid = split.parts.map((p) => BigInt(p.paid));
+        } catch {
+          partsPaid = null;
+        }
+      }
+      return { kind: "read", amount: BigInt(status.amount), received, partsPaid };
+    } catch {
+      return { kind: "failed" };
+    }
+  }
+
+  async function refresh() {
+    setNetwork({ kind: "loading" });
+    setNetwork(await readNetwork());
+  }
+
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const verdict = VERDICT[check.verdict];
+  const plan = payPlan(invoice.parts.map(BigInt), network, token?.code ?? "");
   const blocked = check.verdict === "changed" || check.verdict === "other_account" || !token;
   const needsCompare = check.verdict === "new_account" && !compared;
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;
   const allPaid = phase.every((p) => p === "paid");
-  const due = new Date(invoice.due * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const due = dueDay(invoice.due);
 
   const setAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x));
 
@@ -137,6 +191,14 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     let signed = false;
     try {
       setPhase((p) => setAt(p, i, "sign"));
+      // Read the network again right before signing: someone may have paid since the page opened.
+      const now = await readNetwork();
+      setNetwork(now);
+      const fresh = payPlan(invoice.parts.map(BigInt), now, token.code);
+      if (fresh.allOff || fresh.partDone[i]) {
+        setPhase((p) => setAt(p, i, "idle"));
+        return;
+      }
       const to = paymentAddress(check.expected, i + 1);
       const unsigned = await buildPayment(wallet, to, units(invoice.parts[i]!), token.asset);
       const xdr = await signWithWallet(unsigned, wallet);
@@ -147,6 +209,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       setHashes((h) => setAt(h, i, hash));
       setPhase((p) => setAt(p, i, "paid"));
       rememberPayee({ name: invoice.from, payee: invoice.payee });
+      void refresh();
     } catch (e) {
       const message = errorMessage(e, "The payment did not go through.");
       setError(
@@ -163,7 +226,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     const p = phase[i];
     if (p === "sign") return "Waiting for your signature...";
     if (p === "send") return "Sending...";
-    if (p === "paid") return "Paid";
+    if (p === "paid" || plan.partDone[i]) return split ? `${i === 0 ? "Deposit" : "Balance"} paid` : "Paid";
     const amount = `${units(invoice.parts[i]!)} ${token?.code ?? ""}`.trim();
     return split ? `Pay ${partName(i)} (${amount})` : `Pay ${amount}`;
   };
@@ -175,9 +238,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           <VerdictIcon icon={verdict.icon} /> {verdict.title}
         </p>
         {check.verdict === "new_account" && (
-          <p>
-            The account ends in <strong className="mono verdict-tail">{tail(invoice.payee)}</strong>.
-          </p>
+          <div className="accounts">
+            <div>
+              <p className="hint">Read the whole account to them, group by group</p>
+              <Account value={invoice.payee} />
+            </div>
+          </div>
         )}
         {check.verdict === "other_account" && check.before && (
           <div className="accounts">
@@ -199,6 +265,17 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           compared with the ones you paid from this device.
         </p>
       </section>
+
+      {plan.note && (
+        <div className={`net-note net-${plan.note.tone}`} role="status">
+          <p>{plan.note.text}</p>
+          {network.kind === "failed" && (
+            <button type="button" className="btn-white" onClick={() => void refresh()}>
+              Check again
+            </button>
+          )}
+        </div>
+      )}
 
       <section className="pay-scene" aria-labelledby="invoice-title">
         <div className={`pay-drop${allPaid ? " is-in" : ""}`}>
@@ -285,7 +362,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           {check.verdict === "new_account" && (
             <label className="choice-row">
               <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />I compared the
-              account
+              whole account with the business
             </label>
           )}
           {wallet ? (
@@ -304,7 +381,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
                 type="button"
                 className="btn-orange"
                 onClick={() => void pay(i)}
-                disabled={!wallet || blocked || needsCompare || busy || phase[i] === "paid"}
+                disabled={!wallet || blocked || needsCompare || busy || plan.allOff || plan.partDone[i] || phase[i] === "paid"}
               >
                 {buttonText(i)}
               </button>
@@ -312,8 +389,10 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           </div>
           {blocked ? (
             <p className="hint">Paying is turned off for this invoice.</p>
+          ) : plan.allOff ? (
+            <p className="hint">Paying is off: see the note above.</p>
           ) : needsCompare ? (
-            <p className="hint">Tick &quot;I compared the account&quot; once you&apos;ve checked it with the business.</p>
+            <p className="hint">Tick &quot;I compared the account&quot; once you&apos;ve checked the whole account with the business.</p>
           ) : !wallet ? (
             <p className="hint">Connect a wallet set to Testnet, with some {token.code}.</p>
           ) : null}

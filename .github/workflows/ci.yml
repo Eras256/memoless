@@ -50,4 +50,4 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - if: ${{ hashFiles('app/package-lock.json') != '' }}
         working-directory: app
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build

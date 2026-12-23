@@ -6,7 +6,7 @@ export const ICON = { ok: "M4 12l5 5 11-11", ask: "M8 8a4 4 0 1 1 6 3.5c-1.2.7-2
 export const VERDICT: Record<Check["verdict"], { title: string; tone: string; icon: keyof typeof ICON }> = {
   ok: { title: "Same account you paid before.", tone: "verdict-ok", icon: "ok" },
   new_account: {
-    title: "First time you pay this business. Call them and compare the last 6 characters of the account.",
+    title: "First time you pay this business. Call them and compare the whole account before paying.",
     tone: "verdict-new",
     icon: "ask",
   },
