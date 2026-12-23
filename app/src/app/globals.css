@@ -1402,6 +1402,7 @@ main.tool {
 
 .empty-wall > button {
   justify-self: start;
+}
 
 /* Landing: the demo video, when there is one */
 .demo-video {
