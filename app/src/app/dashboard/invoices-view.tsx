@@ -378,8 +378,8 @@ export function Detail({
                       : "Nothing to collect yet"}
           </button>
           <p className="hint">
-            Anyone can sign the collect, with any testnet wallet. The money can only go to the account written in the
-            invoice.
+            The wallet that signs pays the network fee. It can be any testnet wallet, because the money can only go to
+            the account written in the invoice.
           </p>
         </>
       )}

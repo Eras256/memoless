@@ -19,7 +19,7 @@ const EXPLAIN: Record<Tamper, string> = {
   amount: "The balance went from 50 to 90. The details no longer give the address in the link.",
   account: "Someone put their own account on it. The details no longer give the address in the link.",
   forgery:
-    "The forger changed the account and worked out a new address too, so it matches. What gives it away is the account: the customer paid Estudio Nopal somewhere else before.",
+    "The address matches because the forger wrote a whole new invoice. The account gives it away: this customer paid Estudio Nopal at another one. On a first payment, ask the business's website or call them.",
 };
 
 export default function ForgeryToy() {

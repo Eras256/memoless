@@ -44,7 +44,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Who can move the money?",
-    a: "Anyone can send the collect, but the money can only go to the account written in the invoice. There is no owner and no admin.",
+    a: "The business presses Collect, and the wallet that signs pays the network fee. Anyone else could do it too, but the money can only go to the account written in the invoice. There is no owner and no admin.",
   },
   { q: "What if they pay too much?", a: "You send the extra back with a normal payment. Memoless doesn't do refunds." },
   {
@@ -52,7 +52,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         The invoice&apos;s address is worked out from its terms: the account, the token, the amount, the date and the
-        text. Each payment goes to its own W&hellip; address on it (Protocol 30, CAP-84).{" "}
+        text. Its contract is created when the money is collected, so nobody sets anything up before paying. Each payment
+        goes to its own W&hellip; address on it (Protocol 30, CAP-84).{" "}
         <a href={GITHUB_URL}>Read the details on GitHub</a>
       </>
     ),
