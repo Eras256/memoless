@@ -63,8 +63,13 @@ export async function createInvoice(opts: {
   const hash = sent.sendTransactionResponse?.hash;
   if (!hash) throw new Error("The network did not return a transaction hash.");
   // signAndSend doesn't throw when the transaction reaches a ledger and fails there.
-  if (sent.getTransactionResponse?.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+  const status = sent.getTransactionResponse?.status;
+  if (status === rpc.Api.GetTransactionStatus.FAILED) {
     throw new Error(`The invoice was not created: transaction ${hash} failed on the network.`);
+  }
+  if (status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+    // Not in a ledger yet as far as RPC knows: neither a success nor a failure.
+    throw new Error(`Transaction ${hash} is not confirmed yet. Look it up on the explorer before trying again.`);
   }
   return { hash, address: invoiceAddress(contractId, opts.id) };
 }
