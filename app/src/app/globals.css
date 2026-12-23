@@ -1391,6 +1391,14 @@ main.tool {
   white-space: nowrap;
 }
 
+.empty-wall {
+  display: grid;
+  gap: 1rem;
+}
+
+.empty-wall > button {
+  justify-self: start;
+
 /* Landing: the demo video, when there is one */
 .demo-video {
   display: grid;
