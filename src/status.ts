@@ -1,0 +1,80 @@
+// What happened to one invoice, read from the ledger itself. The total doesn't
+// depend on event history; only the split per payment does (RPC keeps ~7 days).
+import { Account, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr } from '@stellar/stellar-sdk';
+import { invoiceContract, termsOf, termsToScVal, total, type Invoice } from './address.ts';
+import { readPayments } from './chain.ts';
+
+export type InvoiceState = 'open' | 'partial' | 'paid' | 'overpaid';
+
+export interface PartRow {
+  payment: number;
+  amount: string;
+  paid: string;
+  transactions: string[];
+}
+
+export interface InvoiceStatus {
+  contractId: string;
+  state: InvoiceState;
+  /** Whether the invoice contract exists yet. It can be paid either way. */
+  opened: boolean;
+  amount: string;
+  received: string;
+  /** Still at the invoice's address, ready to collect. */
+  toCollect: string;
+  missing: string;
+  /** Received above the amount. The business sends it back with a normal payment. */
+  extra: string;
+}
+
+export function stateOf(amount: bigint, received: bigint): InvoiceState {
+  if (received <= 0n) return 'open';
+  if (received < amount) return 'partial';
+  return received === amount ? 'paid' : 'overpaid';
+}
+
+// A read is a simulation: it needs no funded account and no signature.
+async function read(server: rpc.Server, passphrase: string, contractId: string, fn: string, ...args: xdr.ScVal[]): Promise<unknown> {
+  const tx = new TransactionBuilder(new Account(Keypair.random().publicKey(), '0'), { fee: '100', networkPassphrase: passphrase })
+    .addOperation(new Contract(contractId).call(fn, ...args))
+    .setTimeout(30)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(`Could not read ${fn}: ${sim.error}`);
+  return sim.result ? scValToNative(sim.result.retval) : undefined;
+}
+
+export async function readStatus(server: rpc.Server, invoice: Invoice, factory: string, passphrase: string): Promise<InvoiceStatus> {
+  const contractId = invoiceContract(invoice, factory, passphrase);
+  const found = await server.getLedgerEntries(new Contract(contractId).getFootprint());
+  const opened = found.entries.length > 0;
+  const balance = BigInt((await read(server, passphrase, invoice.token, 'balance', nativeToScVal(contractId, { type: 'address' }))) as bigint);
+  const received = opened ? BigInt((await read(server, passphrase, contractId, 'received')) as bigint) : balance;
+  const amount = total(invoice);
+  return {
+    contractId,
+    state: stateOf(amount, received),
+    opened,
+    amount: amount.toString(),
+    received: received.toString(),
+    toCollect: balance.toString(),
+    missing: (received < amount ? amount - received : 0n).toString(),
+    extra: (received > amount ? received - amount : 0n).toString(),
+  };
+}
+
+/** Splits the payments by the number in the `W…` address each one was sent to. */
+export async function readParts(server: rpc.Server, invoice: Invoice, contractId: string, startLedger: number) {
+  const payments = await readPayments(server, contractId, [invoice.token], startLedger);
+  const parts = invoice.parts.map((amount, i): PartRow => {
+    const mine = payments.filter((p) => p.muxedId === BigInt(i + 1));
+    return { payment: i + 1, amount, paid: mine.reduce((s, p) => s + p.amount, 0n).toString(), transactions: mine.map((p) => p.tx) };
+  });
+  const other = payments.filter((p) => p.muxedId === null || p.muxedId < 1n || p.muxedId > BigInt(invoice.parts.length));
+  return { parts, other: other.map((p) => ({ tx: p.tx, amount: p.amount.toString() })) };
+}
+
+/** The factory call that opens the invoice if needed and sends its balance to the payee. Anyone can sign it. */
+export function collectOperation(invoice: Invoice, factory: string) {
+  return new Contract(factory).call('collect', termsToScVal(termsOf(invoice)));
+}
