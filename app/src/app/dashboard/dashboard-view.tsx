@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Field from "@/components/field";
 import example from "@/data/example-run.json";
 import { isContractId } from "@/lib/invoice";
 import { loadReport, type Report } from "@/lib/report";
 import { errorMessage } from "@/lib/wallet";
+import InvoiceWall from "./invoice-wall";
 import RefundPanel, { type Pending } from "./refund-panel";
 import ReportView from "./report-view";
 
@@ -14,7 +16,7 @@ const EXAMPLE_LEDGER = 6393916;
 function parseLedger(value: string): number {
   const v = value.trim();
   if (!/^\d+$/.test(v) || Number(v) <= 0) {
-    throw new Error("The start ledger must be a whole number, like 6393916.");
+    throw new Error("The start ledger must be a whole number, like 6393916. Find it next to your contract's deploy on the explorer.");
   }
   return Number(v);
 }
@@ -47,7 +49,7 @@ export default function DashboardView() {
       setContractId(c);
       setStartLedger(from);
       try {
-        if (!isContractId(c)) throw new Error("The link's contract id isn't a valid C… address.");
+        if (!isContractId(c)) throw new Error("The link's contract id isn't a valid C… id. Paste your contract id below.");
         void read(c.trim(), parseLedger(from));
       } catch (e) {
         setError(errorMessage(e, "Could not read the contract."));
@@ -63,7 +65,9 @@ export default function DashboardView() {
       setReport(await loadReport(id, from));
       setShown({ contractId: id, startLedger: from });
     } catch (e) {
-      setError(errorMessage(e, "Could not read the contract."));
+      setError(
+        `${errorMessage(e, "Could not read the contract.")} Check the contract id and the start ledger, then try again.`,
+      );
     } finally {
       setLoading(false);
     }
@@ -75,7 +79,7 @@ export default function DashboardView() {
     setPending(null);
     setSaved(false);
     try {
-      if (!isContractId(contractId)) throw new Error("Enter the contract id (C…).");
+      if (!isContractId(contractId)) throw new Error("That isn't a contract id. Paste the C… id of your Memoless contract.");
       await read(contractId.trim(), parseLedger(startLedger));
     } catch (e) {
       setError(errorMessage(e, "Could not read the contract."));
@@ -90,9 +94,8 @@ export default function DashboardView() {
 
   return (
     <>
-      <form onSubmit={load} style={{ display: "grid", gap: "1rem" }}>
-        <label>
-          Contract id (C…)
+      <form onSubmit={load} className="form-grid form-box">
+        <Field id="contract" label="Contract (C…)" hint="The id of the Memoless contract whose invoices you want to see.">
           <input
             className="mono"
             value={contractId}
@@ -102,26 +105,33 @@ export default function DashboardView() {
             autoComplete="off"
             required
           />
-        </label>
-        <label>
-          Start ledger
+        </Field>
+        <Field
+          id="from"
+          label="Start ledger"
+          hint="A ledger from just before the contract was deployed. The explorer shows it next to the deploy transaction."
+        >
           <input
             value={startLedger}
             onChange={(e) => setStartLedger(e.target.value)}
             inputMode="numeric"
-            placeholder="A ledger from just before the contract was deployed"
+            placeholder="6393916"
             required
           />
-        </label>
+        </Field>
         <button type="submit" disabled={loading}>
-          {loading ? "Reading…" : "Show invoices"}
+          {loading ? "Reading..." : "Show invoices"}
         </button>
       </form>
 
       {loading && (
         <p className="muted">Reading the contract&apos;s events from testnet. This can take a minute.</p>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {empty && (
         <p>
           No invoices, payments or withdrawals for this contract since that ledger. Testnet RPC only
@@ -144,6 +154,16 @@ export default function DashboardView() {
           <strong>Saved from testnet on 23 Dec 2026.</strong> A copy of a real run, not live data: testnet forgets
           events after about 7 days. Every transaction still opens on the explorer.
         </p>
+      )}
+
+      {report && !empty && shown && report.invoices.length > 0 && (
+        <InvoiceWall
+          key={`${shown.contractId}-${shown.startLedger}`}
+          report={report}
+          {...(saved
+            ? {}
+            : { onRefund: (i) => setPending({ kind: "refund", id: i.id, token: i.token, max: i.toRefund }) })}
+        />
       )}
 
       {report && !empty && shown && (

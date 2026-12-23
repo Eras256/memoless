@@ -13,11 +13,11 @@ const SITE = `https://eras256.github.io${process.env.NEXT_PUBLIC_BASE_PATH ?? ""
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Memoless: know which invoice was paid",
+  title: "Memoless: the address is the invoice",
   description:
-    "Every invoice gets its own address. Your customer just pays, and you see which one it was. Try it with practice money on Stellar testnet.",
+    "Change the account on an invoice and its address stops matching, so your customer's page says so before they pay. Try it with practice money on Stellar testnet.",
   // public/og.png: 1200×630, drawn for this repo.
-  openGraph: { images: [{ url: "og.png", width: 1200, height: 630, alt: "Memoless: every invoice gets its own address. No memo needed." }] },
+  openGraph: { images: [{ url: "og.png", width: 1200, height: 630, alt: "Memoless: the address is the invoice." }] },
   twitter: { card: "summary_large_image", images: ["og.png"] },
 };
 

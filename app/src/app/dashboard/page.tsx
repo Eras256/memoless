@@ -1,18 +1,25 @@
-import Link from "next/link";
-import DashboardView from "./dashboard-view";
+import DashboardSwitch from "./dashboard-switch";
 
 export default function Dashboard() {
   return (
-    <main className="page wide">
-      <h1>Dashboard</h1>
-      <p>
-        Every invoice of a Memoless contract with its status, read from the contract&apos;s events
-        and the token transfers to it. Same reconciler as <code>npm run reconcile</code>.
-      </p>
-      <DashboardView />
-      <p className="muted">
-        Testnet only. <Link href="/pay">Pay an invoice</Link> · <Link href="/invoice">Create an invoice</Link>
-      </p>
+    <main className="tool">
+      <section className="block block-orange page-head" aria-labelledby="page-title">
+        <div className="block-inner">
+          <p className="badge">Practice mode. No real money.</p>
+          <h1 id="page-title">
+            Who <span className="tilt">paid?</span>
+          </h1>
+          <p className="lead">
+            The invoices you made on this device, with what each one has received. Collect sends the money to the
+            account written in the invoice.
+          </p>
+        </div>
+      </section>
+      <section className="block block-white">
+        <div className="block-inner">
+          <DashboardSwitch />
+        </div>
+      </section>
     </main>
   );
 }

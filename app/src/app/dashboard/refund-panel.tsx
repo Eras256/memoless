@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Field from "@/components/field";
 import { units } from "@/lib/report";
 import { contractOwner, isAccountAddress, refundInvoice, withdrawPayment } from "@/lib/refund";
 import { explorerTxUrl, xlmToStroops } from "@/lib/stellar";
@@ -26,7 +27,7 @@ export default function RefundPanel({
   const [owner, setOwner] = useState<string | null>(null);
   const [to, setTo] = useState(pending.kind === "withdraw" ? pending.to : "");
   const [amount, setAmount] = useState(units(pending.max));
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
@@ -43,7 +44,7 @@ export default function RefundPanel({
       const address = await connectWallet();
       const expected = await contractOwner(contractId);
       if (address !== expected) {
-        throw new Error(`This wallet is not the contract's owner. Only ${expected} can send money back.`);
+        throw new Error(`This wallet is not the contract's owner. Connect ${expected}, the only wallet that can send money back.`);
       }
       setOwner(address);
     } catch (e) {
@@ -55,23 +56,31 @@ export default function RefundPanel({
     event.preventDefault();
     if (!owner) return;
     setError(null);
-    setBusy(true);
+    let asked = false;
+    let signed = false;
     try {
-      if (!isAccountAddress(to)) throw new Error("Enter the address to send it to (G…).");
+      if (!isAccountAddress(to)) throw new Error("That isn't a wallet address. Paste the G… address to send the money to.");
       const value = BigInt(xlmToStroops(amount));
       if (value > BigInt(pending.max)) {
-        throw new Error(`That is more than the ${units(pending.max)} the dashboard says to send back.`);
+        throw new Error(`That is more than the ${units(pending.max)} the dashboard says to send back. Lower the amount.`);
       }
+      asked = true;
+      setPhase("sign");
+      const onSigned = () => {
+        signed = true;
+        setPhase("send");
+      };
       const sent =
         pending.kind === "refund"
-          ? await refundInvoice({ contractId, owner, id: BigInt(pending.id), to, amount: value })
-          : await withdrawPayment({ contractId, owner, token: pending.token, to, amount: value });
+          ? await refundInvoice({ contractId, owner, id: BigInt(pending.id), to, amount: value, onSigned })
+          : await withdrawPayment({ contractId, owner, token: pending.token, to, amount: value, onSigned });
       setHash(sent);
       onDone(sent);
     } catch (e) {
-      setError(errorMessage(e, "Nothing was sent."));
+      const message = errorMessage(e, "Nothing was sent.");
+      setError(asked && !signed ? `${message} Nothing was sent. Check your wallet is on Testnet, then try again.` : message);
     } finally {
-      setBusy(false);
+      setPhase("idle");
     }
   }
 
@@ -85,7 +94,7 @@ export default function RefundPanel({
       <h2>{title}</h2>
       {hash ? (
         <p>
-          Sent. Transaction:{" "}
+          Sent back. The network confirmed it. Transaction:{" "}
           <a className="mono" href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
             {hash}
           </a>
@@ -107,9 +116,8 @@ export default function RefundPanel({
               Connect owner wallet
             </button>
           )}
-          <form onSubmit={submit} style={{ display: "grid", gap: "1rem" }}>
-            <label>
-              Send to (G…)
+          <form onSubmit={submit} className="form-grid">
+            <Field id="refund-to" label="Send to (G…)" hint="The wallet that paid. Its address is in the payment's transaction on the explorer.">
               <input
                 className="mono"
                 value={to}
@@ -119,18 +127,27 @@ export default function RefundPanel({
                 autoComplete="off"
                 required
               />
-            </label>
-            <label>
-              Amount (up to {units(pending.max)})
+            </Field>
+            <Field id="refund-amount" label={`Amount (up to ${units(pending.max)})`} hint="How much to send back, in practice XLM.">
               <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
-            </label>
-            <button type="submit" disabled={!owner || busy}>
-              {busy ? "Waiting for the wallet…" : pending.kind === "refund" ? "Sign refund" : "Sign return"}
+            </Field>
+            <button type="submit" className="btn-orange" disabled={!owner || phase !== "idle"}>
+              {phase === "sign"
+                ? "Waiting for your signature..."
+                : phase === "send"
+                  ? "Sending..."
+                  : pending.kind === "refund"
+                    ? "Sign refund"
+                    : "Sign return"}
             </button>
           </form>
         </>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       <button type="button" onClick={onClose}>
         Close
       </button>

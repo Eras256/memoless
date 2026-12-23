@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const TEXT = "Every invoice gets its own address. No memo, no mystery payments.";
+const TEXT = "The address is the invoice. Change the account on it and it stops matching.";
 
 // Shares the idea with the phone's share sheet, or copies it where there is none.
 export default function ShareButton() {

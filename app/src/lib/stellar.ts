@@ -38,19 +38,20 @@ export function xlmToStroops(input: string): string {
   return stroops.toString();
 }
 
-// Builds a native-asset (XLM) SAC transfer to a W… address. The SDK fills in
+// Builds a SAC transfer (XLM by default) to a W… or C… address. The SDK fills in
 // the footprint and auth for a SAC transfer, so no simulation step is needed.
 export async function buildPayment(
   source: string,
   destination: string,
   amountXlm: string,
+  asset: Asset = Asset.native(),
 ): Promise<string> {
   const account = await server.getAccount(source);
   const tx = new TransactionBuilder(account, {
     fee: "1000000",
     networkPassphrase: NETWORK_PASSPHRASE,
   })
-    .addSacTransferOperation(destination.trim(), Asset.native(), xlmToStroops(amountXlm))
+    .addSacTransferOperation(destination.trim(), asset, xlmToStroops(amountXlm))
     .setTimeout(120)
     .build();
   return tx.toXDR();

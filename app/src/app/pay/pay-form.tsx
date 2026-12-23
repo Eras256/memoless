@@ -1,107 +1,403 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { buildPayment, explorerTxUrl, isInvoiceAddress, submitSigned } from "@/lib/stellar";
+import { useEffect, useState } from "react";
+import { rpc } from "@stellar/stellar-sdk";
+import { TESTNET_FACTORY, paymentAddress, total } from "@memoless/address.ts";
+import { checkInvoice, type Check } from "@memoless/check.ts";
+import { units } from "@memoless/format.ts";
+import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
+import { oldestLedger } from "@memoless/chain.ts";
+import { readParts, readStatus } from "@memoless/status.ts";
+import { Mailbox } from "@/components/mailbox";
+import { mailboxLabel } from "@/components/status";
+import { StatusMark } from "@/components/try-it";
+import { knownPayees, rememberPayee } from "@/lib/saved";
+import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
+import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
+import LegacyPay from "./legacy-pay";
+import { VERDICT, VerdictIcon } from "@/components/verdict";
+
+type Phase = "idle" | "sign" | "send" | "paid";
+
+/** The invoice code from a full link (…/pay/#i=CODE), a bare #i=CODE, or the code itself. */
+function codeFrom(text: string): string {
+  const t = text.trim();
+  const at = t.indexOf("#i=");
+  if (at >= 0) return t.slice(at + 3);
+  return t.startsWith("i=") ? t.slice(2) : t;
+}
+
+const server = new rpc.Server(RPC_URL);
+
+/** The whole account in groups of 4, so it can be read out and compared in full. */
+function Account({ value }: { value: string }) {
+  return (
+    <span className="mono account" aria-label={value}>
+      {groupsOf4(value).map((g, i) => (
+        <span key={i} className="account-group">
+          {g}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export default function PayForm() {
-  const [address, setAddress] = useState<string | null>(null);
-  const [destination, setDestination] = useState("");
-  const [amount, setAmount] = useState("1");
-  const [busy, setBusy] = useState(false);
-  const [hash, setHash] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<"loading" | "invoice" | "legacy" | "paste">("loading");
+  const [link, setLink] = useState<InvoiceLink | null>(null);
+  const [check, setCheck] = useState<Check | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [pasted, setPasted] = useState("");
+  // The link's own code: a new link in the same tab gets a fresh InvoicePay (new check, phases and box).
+  const [code, setCode] = useState("");
+
+  function open(next: string) {
+    setLinkError(null);
+    try {
+      const decoded = decodeLink(next);
+      setCode(next);
+      setLink(decoded);
+      setCheck(checkInvoice(decoded.invoice, decoded.address, knownPayees(), TESTNET_FACTORY, NETWORK_PASSPHRASE));
+      setMode("invoice");
+    } catch (e) {
+      setLinkError(errorMessage(e, "This link is cut or damaged. Ask for it again."));
+      setMode("paste");
+    }
+  }
 
   useEffect(() => {
     void getKit();
-    // A payment link can fill in the invoice address and amount: /pay/?to=W…&amount=10
-    const params = new URLSearchParams(window.location.search);
-    const to = params.get("to");
-    const preset = params.get("amount");
-    if (to) setDestination(to);
-    if (preset) setAmount(preset);
+    const fromHash = codeFromHash(window.location.hash);
+    if (fromHash) open(fromHash);
+    else if (new URLSearchParams(window.location.search).get("to")) setMode("legacy");
+    else setMode("paste");
+    // Another invoice link opened in this same tab only changes the hash.
+    const onHash = () => {
+      const next = codeFromHash(window.location.hash);
+      if (next) open(next);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function connect() {
-    setError(null);
-    try {
-      setAddress(await connectWallet());
-    } catch (e) {
-      setError(errorMessage(e, "Could not connect the wallet."));
-    }
-  }
-
-  async function pay(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!address) return;
-    setError(null);
-    setHash(null);
-    if (!isInvoiceAddress(destination)) {
-      setError("Enter a valid W… address (contract + invoice id).");
-      return;
-    }
-    setBusy(true);
-    try {
-      const unsigned = await buildPayment(address, destination, amount);
-      setHash(await submitSigned(await signWithWallet(unsigned, address)));
-    } catch (e) {
-      setError(errorMessage(e, "The payment did not go through."));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <section>
-        {address ? (
-          <p>
-            Wallet (testnet): <span className="mono">{address}</span>
-          </p>
-        ) : (
-          <button type="button" onClick={connect}>
-            Connect wallet
-          </button>
-        )}
-      </section>
-
-      <form onSubmit={pay} style={{ display: "grid", gap: "1rem" }}>
-        <label>
-          Invoice address (W…)
+  if (mode === "loading") return <p>Reading the invoice…</p>;
+  if (mode === "legacy") return <LegacyPay />;
+  if (mode === "paste" || !link || !check) {
+    return (
+      <form
+        className="form-grid tool-step"
+        onSubmit={(e) => {
+          e.preventDefault();
+          open(codeFrom(pasted));
+        }}
+      >
+        <div className="field">
+          <label htmlFor="link">Paste the invoice link</label>
           <input
+            id="link"
             className="mono"
-            value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-            placeholder="W…"
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            placeholder="https://…/pay/#i=…"
+            aria-describedby="link-hint"
             spellCheck={false}
             autoComplete="off"
             required
           />
-        </label>
-        <label>
-          Amount (XLM)
-          <input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            inputMode="decimal"
-            required
-          />
-        </label>
-        <button type="submit" disabled={!address || busy}>
-          {busy ? "Paying…" : "Pay"}
-        </button>
+          <p className="hint" id="link-hint">
+            The link the business sent you. Opening it from their message does the same.
+          </p>
+        </div>
+        <button type="submit">Open the invoice</button>
+        {linkError && (
+          <p className="error" role="alert">
+            {linkError}
+          </p>
+        )}
       </form>
+    );
+  }
+  return <InvoicePay key={code} link={link} check={check} />;
+}
 
-      {error && <p className="error">{error}</p>}
-      {hash && (
-        <p>
-          Paid. Transaction:{" "}
-          <a className="mono" href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
-            {hash}
-          </a>
+export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check }) {
+  const { invoice } = link;
+  const token = tokenByContract(invoice.token);
+  const [wallet, setWallet] = useState<string | null>(null);
+  const [compared, setCompared] = useState(false);
+  const [phase, setPhase] = useState<Phase[]>(() => invoice.parts.map(() => "idle"));
+  const [hashes, setHashes] = useState<(string | null)[]>(() => invoice.parts.map(() => null));
+  const [error, setError] = useState<string | null>(null);
+  const [network, setNetwork] = useState<NetworkRead>({ kind: "loading" });
+
+  /** What the network says was already paid on this invoice. Never "unpaid" when the read fails. */
+  async function readNetwork(): Promise<NetworkRead> {
+    try {
+      const status = await readStatus(server, invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
+      let partsPaid: bigint[] | null = null;
+      const received = BigInt(status.received);
+      if (received > 0n && received < BigInt(status.amount) && invoice.parts.length > 1) {
+        try {
+          const split = await readParts(server, invoice, status.contractId, await oldestLedger(server));
+          const sum = split.parts.reduce((s, p) => s + BigInt(p.paid), 0n);
+          // Only trust the split when the history still covers everything received.
+          if (sum === received) partsPaid = split.parts.map((p) => BigInt(p.paid));
+        } catch {
+          partsPaid = null;
+        }
+      }
+      return { kind: "read", amount: BigInt(status.amount), received, partsPaid };
+    } catch {
+      return { kind: "failed" };
+    }
+  }
+
+  async function refresh() {
+    setNetwork({ kind: "loading" });
+    setNetwork(await readNetwork());
+  }
+
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const verdict = VERDICT[check.verdict];
+  const plan = payPlan(invoice.parts.map(BigInt), network, token?.code ?? "");
+  const blocked = check.verdict === "changed" || check.verdict === "other_account" || !token;
+  const needsCompare = check.verdict === "new_account" && !compared;
+  const busy = phase.some((p) => p === "sign" || p === "send");
+  const split = invoice.parts.length === 2;
+  const allPaid = phase.every((p) => p === "paid");
+  const due = dueDay(invoice.due);
+
+  const setAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x));
+
+  async function connect() {
+    setError(null);
+    try {
+      setWallet(await connectWallet());
+    } catch (e) {
+      setError(`${errorMessage(e, "The wallet didn't connect.")} Open your wallet app, set it to Testnet, and try again.`);
+    }
+  }
+
+  async function pay(i: number) {
+    if (!wallet || !token || blocked || needsCompare) return;
+    setError(null);
+    let signed = false;
+    try {
+      setPhase((p) => setAt(p, i, "sign"));
+      // Read the network again right before signing: someone may have paid since the page opened.
+      const now = await readNetwork();
+      setNetwork(now);
+      const fresh = payPlan(invoice.parts.map(BigInt), now, token.code);
+      if (fresh.allOff || fresh.partDone[i]) {
+        setPhase((p) => setAt(p, i, "idle"));
+        return;
+      }
+      const to = paymentAddress(check.expected, i + 1);
+      const unsigned = await buildPayment(wallet, to, units(invoice.parts[i]!), token.asset);
+      const xdr = await signWithWallet(unsigned, wallet);
+      signed = true;
+      setPhase((p) => setAt(p, i, "send"));
+      // submitSigned returns only once the network has the payment in a ledger.
+      const hash = await submitSigned(xdr);
+      setHashes((h) => setAt(h, i, hash));
+      setPhase((p) => setAt(p, i, "paid"));
+      rememberPayee({ name: invoice.from, payee: invoice.payee });
+      void refresh();
+    } catch (e) {
+      const message = errorMessage(e, "The payment did not go through.");
+      setError(
+        signed
+          ? `${message} Look the transaction up on the explorer before paying again.`
+          : `${message} Nothing was sent. Check that your wallet is on Testnet and has enough ${token.code}, then try again.`,
+      );
+      setPhase((p) => setAt(p, i, "idle"));
+    }
+  }
+
+  const partName = (i: number) => (split ? (i === 0 ? "the deposit" : "the balance") : "");
+  const buttonText = (i: number) => {
+    const p = phase[i];
+    if (p === "sign") return "Waiting for your signature...";
+    if (p === "send") return "Sending...";
+    if (p === "paid" || plan.partDone[i]) return split ? `${i === 0 ? "Deposit" : "Balance"} paid` : "Paid";
+    const amount = `${units(invoice.parts[i]!)} ${token?.code ?? ""}`.trim();
+    return split ? `Pay ${partName(i)} (${amount})` : `Pay ${amount}`;
+  };
+
+  return (
+    <>
+      <section className={`verdict ${verdict.tone}`} aria-labelledby="verdict-title">
+        <p className="verdict-title" id="verdict-title">
+          <VerdictIcon icon={verdict.icon} /> {verdict.title}
         </p>
+        {check.verdict === "new_account" && (
+          <div className="accounts">
+            <div>
+              <p className="hint">Read the whole account to them, group by group</p>
+              <Account value={invoice.payee} />
+            </div>
+          </div>
+        )}
+        {check.verdict === "other_account" && check.before && (
+          <div className="accounts">
+            <div>
+              <p className="hint">You paid {invoice.from} before at</p>
+              <Account value={check.before} />
+            </div>
+            <div>
+              <p className="hint">This invoice asks you to pay</p>
+              <Account value={invoice.payee} />
+            </div>
+          </div>
+        )}
+        {check.verdict === "changed" && (
+          <p>Its details no longer give the address written in the link. Ask the business for the invoice again.</p>
+        )}
+        <p className="hint">
+          A matching address shows the invoice wasn&apos;t edited. It doesn&apos;t prove who made it, so the account is
+          compared with the ones you paid from this device.
+        </p>
+      </section>
+
+      {plan.note && (
+        <div className={`net-note net-${plan.note.tone}`} role="status">
+          <p>{plan.note.text}</p>
+          {network.kind === "failed" && (
+            <button type="button" className="btn-white" onClick={() => void refresh()}>
+              Check again
+            </button>
+          )}
+        </div>
+      )}
+
+      <section className="pay-scene" aria-labelledby="invoice-title">
+        <div className={`pay-drop${allPaid ? " is-in" : ""}`}>
+          <span className="coin pay-coin" aria-hidden="true">
+            {token?.code ?? "?"}
+          </span>
+          <Mailbox
+            label={mailboxLabel(invoice.number)}
+            state={allPaid ? "paid" : phase.includes("paid") ? "partial" : "empty"}
+            lit={allPaid}
+            size={110}
+          />
+        </div>
+        <div className="pay-facts">
+          <h2 id="invoice-title">Invoice {invoice.number}</h2>
+          <p className="pay-amount">
+            {units(total(invoice).toString())} {token?.code ?? "?"}
+          </p>
+          <dl className="detail-list">
+            <div>
+              <dt>From</dt>
+              <dd>{invoice.from}</dd>
+            </div>
+            <div>
+              <dt>To</dt>
+              <dd>{invoice.to}</dd>
+            </div>
+            <div>
+              <dt>For</dt>
+              <dd>{invoice.concept}</dd>
+            </div>
+            <div>
+              <dt>Due</dt>
+              <dd>{due}</dd>
+            </div>
+          </dl>
+          <p>
+            Paid to <Account value={invoice.payee} />
+          </p>
+          <details className="details">
+            <summary>Details</summary>
+            <p>
+              Invoice address: <span className="mono">{check.expected}</span>
+            </p>
+            <p>
+              Worked out on this page from the account, the amount, the date and the text above. Each payment goes to
+              its own W… address on it{split ? ": 1 for the deposit, 2 for the balance" : ""}.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <div aria-live="polite">
+        {phase.map((p, i) =>
+          p === "paid" && hashes[i] ? (
+            <div className="paid-note" key={i}>
+              <p className="paid-title">
+                <StatusMark state="paid" />{" "}
+                <strong>
+                  You paid {split ? `${partName(i)} of ` : ""}invoice #{invoice.number}.
+                </strong>
+              </p>
+              <p>
+                The network confirmed it.{" "}
+                <a href={explorerTxUrl(hashes[i]!)} target="_blank" rel="noreferrer">
+                  See the transaction
+                </a>
+              </p>
+            </div>
+          ) : null,
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {!token ? (
+        <p className="error">This invoice is billed in a token this page can&apos;t pay. Ask the business for USDC or XLM.</p>
+      ) : (
+        <div className="tool-step">
+          <h2 className="tool-step-title">Pay</h2>
+          {check.verdict === "new_account" && (
+            <label className="choice-row">
+              <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />I compared the
+              whole account with the business
+            </label>
+          )}
+          {wallet ? (
+            <p>
+              Paying from <span className="mono">{wallet}</span>
+            </p>
+          ) : (
+            <button type="button" className="btn-white" onClick={connect} disabled={blocked}>
+              Connect wallet
+            </button>
+          )}
+          <div className="actions">
+            {invoice.parts.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                className="btn-orange"
+                onClick={() => void pay(i)}
+                disabled={!wallet || blocked || needsCompare || busy || plan.allOff || plan.partDone[i] || phase[i] === "paid"}
+              >
+                {buttonText(i)}
+              </button>
+            ))}
+          </div>
+          {blocked ? (
+            <p className="hint">Paying is turned off for this invoice.</p>
+          ) : plan.allOff ? (
+            <p className="hint">Paying is off: see the note above.</p>
+          ) : needsCompare ? (
+            <p className="hint">Tick &quot;I compared the account&quot; once you&apos;ve checked the whole account with the business.</p>
+          ) : !wallet ? (
+            <p className="hint">Connect a wallet set to Testnet, with some {token.code}.</p>
+          ) : null}
+        </div>
       )}
     </>
   );
 }
-
