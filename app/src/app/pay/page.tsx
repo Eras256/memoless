@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import PayForm from "./pay-form";
+
+export const metadata: Metadata = { title: "Pay an invoice" };
 
 export default function PayPage() {
   return (
