@@ -1,44 +1,165 @@
+/* Memoless: hard neobrutalism. Flat color blocks, black borders, solid shadows,
+   no gradients, blur or glass. Light and dark follow the visitor's setting. */
 :root {
+  --cobalt: #2b4bff;
+  --lime: #c6ff3d;
+  --orange: #ff5a36;
+  --lilac: #e7deff;
+  --ink: #0b0b0b;
+  --paper: #ffffff;
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --line: var(--ink);
+  --focus: var(--cobalt);
+  --bw: 4px;
+  --shadow: 8px;
+  --press: 6px;
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--ink);
+    --fg: var(--paper);
+    --line: var(--paper);
+    --focus: var(--lime);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --bw: 3px;
+    --shadow: 6px;
+    --press: 4px;
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
-main {
-  max-width: 34rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
-  display: grid;
-  gap: 1.25rem;
+h1,
+h2,
+h3 {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+}
+
+h2 {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The key word of a heading, in a solid box turned 2 degrees. */
+.tilt {
+  display: inline-block;
+  background: var(--lime);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
+  padding: 0 0.15em;
+  transform: rotate(-2deg);
+}
+
+/* Buttons: they sink and lose their shadow when pressed. */
+.btn,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: var(--bw) solid var(--line);
+  border-radius: 0;
+  box-shadow: var(--press) var(--press) 0 var(--line);
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.btn:active,
+button:active:not(:disabled) {
+  transform: translate(var(--press), var(--press));
+  box-shadow: none;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-orange {
+  background: var(--orange);
+}
+
+.btn-lime {
+  background: var(--lime);
+}
+
+.btn-white {
+  background: var(--paper);
+}
+
+/* On black, a white button with a white shadow reads as one shape. */
+@media (prefers-color-scheme: dark) {
+  .btn-white {
+    box-shadow: var(--press) var(--press) 0 var(--cobalt);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 label {
   display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
+  gap: 0.4rem;
+  font-weight: 700;
 }
 
 input {
   font: inherit;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid #8888;
-  border-radius: 0.4rem;
-}
-
-button {
-  font: inherit;
-  padding: 0.6rem 1rem;
-  border-radius: 0.4rem;
-  border: 1px solid #8888;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: var(--bw) solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .mono {
@@ -47,21 +168,199 @@ button:disabled {
 }
 
 .error {
-  color: #c62828;
+  color: light-dark(#b71c1c, #ff8a80);
+  font-weight: 700;
 }
 
 .muted {
-  opacity: 0.7;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--lime);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  font-weight: 800;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Navbar: fixed on top; on a phone the links move into a full-screen menu. */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 72px;
+  padding: 0 1.25rem;
+  background: var(--bg);
+  border-bottom: var(--bw) solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-stretch: 125%;
+}
+
+.logo-shadow {
+  fill: var(--line);
+}
+
+.logo-box {
+  fill: var(--lime);
+  stroke: var(--line);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.nav-links > a:not(.btn) {
+  padding: 0.75rem 0.25rem;
+  text-decoration: none;
+}
+
+.nav-links > a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.menu-toggle {
+  display: none;
+  width: 48px;
+  padding: 0;
+}
+
+.menu-sheet {
+  position: fixed;
+  inset: 72px 0 0 0;
+  z-index: 49;
+  overflow: auto;
+  padding: 1.75rem 1.25rem;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.menu-items {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--press) var(--press) 0 var(--ink);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-stretch: 110%;
+  text-decoration: none;
+}
+
+.menu-item-cta {
+  background: var(--orange);
+}
+
+@media (max-width: 860px) {
+  .nav-links {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+}
+
+/* Footer: a black block with the tagline, the same in both modes. */
+.site-footer {
+  margin-top: 4rem;
+  padding: 3rem 1.25rem 2rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: var(--bw) solid var(--line);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.footer-big {
+  font-size: clamp(3rem, 12vw, 9rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  font-weight: 700;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.footer-line {
+  border-top: 2px solid var(--paper);
+  padding-top: 1rem;
+  font-size: 0.95rem;
+}
+
+/* Pages */
+main.page {
+  max-width: 40rem;
+  margin: 3rem auto 0;
+  padding: 0 1.25rem;
+  display: grid;
+  gap: 1.25rem;
 }
 
 main.wide {
-  max-width: 60rem;
+  max-width: 64rem;
 }
 
 /* main is a grid: without this its children grow to the table's width on a phone. */
 main > * {
   min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .scroll {
@@ -78,7 +377,7 @@ th,
 td {
   text-align: left;
   padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid #8884;
+  border-bottom: 2px solid var(--line);
   vertical-align: top;
   white-space: nowrap;
 }
@@ -115,8 +414,10 @@ td.num {
 .panel {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #8888;
-  border-radius: 0.5rem;
+  padding: 1.25rem;
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--line);
+  background: var(--bg);
+  /* Clears the sticky navbar when the panel scrolls into view. */
   scroll-margin-top: 6rem;
 }

@@ -72,11 +72,12 @@ export default function InvoiceForm() {
       });
       // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
       const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-      const link = `${window.location.origin}${base}/?${new URLSearchParams({
+      const link = `${window.location.origin}${base}/pay/?${new URLSearchParams({
         to: created.address,
         amount: amount.trim(),
       })}`;
-      const qr = await QRCode.toDataURL(created.address, { margin: 1, width: 240 });
+      // The QR opens the same payment link, so a phone camera lands on /pay with both fields filled.
+      const qr = await QRCode.toDataURL(link, { margin: 1, width: 240 });
       setResult({ ...created, amount: amount.trim(), link, qr });
     } catch (e) {
       setError(errorMessage(e, "The invoice was not created."));
@@ -147,7 +148,7 @@ export default function InvoiceForm() {
           <p>
             Pay {result.amount} XLM to: <span className="mono">{result.address}</span>
           </p>
-          <img src={result.qr} alt={`QR code for ${result.address}`} width={240} height={240} />
+          <img src={result.qr} alt={`QR code for the payment link to ${result.address}`} width={240} height={240} />
           <p>
             Payment link: <a className="mono" href={result.link}>{result.link}</a>
           </p>
