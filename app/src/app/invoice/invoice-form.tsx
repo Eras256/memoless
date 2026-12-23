@@ -2,13 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
+import { TESTNET_FACTORY, invoiceContract, type Invoice } from "@memoless/address.ts";
+import { encodeLink } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
-import { createInvoice, isContractId, parseInvoiceId, type CreatedInvoice } from "@/lib/invoice";
-import { GITHUB_URL } from "@/lib/site";
-import { explorerTxUrl, xlmToStroops } from "@/lib/stellar";
+import { XLM_TOKEN } from "@/lib/invoice";
+import { saveInvoice } from "@/lib/saved";
+import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
+import { StrKey } from "@stellar/stellar-sdk";
 
 function inDays(days: number): string {
   const d = new Date(Date.now() + days * 86_400_000);
@@ -23,22 +26,35 @@ function dueSeconds(date: string): number {
   return Math.floor(end.getTime() / 1000);
 }
 
-interface Result extends CreatedInvoice {
-  id: string;
-  amount: string;
-  link: string;
-  qr: string;
+/** 16 random bytes in hex, so nobody can guess the invoice from its address. */
+function newSecret(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-type Phase = "idle" | "sign" | "send";
+function need(value: string, label: string, max: number): string {
+  const v = value.trim();
+  if (!v) throw new Error(`Fill in ${label}.`);
+  if (v.length > max) throw new Error(`${label[0]!.toUpperCase()}${label.slice(1)} can be up to ${max} characters.`);
+  return v;
+}
+
+interface Result {
+  invoice: Invoice;
+  address: string;
+  link: string;
+  qr: string;
+  saved: boolean;
+}
 
 export default function InvoiceForm() {
-  const [owner, setOwner] = useState<string | null>(null);
-  const [contractId, setContractId] = useState("");
-  const [invoiceId, setInvoiceId] = useState("");
-  const [amount, setAmount] = useState("10");
-  const [due, setDue] = useState(() => inDays(7));
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [number, setNumber] = useState("");
+  const [concept, setConcept] = useState("");
+  const [amount, setAmount] = useState("100");
+  const [due, setDue] = useState(() => inDays(14));
+  const [split, setSplit] = useState(false);
+  const [payee, setPayee] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -50,57 +66,46 @@ export default function InvoiceForm() {
   async function connect() {
     setError(null);
     try {
-      setOwner(await connectWallet());
+      setPayee(await connectWallet());
     } catch (e) {
-      setError(`${errorMessage(e, "The wallet didn't connect.")} Open your wallet app, set it to Testnet, and try again.`);
+      setError(`${errorMessage(e, "The wallet didn't connect.")} Open your wallet app and try again, or paste the account.`);
     }
   }
 
-  async function create(event: FormEvent<HTMLFormElement>) {
+  async function make(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!owner) return;
     setError(null);
     setResult(null);
     setCopied(false);
-    let asked = false;
-    let signed = false;
     try {
-      if (!isContractId(contractId)) {
-        throw new Error("That isn't a contract id. Paste the C… id of your own Memoless contract.");
+      const account = payee.trim();
+      if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
+        throw new Error("That isn't a Stellar account. Paste the G… address where you get paid, or connect your wallet.");
       }
-      const id = parseInvoiceId(invoiceId);
-      xlmToStroops(amount); // validates before asking the wallet to sign
-      asked = true;
-      setPhase("sign");
-      const created = await createInvoice({
-        contractId,
-        owner,
-        id,
-        amountXlm: amount,
+      const totalStroops = BigInt(xlmToStroops(amount));
+      if (split && totalStroops < 2n) throw new Error("To split it in two, the amount has to be bigger.");
+      const half = totalStroops / 2n;
+      const invoice: Invoice = {
+        number: need(number, "the invoice number", 40),
+        from: need(from, "your name or business", 80),
+        to: need(to, "the customer", 80),
+        concept: need(concept, "what it's for", 400),
+        token: XLM_TOKEN,
+        payee: account,
         due: dueSeconds(due),
-        onSigned: () => {
-          signed = true;
-          setPhase("send");
-        },
-      });
+        parts: split ? [half.toString(), (totalStroops - half).toString()] : [totalStroops.toString()],
+        secret: newSecret(),
+      };
+      const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
       // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
+      // The invoice goes after the #, which browsers don't send to the server.
       const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-      const link = `${window.location.origin}${base}/pay/?${new URLSearchParams({
-        to: created.address,
-        amount: amount.trim(),
-      })}`;
-      // The QR opens the same payment link, so a phone camera lands on /pay with both fields filled.
-      const qr = await QRCode.toDataURL(link, { margin: 1, width: 240 });
-      setResult({ ...created, id: id.toString(), amount: amount.trim(), link, qr });
+      const link = `${window.location.origin}${base}/pay/#i=${encodeLink({ invoice, address })}`;
+      const qr = await QRCode.toDataURL(link, { margin: 1, width: 320, errorCorrectionLevel: "L" });
+      const saved = saveInvoice({ invoice, address, link, savedAt: new Date().toISOString() });
+      setResult({ invoice, address, link, qr, saved });
     } catch (e) {
-      const message = errorMessage(e, "The invoice was not created.");
-      setError(
-        asked && !signed
-          ? `${message} Nothing was sent. Check that your wallet is on Testnet and owns this contract, and that the invoice number is new, then try again.`
-          : message,
-      );
-    } finally {
-      setPhase("idle");
+      setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
     }
   }
 
@@ -110,87 +115,76 @@ export default function InvoiceForm() {
       await navigator.clipboard.writeText(result.link);
       setCopied(true);
     } catch {
-      setError("Couldn't copy the link. Select it and copy it by hand.");
+      setError("Couldn't copy the link. Select it under Details and copy it by hand.");
     }
   }
 
-  const busy = phase !== "idle";
-  const label = phase === "sign" ? "Waiting for your signature..." : phase === "send" ? "Sending..." : "Create the invoice";
-
   return (
     <>
-      <ol className="tool-steps">
-        <li className="tool-step">
-          <h2 className="tool-step-title">
-            <span className="step-num" aria-hidden="true">
-              1
-            </span>
-            Connect your wallet
-          </h2>
-          {owner ? (
-            <p>
-              Connected: <span className="mono">{owner}</span>
-            </p>
-          ) : (
-            <>
-              <p className="hint">Use the wallet that owns your Memoless contract, set to Testnet.</p>
-              <button type="button" onClick={connect}>
-                Connect wallet
-              </button>
-            </>
-          )}
-        </li>
+      <form onSubmit={make} className="form-grid tool-step">
+        <Field id="from" label="Your name or business" hint="How your customer knows you. It's printed on the invoice.">
+          <input value={from} onChange={(e) => setFrom(e.target.value)} maxLength={80} autoComplete="organization" required />
+        </Field>
+        <Field id="to" label="Customer" hint="Who pays this invoice.">
+          <input value={to} onChange={(e) => setTo(e.target.value)} maxLength={80} required />
+        </Field>
+        <Field id="number" label="Invoice number" hint="Your own number for it, like 0042.">
+          <input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={40} placeholder="0042" required />
+        </Field>
+        <Field id="concept" label="What it's for" hint="A short line your customer will recognise.">
+          <input
+            value={concept}
+            onChange={(e) => setConcept(e.target.value)}
+            maxLength={400}
+            placeholder="Brand design, first round"
+            required
+          />
+        </Field>
+        <Field id="amount" label="Amount (XLM)" hint="The total, in practice XLM.">
+          <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+        </Field>
+        <Field id="due" label="Due date" hint="The last day to pay. Later payments still arrive.">
+          <input type="date" value={due} onChange={(e) => setDue(e.target.value)} required />
+        </Field>
 
-        <li className="tool-step">
-          <h2 className="tool-step-title">
-            <span className="step-num" aria-hidden="true">
-              2
-            </span>
-            Fill in the invoice
-          </h2>
-          <form onSubmit={create} className="form-grid">
-            <Field
-              id="contract"
-              label="Your contract (C…)"
-              hint={
-                <>
-                  The id of your own Memoless contract. You get it when you deploy one;{" "}
-                  <a href={`${GITHUB_URL}#readme`}>the README shows how</a>.
-                </>
-              }
-            >
-              <input
-                className="mono"
-                value={contractId}
-                onChange={(e) => setContractId(e.target.value)}
-                placeholder="C…"
-                spellCheck={false}
-                autoComplete="off"
-                required
-              />
-            </Field>
-            <Field id="number" label="Invoice number" hint="Any whole number you haven't used on this contract yet.">
-              <input
-                value={invoiceId}
-                onChange={(e) => setInvoiceId(e.target.value)}
-                inputMode="numeric"
-                placeholder="2001"
-                required
-              />
-            </Field>
-            <Field id="amount" label="Amount (XLM)" hint="What your customer should pay, in practice XLM.">
-              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
-            </Field>
-            <Field id="due" label="Due date" hint="The last day to pay. It's saved with the invoice.">
-              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} required />
-            </Field>
-            <button type="submit" className="btn-orange" disabled={!owner || busy}>
-              {label}
-            </button>
-            {!owner && <p className="hint">Connect your wallet first.</p>}
-          </form>
-        </li>
-      </ol>
+        <fieldset className="choice">
+          <legend>How they pay</legend>
+          <label className="choice-row">
+            <input type="radio" name="split" checked={!split} onChange={() => setSplit(false)} />
+            In one payment
+          </label>
+          <label className="choice-row">
+            <input type="radio" name="split" checked={split} onChange={() => setSplit(true)} />
+            In two: half now, half on delivery
+          </label>
+        </fieldset>
+
+        <Field
+          id="payee"
+          label="Where you get paid (G…)"
+          hint="Your Stellar account on testnet. The money can only ever go here. Connect your wallet to fill it in, or paste it."
+        >
+          <input
+            className="mono"
+            value={payee}
+            onChange={(e) => setPayee(e.target.value)}
+            placeholder="G…"
+            spellCheck={false}
+            autoComplete="off"
+            required
+          />
+        </Field>
+        {!payee && (
+          <button type="button" className="btn-white" onClick={connect}>
+            Fill it from my wallet
+          </button>
+        )}
+
+        <button type="submit" className="btn-orange">
+          Make the invoice
+        </button>
+        <p className="hint">This signs nothing and costs nothing. Nothing is sent to the network.</p>
+      </form>
 
       <div aria-live="polite">
         {error && (
@@ -203,20 +197,21 @@ export default function InvoiceForm() {
       {result && (
         <section className="result-box" aria-labelledby="result-title">
           <div className="result-head">
-            <Mailbox label={mailboxLabel(result.id)} state="empty" size={88} />
+            <Mailbox label={mailboxLabel(result.invoice.number)} state="empty" size={88} />
             <div>
-              <h2 id="result-title">Invoice {result.id} is ready.</h2>
+              <h2 id="result-title">Invoice {result.invoice.number} is ready.</h2>
               <p>
-                Send this link or QR code to your customer. They pay {result.amount} XLM and type nothing else.
+                Send this link or QR code to {result.invoice.to}. Before paying, their page checks that nothing on the
+                invoice was changed.
               </p>
             </div>
           </div>
           <img
             className="qr"
             src={result.qr}
-            alt={`QR code that opens the payment link for invoice ${result.id}`}
-            width={240}
-            height={240}
+            alt={`QR code that opens the payment page for invoice ${result.invoice.number}`}
+            width={320}
+            height={320}
           />
           <div className="actions">
             <button type="button" onClick={copy}>
@@ -226,19 +221,23 @@ export default function InvoiceForm() {
               Open the payment page
             </a>
           </div>
+          <p className="saved-line">
+            {result.saved
+              ? "Saved on this device only. Keep the link."
+              : "This browser wouldn't save it. Keep the link: it's the only copy."}
+          </p>
           <details className="details">
             <summary>Details</summary>
             <p>
               Invoice address: <span className="mono">{result.address}</span>
             </p>
             <p>
-              Link: <span className="mono">{result.link}</span>
+              It is worked out from the account, the amount, the date and the text above. Change any of them and the
+              address is another one. A matching address shows the invoice wasn&apos;t edited; it doesn&apos;t prove who
+              made it.
             </p>
             <p>
-              Transaction:{" "}
-              <a className="mono" href={explorerTxUrl(result.hash)} target="_blank" rel="noreferrer">
-                {result.hash}
-              </a>
+              Link: <span className="mono">{result.link}</span>
             </p>
           </details>
         </section>

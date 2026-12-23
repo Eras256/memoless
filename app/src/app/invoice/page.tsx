@@ -10,7 +10,8 @@ export default function NewInvoice() {
             Make an <span className="tilt">invoice.</span>
           </h1>
           <p className="lead">
-            Type the amount. The invoice gets its own address, a QR code and a link to send your customer.
+            Write the invoice. Its address is worked out from what you write, so if anyone edits it, the address
+            stops matching. Making it signs nothing and costs nothing.
           </p>
         </div>
       </section>

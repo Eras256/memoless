@@ -1,0 +1,58 @@
+// What this browser remembers, in localStorage only: the invoices made here (for
+// the dashboard) and the accounts this person has paid (for the check on /pay).
+// Nothing here leaves the device.
+import type { Invoice } from "@memoless/address.ts";
+import type { KnownPayee } from "@memoless/check.ts";
+
+const INVOICES = "memoless.invoices.v1";
+const PAID = "memoless.paid.v1";
+
+export interface SavedInvoice {
+  invoice: Invoice;
+  /** The invoice contract's C… address. */
+  address: string;
+  /** The payment link, as it was shared. */
+  link: string;
+  savedAt: string;
+}
+
+function read<T>(key: string): T[] {
+  try {
+    const v: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+    return Array.isArray(v) ? (v as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function write<T>(key: string, list: T[]) {
+  window.localStorage.setItem(key, JSON.stringify(list));
+}
+
+export function savedInvoices(): SavedInvoice[] {
+  return read<SavedInvoice>(INVOICES);
+}
+
+/** Keeps an invoice on this device. Returns false if the browser wouldn't store it. */
+export function saveInvoice(entry: SavedInvoice): boolean {
+  try {
+    write(INVOICES, [entry, ...savedInvoices().filter((s) => s.address !== entry.address)]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function knownPayees(): KnownPayee[] {
+  return read<KnownPayee>(PAID);
+}
+
+/** After a confirmed payment: this business, at this account. */
+export function rememberPayee(entry: KnownPayee) {
+  try {
+    const list = knownPayees().filter((k) => !(k.name === entry.name && k.payee === entry.payee));
+    write(PAID, [...list, entry]);
+  } catch {
+    // Private mode or full storage: the next check just won't know this account.
+  }
+}
