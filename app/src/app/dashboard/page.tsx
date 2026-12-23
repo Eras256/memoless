@@ -3,7 +3,7 @@ import DashboardView from "./dashboard-view";
 
 export default function Dashboard() {
   return (
-    <main className="wide">
+    <main className="page wide">
       <h1>Dashboard</h1>
       <p>
         Every invoice of a Memoless contract with its status, read from the contract&apos;s events
@@ -11,7 +11,7 @@ export default function Dashboard() {
       </p>
       <DashboardView />
       <p className="muted">
-        Testnet only. <Link href="/">Pay an invoice</Link> · <Link href="/invoice">Create an invoice</Link>
+        Testnet only. <Link href="/pay">Pay an invoice</Link> · <Link href="/invoice">Create an invoice</Link>
       </p>
     </main>
   );

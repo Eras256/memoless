@@ -14,7 +14,7 @@ export default function PayForm() {
 
   useEffect(() => {
     void getKit();
-    // A payment link can fill in the invoice address and amount: /?to=W…&amount=10
+    // A payment link can fill in the invoice address and amount: /pay/?to=W…&amount=10
     const params = new URLSearchParams(window.location.search);
     const to = params.get("to");
     const preset = params.get("amount");
