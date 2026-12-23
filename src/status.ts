@@ -2,7 +2,8 @@
 // depend on event history; only the split per payment does (RPC keeps ~7 days).
 import { Account, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr } from '@stellar/stellar-sdk';
 import { invoiceContract, termsOf, termsToScVal, total, type Invoice } from './address.ts';
-import { readPayments } from './chain.ts';
+import { oldestLedger, readPayments } from './chain.ts';
+import type { Payment } from './reconcile.ts';
 
 export type InvoiceState = 'open' | 'partial' | 'paid' | 'overpaid';
 
@@ -65,7 +66,10 @@ export async function readStatus(server: rpc.Server, invoice: Invoice, factory: 
 
 /** Splits the payments by the number in the `W…` address each one was sent to. */
 export async function readParts(server: rpc.Server, invoice: Invoice, contractId: string, startLedger: number) {
-  const payments = await readPayments(server, contractId, [invoice.token], startLedger);
+  return splitParts(invoice, await readPayments(server, contractId, [invoice.token], startLedger));
+}
+
+function splitParts(invoice: Invoice, payments: Payment[]) {
   const parts = invoice.parts.map((amount, i): PartRow => {
     const mine = payments.filter((p) => p.muxedId === BigInt(i + 1));
     return { payment: i + 1, amount, paid: mine.reduce((s, p) => s + p.amount, 0n).toString(), transactions: mine.map((p) => p.tx) };
@@ -83,6 +87,32 @@ export function paidPerPart(split: Awaited<ReturnType<typeof readParts>>, receiv
   const paid = split.parts.map((p) => BigInt(p.paid));
   const seen = [...paid, ...split.other.map((o) => BigInt(o.amount))].reduce((a, b) => a + b, 0n);
   return seen === received ? paid : null;
+}
+
+const WINDOW = 5_000;
+const AT_ONCE = 4;
+// The oldest ledger RPC keeps moves forward while we read towards it (one every ~5 s).
+const MARGIN = 60;
+
+/**
+ * paidPerPart for a page someone is waiting on. Reading the whole history takes
+ * over a minute, so this goes from the newest ledger back and stops as soon as
+ * the payments seen cover what the invoice received.
+ */
+export async function readPaidPerPart(server: rpc.Server, invoice: Invoice, contractId: string, received: bigint): Promise<bigint[] | null> {
+  const oldest = (await oldestLedger(server)) + MARGIN;
+  let end = (await server.getLatestLedger()).sequence + 1;
+  const payments: Payment[] = [];
+  while (end > oldest && payments.reduce((s, p) => s + p.amount, 0n) < received) {
+    const windows: Promise<Payment[]>[] = [];
+    for (let i = 0; i < AT_ONCE && end > oldest; i++) {
+      const start = Math.max(oldest, end - WINDOW);
+      windows.push(readPayments(server, contractId, [invoice.token], start, end));
+      end = start;
+    }
+    payments.push(...(await Promise.all(windows)).flat());
+  }
+  return paidPerPart(splitParts(invoice, payments), received);
 }
 
 /** The factory call that opens the invoice if needed and sends its balance to the payee. Anyone can sign it. */

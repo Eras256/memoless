@@ -21,13 +21,13 @@ export function cursorLedger(cursor: string): number {
 // when RPC refuses it.
 const isTooBig = (e: unknown) => /processing limit|exceeded/i.test(String((e as { message?: string })?.message ?? e));
 
-async function allEvents(server: rpc.Server, filters: EventFilter[], startLedger: number) {
+async function allEvents(server: rpc.Server, filters: EventFilter[], startLedger: number, endLedger?: number) {
   const out: rpc.Api.EventResponse[] = [];
-  const latest = (await server.getLatestLedger()).sequence;
+  const end = endLedger ?? (await server.getLatestLedger()).sequence + 1;
   let from = startLedger;
-  let size = 10_000;
-  while (from <= latest) {
-    const to = Math.min(from + size, latest + 1);
+  let size = Math.min(10_000, end - startLedger);
+  while (from < end) {
+    const to = Math.min(from + size, end);
     try {
       const inWindow = (e: rpc.Api.EventResponse) => e.ledger < to;
       let res = await server.getEvents({ startLedger: from, endLedger: to, filters, limit: PAGE });
@@ -88,8 +88,8 @@ export async function readContract(server: rpc.Server, contractId: string, start
   return { invoices: [...invoices.values()], refunds };
 }
 
-/** Transfers of each token whose `to` topic is the contract. A payment to a W… address carries `to_muxed_id`. */
-export async function readPayments(server: rpc.Server, contractId: string, tokens: string[], startLedger: number): Promise<Payment[]> {
+/** Transfers of each token whose `to` topic is the contract, up to (not including) endLedger. A payment to a W… address carries `to_muxed_id`. */
+export async function readPayments(server: rpc.Server, contractId: string, tokens: string[], startLedger: number, endLedger?: number): Promise<Payment[]> {
   if (tokens.length === 0) return [];
   const transfer = nativeToScVal('transfer', { type: 'symbol' }).toXDR('base64');
   const to = Address.fromString(contractId).toScVal().toXDR('base64');
@@ -97,7 +97,7 @@ export async function readPayments(server: rpc.Server, contractId: string, token
   // RPC accepts up to 5 filters per request.
   for (let i = 0; i < tokens.length; i += 5) {
     const filters = tokens.slice(i, i + 5).map((t): EventFilter => ({ type: 'contract', contractIds: [t], topics: [[transfer, '*', to, '**']] }));
-    for (const e of await allEvents(server, filters, startLedger)) {
+    for (const e of await allEvents(server, filters, startLedger, endLedger)) {
       const data = native(e.value);
       const muxed = typeof data === 'object' && data !== null && 'to_muxed_id' in data;
       const rec = data as Record<string, unknown>;

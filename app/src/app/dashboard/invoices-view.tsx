@@ -5,9 +5,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TESTNET_FACTORY, invoiceContract, total } from "@memoless/address.ts";
-import { oldestLedger } from "@memoless/chain.ts";
 import { decodeLink } from "@memoless/link.ts";
-import { collectOperation, paidPerPart, readParts, readStatus, type InvoiceStatus } from "@memoless/status.ts";
+import { collectOperation, readPaidPerPart, readStatus, type InvoiceStatus } from "@memoless/status.ts";
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
@@ -222,7 +221,7 @@ export function Detail({
 }) {
   const { invoice } = entry;
   const code = tokenByContract(invoice.token)?.code ?? "?";
-  // "loading" while readParts runs; "gone" only when the history is missing or doesn't add up.
+  // "loading" while readPaidPerPart runs; "gone" only when the history is missing or doesn't add up.
   const [parts, setParts] = useState<bigint[] | "loading" | "gone">("loading");
   const [phase, setPhase] = useState<"idle" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
@@ -235,8 +234,8 @@ export function Detail({
     setParts("loading");
     void (async () => {
       try {
-        const split = await readParts(server, invoice, read.status.contractId, await oldestLedger(server));
-        if (current) setParts(paidPerPart(split, BigInt(read.status.received)) ?? "gone");
+        const paid = await readPaidPerPart(server, invoice, read.status.contractId, BigInt(read.status.received));
+        if (current) setParts(paid ?? "gone");
       } catch {
         if (current) setParts("gone");
       }
@@ -370,7 +369,13 @@ export function Detail({
               ? "Waiting for your signature..."
               : phase === "send"
                 ? "Sending..."
-                : `Collect ${units(toCollect)} ${code}`}
+                : toCollect > 0n
+                  ? `Collect ${units(toCollect)} ${code}`
+                  : !s
+                    ? "Collect"
+                    : BigInt(s.received) > 0n
+                      ? "Already collected"
+                      : "Nothing to collect yet"}
           </button>
           <p className="hint">
             Anyone can sign the collect, with any testnet wallet. The money can only go to the account written in the

@@ -6,8 +6,7 @@ import { TESTNET_FACTORY, paymentAddress, total } from "@memoless/address.ts";
 import { checkInvoice, type Check } from "@memoless/check.ts";
 import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
-import { oldestLedger } from "@memoless/chain.ts";
-import { paidPerPart, readParts, readStatus } from "@memoless/status.ts";
+import { readPaidPerPart, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
@@ -144,9 +143,8 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       const received = BigInt(status.received);
       if (received > 0n && received < BigInt(status.amount) && invoice.parts.length > 1) {
         try {
-          const split = await readParts(server, invoice, status.contractId, await oldestLedger(server));
-          // Only trust the split when the history still covers everything received.
-          partsPaid = paidPerPart(split, received);
+          // Null when the history no longer covers everything received.
+          partsPaid = await readPaidPerPart(server, invoice, status.contractId, received);
         } catch {
           partsPaid = null;
         }
@@ -174,6 +172,10 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;
   const allPaid = phase.every((p) => p === "paid");
+  const overpaid = network.kind === "read" && network.received > network.amount;
+  // Paid just now, on this page: "already paid" would read like an error next to "You paid".
+  const settled = allPaid || (phase.includes("paid") && plan.partDone.every(Boolean));
+  const note = settled && !overpaid ? null : plan.note;
   const due = dueDay(invoice.due);
 
   const setAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x));
@@ -278,9 +280,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         </p>
       </section>
 
-      {plan.note && (
-        <div className={`net-note net-${plan.note.tone}`} role="status">
-          <p>{plan.note.text}</p>
+      {note && (
+        <div className={`net-note net-${note.tone}`} role="status">
+          <p>{note.text}</p>
           {network.kind === "failed" && (
             <button type="button" className="btn-white" onClick={() => void refresh()}>
               Check again
@@ -403,6 +405,8 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           </div>
           {blocked ? (
             <p className="hint">Paying is turned off for this invoice.</p>
+          ) : settled && !overpaid ? (
+            <p className="hint">Nothing left to pay.</p>
           ) : plan.allOff ? (
             <p className="hint">Paying is off: see the note above.</p>
           ) : needsCompare ? (
