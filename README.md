@@ -1,5 +1,7 @@
 # Memoless
 
+[![ci](https://github.com/Eras256/memoless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eras256/memoless/actions/workflows/ci.yml)
+
 **The address is the invoice.** Change the account on it and the address stops matching.
 
 Someone gets into an email thread, changes the account on an invoice and sends it on. It looks the same, the customer pays, and the money is gone. The FBI received reports of $3,046,598,558 lost to business email compromise in 2025, the fraud this belongs to ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26; the figure covers every form of it, not only invoices).
@@ -9,6 +11,16 @@ Memoless works out an invoice's Stellar address from the invoice itself: who get
 **Who it is for:** freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
 
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
+
+## For judges, 60 seconds
+
+Nothing to install. Three testnet transactions from the same invoice:
+
+1. [The customer pays 50 XLM](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) to an address that has no contract yet.
+2. [A thief puts their own account in the invoice and collects](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed). They get 0: an edited invoice has another address.
+3. [The thief sends the collect of the real invoice](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19). The 50 XLM go to the studio.
+
+To see it happen again with new accounts, run the demo below.
 
 ## How to run
 
@@ -88,7 +100,7 @@ npm test
 | Contracts, payments, collections | Real testnet transactions, linked above |
 | Studio, customer and thief | Accounts the demo makes, not real people or customers |
 | Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
-| Paying from a browser wallet | Not tested yet with this version |
+| Paying from a browser wallet | Tested once with Varial on testnet: 1 XLM from our payment page ([`9806d057…`](https://stellar.expert/explorer/testnet/tx/9806d057cc67ddbcdc4553a3b210abcc743ea5fc5ea6cc7b3d0554ee5bd20190)) and 1 XLM with its own Send ([`1f9dcfb0…`](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224)), both to an invoice address with no contract yet. That invoice came from an earlier build of the factory. Our own test; no other wallet tried |
 | [The pages](https://eras256.github.io/memoless/) in `app/` | Work on testnet, but still run the [first version](docs/first-version.md) (one contract per business). They are moving to this one |
 | Users | None yet |
 
