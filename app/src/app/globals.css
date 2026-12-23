@@ -626,6 +626,11 @@ main.landing {
   stroke: var(--ink);
 }
 
+/* the open lid rises above the drawing's box; it stays inside it sideways */
+.mailbox {
+  overflow: visible;
+}
+
 .mb-lid {
   transform-origin: 8px 29px;
   transition: transform 300ms ease-out;
