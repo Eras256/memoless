@@ -7,9 +7,9 @@ import { encodeLink } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
-import { XLM_TOKEN } from "@/lib/invoice";
 import { saveInvoice } from "@/lib/saved";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
+import { TOKENS, canReceive, type Token } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
 import { StrKey } from "@stellar/stellar-sdk";
 
@@ -44,6 +44,9 @@ interface Result {
   link: string;
   qr: string;
   saved: boolean;
+  token: Token;
+  /** Set when the account can't take this token yet. */
+  warning: string | null;
 }
 
 export default function InvoiceForm() {
@@ -54,6 +57,7 @@ export default function InvoiceForm() {
   const [amount, setAmount] = useState("100");
   const [due, setDue] = useState(() => inDays(14));
   const [split, setSplit] = useState(false);
+  const [tokenCode, setTokenCode] = useState<Token["code"]>("USDC");
   const [payee, setPayee] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +86,7 @@ export default function InvoiceForm() {
       if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
         throw new Error("That isn't a Stellar account. Paste the G… address where you get paid, or connect your wallet.");
       }
+      const token = TOKENS.find((t) => t.code === tokenCode) ?? TOKENS[0]!;
       const totalStroops = BigInt(xlmToStroops(amount));
       if (split && totalStroops < 2n) throw new Error("To split it in two, the amount has to be bigger.");
       const half = totalStroops / 2n;
@@ -90,7 +95,7 @@ export default function InvoiceForm() {
         from: need(from, "your name or business", 80),
         to: need(to, "the customer", 80),
         concept: need(concept, "what it's for", 400),
-        token: XLM_TOKEN,
+        token: token.contract,
         payee: account,
         due: dueSeconds(due),
         parts: split ? [half.toString(), (totalStroops - half).toString()] : [totalStroops.toString()],
@@ -103,7 +108,14 @@ export default function InvoiceForm() {
       const link = `${window.location.origin}${base}/pay/#i=${encodeLink({ invoice, address })}`;
       const qr = await QRCode.toDataURL(link, { margin: 1, width: 320, errorCorrectionLevel: "L" });
       const saved = saveInvoice({ invoice, address, link, savedAt: new Date().toISOString() });
-      setResult({ invoice, address, link, qr, saved });
+      const can = await canReceive(account, token);
+      const warning =
+        can === "no_trustline"
+          ? `Your account doesn't accept ${token.code} yet. Payments will wait safely in the invoice; add ${token.code} to your wallet before you collect them.`
+          : can === "no_account"
+            ? "That account doesn't exist on testnet yet. Fund it with Friendbot before you collect."
+            : null;
+      setResult({ invoice, address, link, qr, saved, token, warning });
     } catch (e) {
       setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
     }
@@ -140,7 +152,16 @@ export default function InvoiceForm() {
             required
           />
         </Field>
-        <Field id="amount" label="Amount (XLM)" hint="The total, in practice XLM.">
+        <fieldset className="choice">
+          <legend>Currency</legend>
+          {TOKENS.map((t) => (
+            <label key={t.code} className="choice-row">
+              <input type="radio" name="token" checked={tokenCode === t.code} onChange={() => setTokenCode(t.code)} />
+              {t.code === "USDC" ? "USDC (testnet digital dollars)" : "XLM (testnet lumens)"}
+            </label>
+          ))}
+        </fieldset>
+        <Field id="amount" label={`Amount (${tokenCode})`} hint={`The total, in practice ${tokenCode}. Up to 7 decimals.`}>
           <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
         </Field>
         <Field id="due" label="Due date" hint="The last day to pay. Later payments still arrive.">
@@ -221,6 +242,11 @@ export default function InvoiceForm() {
               Open the payment page
             </a>
           </div>
+          {result.warning && (
+            <p className="warn-line" role="note">
+              {result.warning}
+            </p>
+          )}
           <p className="saved-line">
             {result.saved
               ? "Saved on this device only. Keep the link."

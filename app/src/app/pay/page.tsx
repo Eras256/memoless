@@ -9,7 +9,7 @@ export default function PayPage() {
           <h1 id="page-title">
             Pay this <span className="tilt">invoice.</span>
           </h1>
-          <p className="lead">Check the amount and pay. The address already says which invoice it is, so there&apos;s nothing extra to type.</p>
+          <p className="lead">First this page checks that nothing on the invoice was changed. Then you pay, with nothing extra to type.</p>
         </div>
       </section>
       <section className="block block-white">
