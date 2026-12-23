@@ -1,10 +1,18 @@
-// Reads what the reconciler needs from Stellar RPC: the contract's own events
-// (invoices, cancellations, refunds, withdrawals) and the token transfers to it.
+// Reads the token transfers that reached an invoice's address, from Stellar RPC.
 import { Address, nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
-import type { Invoice, Payment, Refund } from './reconcile.ts';
 
 export const TESTNET_RPC = 'https://soroban-testnet.stellar.org';
 const PAGE = 1000;
+
+export interface Payment {
+  tx: string;
+  ledger: number;
+  token: string;
+  from: string;
+  amount: bigint;
+  /** The number in the W… address it was paid to; null when paid to the plain C… address. */
+  muxedId: bigint | null;
+}
 
 type EventFilter = { type: 'contract'; contractIds: string[]; topics?: string[][] };
 
@@ -46,48 +54,6 @@ async function allEvents(server: rpc.Server, filters: EventFilter[], startLedger
   return out;
 }
 
-const native = (v: Parameters<typeof scValToNative>[0]): unknown => scValToNative(v);
-const str = (v: unknown): string => String(v);
-const big = (v: unknown): bigint => BigInt(v as bigint | number | string);
-
-export interface ContractState {
-  invoices: Invoice[];
-  refunds: Refund[];
-}
-
-/** Invoices and refunds, rebuilt from the contract's events. */
-export async function readContract(server: rpc.Server, contractId: string, startLedger: number): Promise<ContractState> {
-  const events = await allEvents(server, [{ type: 'contract', contractIds: [contractId] }], startLedger);
-  const invoices = new Map<bigint, Invoice>();
-  const refunds: Refund[] = [];
-
-  for (const e of events) {
-    const [name, key] = e.topic.map(native);
-    const data = native(e.value) as Record<string, unknown>;
-    switch (name) {
-      case 'invoice_created': {
-        const id = big(key);
-        invoices.set(id, { id, amount: big(data.amount), token: str(data.token), due: Number(data.due), cancelled: false, createdTx: e.txHash });
-        break;
-      }
-      case 'invoice_cancelled': {
-        const inv = invoices.get(big(key));
-        if (inv) { inv.cancelled = true; inv.cancelledTx = e.txHash; }
-        break;
-      }
-      case 'refunded':
-        refunds.push({ invoiceId: big(key), tx: e.txHash, token: str(data.token), to: str(data.to), amount: big(data.amount) });
-        break;
-      case 'withdrawn':
-        refunds.push({ invoiceId: null, tx: e.txHash, token: str(key), to: str(data.to), amount: big(data.amount) });
-        break;
-      default:
-        break;
-    }
-  }
-  return { invoices: [...invoices.values()], refunds };
-}
-
 /** Transfers of each token whose `to` topic is the contract, up to (not including) endLedger. A payment to a W… address carries `to_muxed_id`. */
 export async function readPayments(server: rpc.Server, contractId: string, tokens: string[], startLedger: number, endLedger?: number): Promise<Payment[]> {
   if (tokens.length === 0) return [];
@@ -98,16 +64,16 @@ export async function readPayments(server: rpc.Server, contractId: string, token
   for (let i = 0; i < tokens.length; i += 5) {
     const filters = tokens.slice(i, i + 5).map((t): EventFilter => ({ type: 'contract', contractIds: [t], topics: [[transfer, '*', to, '**']] }));
     for (const e of await allEvents(server, filters, startLedger, endLedger)) {
-      const data = native(e.value);
+      const data: unknown = scValToNative(e.value);
       const muxed = typeof data === 'object' && data !== null && 'to_muxed_id' in data;
       const rec = data as Record<string, unknown>;
       payments.push({
         tx: e.txHash,
         ledger: e.ledger,
         token: e.contractId?.toString() ?? '',
-        from: str(native(e.topic[1]!)),
-        amount: big(muxed ? rec.amount : data),
-        muxedId: muxed ? big(rec.to_muxed_id) : null,
+        from: String(scValToNative(e.topic[1]!)),
+        amount: BigInt((muxed ? rec.amount : data) as bigint),
+        muxedId: muxed ? BigInt(rec.to_muxed_id as bigint) : null,
       });
     }
   }

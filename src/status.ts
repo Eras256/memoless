@@ -2,8 +2,7 @@
 // depend on event history; only the split per payment does (RPC keeps ~7 days).
 import { Account, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr } from '@stellar/stellar-sdk';
 import { invoiceContract, termsOf, termsToScVal, total, type Invoice } from './address.ts';
-import { oldestLedger, readPayments } from './chain.ts';
-import type { Payment } from './reconcile.ts';
+import { oldestLedger, readPayments, type Payment } from './chain.ts';
 
 export type InvoiceState = 'open' | 'partial' | 'paid' | 'overpaid';
 
