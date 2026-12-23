@@ -421,3 +421,443 @@ td.num {
   /* Clears the sticky navbar when the panel scrolls into view. */
   scroll-margin-top: 6rem;
 }
+
+/* ---------- Landing ---------- */
+main.landing {
+  display: block;
+}
+
+.block {
+  border-bottom: var(--bw) solid var(--line);
+  padding: clamp(3rem, 8vw, 6rem) 1.25rem;
+}
+
+.block-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* Blocks keep their colour in dark mode; text on them stays readable. */
+.block-white {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.block-orange {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.block-lilac {
+  background: var(--lilac);
+  color: var(--ink);
+}
+
+.block-cobalt {
+  background: var(--cobalt);
+  color: var(--paper);
+}
+
+.block-lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* On colour blocks, borders and shadows stay black in both modes. */
+.block-orange,
+.block-lilac,
+.block-cobalt,
+.block-lime {
+  --line: var(--ink);
+  --focus: var(--ink);
+}
+
+.block-cobalt {
+  --focus: var(--lime);
+}
+
+#how-it-works {
+  scroll-margin-top: 72px;
+}
+
+.lead {
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  max-width: 42rem;
+}
+
+.badge {
+  justify-self: start;
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  background: var(--lime);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
+  font-weight: 800;
+}
+
+.btn-big {
+  min-height: 56px;
+  font-size: 1.15rem;
+  padding: 0 1.5rem;
+}
+
+.tilt-white {
+  background: var(--paper);
+}
+
+.hero-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  align-items: center;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.hero-points {
+  font-weight: 700;
+}
+
+/* Hero scene */
+.hero-wall {
+  /* the coins and the mailboxes measure their offsets from here */
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--lilac);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--line);
+  --line: var(--ink);
+}
+
+.switch-row {
+  display: flex;
+  justify-content: center;
+}
+
+.mode-switch {
+  padding: 0;
+  background: var(--paper);
+  gap: 0;
+}
+
+.mode-switch span {
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mode-switch span.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.coin-row,
+.wall-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.coin {
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 900;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 450ms cubic-bezier(0.3, 0.7, 0.4, 1), opacity 300ms;
+  position: relative;
+  z-index: 2;
+}
+
+.coin:active:not(:disabled) {
+  transform: translate(3px, 3px);
+}
+
+.wall-slot {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wall-slot svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.scene-caption {
+  font-weight: 700;
+  text-align: center;
+}
+
+.scene-note {
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Mailbox drawing */
+.mb-shadow {
+  fill: var(--ink);
+}
+
+.mb-body {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+.mb-window {
+  fill: var(--lilac);
+  stroke: var(--ink);
+}
+
+.mb-coin {
+  fill: var(--lime);
+  stroke: var(--ink);
+}
+
+/* the open lid rises above the drawing's box; it stays inside it sideways */
+.mailbox {
+  overflow: visible;
+}
+
+.mb-lid {
+  transform-origin: 8px 29px;
+  transition: transform 300ms ease-out;
+}
+
+.mb-lid-open {
+  transform: rotate(-24deg);
+}
+
+.mb-light {
+  fill: var(--paper);
+  stroke: var(--ink);
+  transition: opacity 300ms;
+}
+
+.mb-light-on {
+  fill: var(--lime);
+}
+
+.mb-label {
+  font: 900 22px var(--font-archivo), system-ui, sans-serif;
+  fill: var(--ink);
+}
+
+.crate-body {
+  fill: var(--orange);
+  stroke: var(--ink);
+}
+
+.crate-label {
+  font: 900 30px var(--font-archivo), system-ui, sans-serif;
+  fill: var(--ink);
+}
+
+/* How it works: the steps build up as they scroll in */
+.steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+}
+
+.step {
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.step h3 {
+  font-size: 1.6rem;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--cobalt);
+  color: var(--paper);
+  border: var(--bw) solid var(--ink);
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.reveal-ready [data-piece] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 450ms ease-out, transform 450ms ease-out;
+}
+
+.reveal-ready [data-piece]:nth-child(2) {
+  transition-delay: 120ms;
+}
+
+.reveal-ready [data-piece]:nth-child(3) {
+  transition-delay: 240ms;
+}
+
+.reveal-ready [data-piece].is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+/* Try it */
+.try-it {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.try-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.try-buttons .btn {
+  min-width: 64px;
+}
+
+.try-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+  font-size: 1.2rem;
+}
+
+.try-result p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 14rem;
+}
+
+.status-icon {
+  flex: none;
+}
+
+.block-cobalt .scene-note {
+  color: var(--paper);
+}
+
+/* Trust, honesty, FAQ */
+.facts,
+.honest {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.facts li {
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--press) var(--press) 0 var(--ink);
+  padding: 1.1rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-stretch: 110%;
+}
+
+.honest li {
+  font-size: 1.2rem;
+  padding-left: 1.75rem;
+  position: relative;
+}
+
+.honest li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--orange);
+  border: 2px solid var(--line);
+}
+
+.quote {
+  margin: 0;
+  padding: 1.25rem;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+.quote blockquote {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.faq {
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+}
+
+.faq details {
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--press) var(--press) 0 var(--ink);
+}
+
+.faq summary {
+  cursor: pointer;
+  padding: 1rem 1.25rem;
+  min-height: 44px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.faq details p {
+  padding: 0 1.25rem 1.1rem;
+}
+
+/* Dashboard: saved example banner */
+.saved-note {
+  padding: 0.9rem 1rem;
+  background: var(--lime);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-piece] {
+    opacity: 1;
+    transform: none;
+  }
+}

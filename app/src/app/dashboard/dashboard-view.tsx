@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import example from "@/data/example-run.json";
 import { isContractId } from "@/lib/invoice";
 import { loadReport, type Report } from "@/lib/report";
 import { errorMessage } from "@/lib/wallet";
 import RefundPanel, { type Pending } from "./refund-panel";
 import ReportView from "./report-view";
+
+const EXAMPLE_CONTRACT = "CCXLG6Z2KTLJ2PXSR6RKXGSBILXR4LZJEDKVZMLRPUXLZTYCNVZBCLZW";
+const EXAMPLE_LEDGER = 6393916;
 
 function parseLedger(value: string): number {
   const v = value.trim();
@@ -23,6 +27,34 @@ export default function DashboardView() {
   const [shown, setShown] = useState<{ contractId: string; startLedger: number } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A saved copy of a real testnet run, for "See a real example" (testnet forgets events after ~7 days).
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("example") === "1") {
+      setReport(example as Report);
+      setShown({ contractId: EXAMPLE_CONTRACT, startLedger: EXAMPLE_LEDGER });
+      setContractId(EXAMPLE_CONTRACT);
+      setStartLedger(String(EXAMPLE_LEDGER));
+      setSaved(true);
+      return;
+    }
+    // /dashboard/?contract=C...&from=LEDGER loads by itself.
+    const c = params.get("contract");
+    const from = params.get("from");
+    if (c && from) {
+      setContractId(c);
+      setStartLedger(from);
+      try {
+        if (!isContractId(c)) throw new Error("The link's contract id isn't a valid C… address.");
+        void read(c.trim(), parseLedger(from));
+      } catch (e) {
+        setError(errorMessage(e, "Could not read the contract."));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function read(id: string, from: number) {
     setError(null);
@@ -41,6 +73,7 @@ export default function DashboardView() {
     event.preventDefault();
     setReport(null);
     setPending(null);
+    setSaved(false);
     try {
       if (!isContractId(contractId)) throw new Error("Enter the contract id (C…).");
       await read(contractId.trim(), parseLedger(startLedger));
@@ -106,12 +139,23 @@ export default function DashboardView() {
         />
       )}
 
+      {saved && (
+        <p className="saved-note" role="note">
+          <strong>Saved from testnet on 23 Dec 2026.</strong> A copy of a real run, not live data: testnet forgets
+          events after about 7 days. Every transaction still opens on the explorer.
+        </p>
+      )}
+
       {report && !empty && shown && (
         <ReportView
           report={report}
           contractId={shown.contractId}
-          onRefund={(i) => setPending({ kind: "refund", id: i.id, token: i.token, max: i.toRefund })}
-          onReturn={(u) => setPending({ kind: "withdraw", token: u.token, max: u.amount, to: u.from, tx: u.tx })}
+          {...(saved
+            ? {}
+            : {
+                onRefund: (i) => setPending({ kind: "refund", id: i.id, token: i.token, max: i.toRefund }),
+                onReturn: (u) => setPending({ kind: "withdraw", token: u.token, max: u.amount, to: u.from, tx: u.tx }),
+              })}
         />
       )}
     </>
