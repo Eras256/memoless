@@ -1390,3 +1390,12 @@ main.tool {
 .account-group {
   white-space: nowrap;
 }
+
+.empty-wall {
+  display: grid;
+  gap: 1rem;
+}
+
+.empty-wall > button {
+  justify-self: start;
+}

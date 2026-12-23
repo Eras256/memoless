@@ -12,6 +12,7 @@ import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
 import { dueDay, groupsOf4, units } from "@/lib/pay-state";
+import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
 import { saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
 import { NETWORK_PASSPHRASE, RPC_URL, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -45,7 +46,8 @@ const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
 
 function State({ read }: { read: Read }) {
   const key = read.kind === "read" ? read.status.state : "unknown";
-  const word = read.kind === "read" ? WORD[read.status.state] : read.kind === "loading" ? "Checking..." : "Couldn't check";
+  const word =
+    read.kind === "read" ? WORD[read.status.state] : read.kind === "loading" ? "Checking..." : "Couldn't check";
   return (
     <span className="status">
       <svg className="status-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -62,6 +64,16 @@ export default function InvoicesView() {
   const [open, setOpen] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
+  // A testnet example, kept in memory only: never saved as the visitor's invoice.
+  const [example, setExample] = useState<SavedInvoice | null>(null);
+
+  function showExample() {
+    const { invoice, address } = decodeLink(EXAMPLE_INVOICE_CODE);
+    const entry: SavedInvoice = { invoice, address, link: "", savedAt: "" };
+    setExample(entry);
+    setOpen(address);
+    void readOne(entry);
+  }
 
   async function readOne(entry: SavedInvoice) {
     setReads((r) => ({ ...r, [entry.address]: { kind: "loading" } }));
@@ -91,8 +103,14 @@ export default function InvoicesView() {
       const code = t.includes("#i=") ? t.slice(t.indexOf("#i=") + 3) : t;
       const { invoice, address } = decodeLink(code);
       const expected = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
-      if (expected !== address) throw new Error("This invoice was edited after it was made: its details don't give the address in the link.");
-      const entry: SavedInvoice = { invoice, address, link: t, savedAt: new Date().toISOString() };
+      if (expected !== address)
+        throw new Error("This invoice was edited after it was made: its details don't give the address in the link.");
+      const entry: SavedInvoice = {
+        invoice,
+        address,
+        link: t,
+        savedAt: new Date().toISOString(),
+      };
       saveInvoice(entry);
       setList(savedInvoices());
       setPasted("");
@@ -103,14 +121,19 @@ export default function InvoicesView() {
     }
   }
 
-  const picked = list.find((s) => s.address === open) ?? null;
+  const picked = list.find((s) => s.address === open) ?? (example && example.address === open ? example : null);
 
   return (
     <>
       {list.length === 0 ? (
-        <p>
-          No invoices on this device yet. <Link href="/invoice">Make one</Link>, or paste an invoice link below.
-        </p>
+        <div className="empty-wall">
+          <p>
+            No invoices on this device yet. <Link href="/invoice">Make one</Link>, or paste an invoice link below.
+          </p>
+          <button type="button" className="btn-white" onClick={showExample}>
+            See an example invoice
+          </button>
+        </div>
       ) : (
         <section className="wall" aria-labelledby="wall-title">
           <h2 id="wall-title">Your invoices</h2>
@@ -149,6 +172,7 @@ export default function InvoicesView() {
           <Detail
             key={picked.address}
             entry={picked}
+            isExample={picked === example}
             read={reads[picked.address] ?? { kind: "loading" }}
             onRefresh={() => void readOne(picked)}
           />
@@ -184,7 +208,18 @@ export default function InvoicesView() {
   );
 }
 
-export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: Read; onRefresh: () => void }) {
+export function Detail({
+  entry,
+  read,
+  onRefresh,
+  isExample = false,
+}: {
+  entry: SavedInvoice;
+  read: Read;
+  onRefresh: () => void;
+  /** The README's testnet example: shown, never saved, and no Collect button. */
+  isExample?: boolean;
+}) {
   const { invoice } = entry;
   const code = tokenByContract(invoice.token)?.code ?? "?";
   // "loading" while readParts runs; "gone" only when the history is missing or doesn't add up.
@@ -221,7 +256,10 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
       const signer = await connectWallet();
       setPhase("sign");
       const account = await server.getAccount(signer);
-      const tx = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE })
+      const tx = new TransactionBuilder(account, {
+        fee: "1000000",
+        networkPassphrase: NETWORK_PASSPHRASE,
+      })
         .addOperation(collectOperation(invoice, TESTNET_FACTORY))
         .setTimeout(120)
         .build();
@@ -250,6 +288,12 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
 
   return (
     <div className="panel wall-detail">
+      {isExample && (
+        <p className="saved-note" role="note">
+          <strong>Example.</strong> A real invoice on Stellar testnet, made by us to show how this page looks. It
+          isn&apos;t a customer&apos;s, and it isn&apos;t saved on this device.
+        </p>
+      )}
       <h3>Invoice {invoice.number}</h3>
       <State read={read} />
       {read.kind === "failed" && (
@@ -316,13 +360,26 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
         </span>
       </p>
 
-      <button type="button" className="btn-orange" onClick={() => void collect()} disabled={phase !== "idle" || toCollect <= 0n}>
-        {phase === "sign" ? "Waiting for your signature..." : phase === "send" ? "Sending..." : `Collect ${units(toCollect)} ${code}`}
-      </button>
-      <p className="hint">
-        Anyone can sign the collect, with any testnet wallet. The money can only go to the account written in the
-        invoice.
-      </p>
+      {!isExample && (
+        <>
+          <button
+            type="button"
+            className="btn-orange"
+            onClick={() => void collect()}
+            disabled={phase !== "idle" || toCollect <= 0n}
+          >
+            {phase === "sign"
+              ? "Waiting for your signature..."
+              : phase === "send"
+                ? "Sending..."
+                : `Collect ${units(toCollect)} ${code}`}
+          </button>
+          <p className="hint">
+            Anyone can sign the collect, with any testnet wallet. The money can only go to the account written in the
+            invoice.
+          </p>
+        </>
+      )}
 
       {hash && (
         <p>
@@ -343,9 +400,11 @@ export function Detail({ entry, read, onRefresh }: { entry: SavedInvoice; read: 
         <p>
           Invoice address: <span className="mono">{entry.address}</span>
         </p>
-        <p>
-          Link: <span className="mono">{entry.link}</span>
-        </p>
+        {entry.link && (
+          <p>
+            Link: <span className="mono">{entry.link}</span>
+          </p>
+        )}
       </details>
     </div>
   );
