@@ -21,9 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32v1-none
+      # Rust comes from rust-toolchain.toml, pinned.
+      - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       # soroban-sdk 30 only builds a contract through stellar-cli 30+.
       - name: Install stellar-cli 30.0.1
@@ -35,6 +34,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # The factory tests load the invoice wasm, so build first.
       - run: stellar contract build
+      # What this commit builds is what runs on testnet, byte for byte.
+      - run: sha256sum -c contracts/testnet.sha256
       - run: cargo test
   app:
     runs-on: ubuntu-latest
