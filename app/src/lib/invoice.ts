@@ -5,6 +5,7 @@ import {
   StrKey,
   contract,
   encodeMuxedContractAddress,
+  rpc,
 } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, RPC_URL, xlmToStroops } from "@/lib/stellar";
 import { signWithWallet } from "@/lib/wallet";
@@ -61,5 +62,9 @@ export async function createInvoice(opts: {
   const sent = await tx.signAndSend();
   const hash = sent.sendTransactionResponse?.hash;
   if (!hash) throw new Error("The network did not return a transaction hash.");
+  // signAndSend doesn't throw when the transaction reaches a ledger and fails there.
+  if (sent.getTransactionResponse?.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+    throw new Error(`The invoice was not created: transaction ${hash} failed on the network.`);
+  }
   return { hash, address: invoiceAddress(contractId, opts.id) };
 }

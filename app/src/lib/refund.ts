@@ -2,7 +2,7 @@
 // invoice that was overpaid or paid after it was cancelled, `withdraw` for a
 // payment that matches no invoice. Only the owner can call either; the owner's
 // wallet signs, nothing here holds a key.
-import { StrKey, contract } from "@stellar/stellar-sdk";
+import { StrKey, contract, rpc } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
 import { signWithWallet } from "@/lib/wallet";
 
@@ -35,6 +35,10 @@ async function send(contractId: string, owner: string, method: string, args: Rec
   const sent = await tx.signAndSend();
   const hash = sent.sendTransactionResponse?.hash;
   if (!hash) throw new Error("The network did not return a transaction hash.");
+  // signAndSend doesn't throw when the transaction reaches a ledger and fails there.
+  if (sent.getTransactionResponse?.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+    throw new Error(`Nothing was sent: transaction ${hash} failed on the network.`);
+  }
   return hash;
 }
 

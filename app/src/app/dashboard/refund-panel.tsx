@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { units } from "@/lib/report";
 import { contractOwner, isAccountAddress, refundInvoice, withdrawPayment } from "@/lib/refund";
 import { explorerTxUrl, xlmToStroops } from "@/lib/stellar";
@@ -29,6 +29,13 @@ export default function RefundPanel({
   const [busy, setBusy] = useState(false);
   const [hash, setHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  // The panel opens above the tables; bring it into view so the button visibly did something.
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, []);
 
   async function connect() {
     setError(null);
@@ -74,7 +81,7 @@ export default function RefundPanel({
       : `Return the payment ${pending.tx.slice(0, 8)}…`;
 
   return (
-    <section className="panel">
+    <section className="panel" ref={panel}>
       <h2>{title}</h2>
       {hash ? (
         <p>
