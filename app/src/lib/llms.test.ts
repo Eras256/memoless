@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const root = new URL("../../../", import.meta.url);
+const llms = readFileSync(new URL("app/public/llms.txt", root), "utf8");
+const readme = readFileSync(new URL("README.md", root), "utf8");
+
+test("llms.txt only cites transactions, contracts and invoices the README has", () => {
+  const cited = [...llms.matchAll(/explorer\/testnet\/(?:tx|contract)\/(\w+)|#i=([\w-]+)/g)].map((m) => m[1] ?? m[2]!);
+  assert.ok(cited.length >= 8);
+  for (const c of cited) assert.ok(readme.includes(c), `${c.slice(0, 12)}… isn't in the README`);
+});
+
+test("llms.txt only links to files the repo has", () => {
+  for (const [, path] of llms.matchAll(/blob\/main\/([^)\s]+)/g)) assert.ok(existsSync(new URL(path!, root)), path);
+});

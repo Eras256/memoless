@@ -1,6 +1,6 @@
 # AGENTS.md
 
-How to install and run this repo.
+How to install and run this repo. What it does, what it doesn't and where to check each claim: `README.md`, or the shorter [`llms.txt`](app/public/llms.txt).
 
 - Node 22.12 or newer. `npm install`.
 - Full demo on testnet, one command, no keys needed, under a minute: `npm run demo`.

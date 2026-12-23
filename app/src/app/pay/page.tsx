@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
 import PayForm from "./pay-form";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Pay an invoice" };
+export const metadata = pageMeta(
+  "/pay/",
+  "Pay an invoice",
+  "Open an invoice link and see whether the invoice was edited, and whether the account is one you know, before you pay. Practice money on Stellar testnet.",
+);
 
 export default function PayPage() {
   return (
@@ -17,6 +21,14 @@ export default function PayPage() {
       </section>
       <section className="block block-white">
         <div className="block-inner tool-inner">
+          <noscript>
+            <p>
+              This page needs JavaScript: the invoice travels in the link and is checked here, in your browser. It gives
+              one of four answers: the address matches and you paid this account before; the invoice was edited, don&apos;t
+              pay; you paid this business at another account before; or it&apos;s the first time you pay it, so ask its
+              website or call.
+            </p>
+          </noscript>
           <PayForm />
         </div>
       </section>

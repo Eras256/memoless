@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
 import InvoiceForm from "./invoice-form";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Make an invoice" };
+export const metadata = pageMeta(
+  "/invoice/",
+  "Make an invoice",
+  "Write an invoice and get its address, worked out from who gets paid, the amount, the date and the text. It signs nothing and costs nothing.",
+);
 
 export default function NewInvoice() {
   return (
