@@ -22,6 +22,16 @@ Nothing to install, and no wallet.
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, one button pays an invoice on testnet. Then a thief tries to take the money twice: once with their own account on the invoice, and gets 0; once with the real one, and it goes to the studio.
 3. **[Open a perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDQUJFV0VQRjdWU1JGUDVXN1NZNEVYTEg1TFRNUllSNEZLM0lTRlVHSFpFWE9aSERUWEFBNzY0SyJ9).** The thief worked the address out again, so it matches. Type `eras256.github.io`, the [example studio's website](https://github.com/Eras256/Eras256.github.io), and press Ask: it lists another account. On the untouched invoice from step 1, the same question says the account is theirs.
 
+What you will see, from the live site on 23 Dec 2026:
+
+| 1. An edited invoice | 3. The forgery, and what the website says | 3. The untouched invoice, same question |
+| --- | --- | --- |
+| ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "eras256.github.io lists other accounts, not this one."](docs/img/website-lists-another.png) | ![The page says "eras256.github.io lists this account as its own."](docs/img/website-lists-it.png) |
+
+And the thief from step 2:
+
+![The six steps of the test invoice: the thief gets 0 with their own account, and then sends the real collect and the studio gets the 10 XLM](docs/img/thief-run.png)
+
 ### What we say, and where to check it
 
 | We say | Check it |
@@ -58,6 +68,33 @@ npm run demo
 It creates three testnet accounts (a studio, its customer and a thief) and runs the whole story: an invoice paid before its contract exists, three forgeries, a theft attempt and the collection. Every hash goes to `demo-output/run.json`. `AGENTS.md` has the other commands.
 
 ## How it works
+
+```mermaid
+flowchart TB
+  subgraph B["Business's browser"]
+    make["Writes the invoice.<br/>Its terms give its address"]
+  end
+  subgraph C["Customer's browser"]
+    check["Works out the address<br/>again and compares<br/>the account"]
+  end
+  site["Business's website<br/>stellar.toml"]
+  subgraph S["Stellar testnet"]
+    token["Token contract<br/>XLM or USDC"]
+    address["Invoice address<br/>can hold money before<br/>its contract exists"]
+    factory["Factory contract"]
+    account["Account written<br/>on the invoice"]
+  end
+  anyone["Anyone"]
+  make -- "1. A link with the invoice in it" --> check
+  check -. "2. First payment: which accounts are yours?" .-> site
+  check -- "3. Pays from their wallet" --> token
+  token --> address
+  anyone -- "4. collect, with the invoice's terms" --> factory
+  factory -- "Creates the contract if needed" --> address
+  address -- "The money can only go here" --> account
+```
+
+There is no server of ours in it. The pages are static files that read Stellar through a public RPC.
 
 1. **The business writes an invoice.** No transaction, no fee, no contract of its own. The invoice travels in a link.
 2. **The customer opens it.** Their side works out the address again and compares the account with the ones they paid before.
@@ -134,7 +171,8 @@ npm test
 | Contracts, payments, collections | Real testnet transactions, linked above |
 | Studio, customer and thief | Accounts the demo makes, not real people or customers |
 | Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
-| Paying from a browser wallet | Done by hand with Varial on testnet from these pages, 23 Dec 2026. 2 XLM: [paid](https://stellar.expert/explorer/testnet/tx/71642f7491039ded154c5764619cb13b0baef373dbddd91bf57c504c12cf7ce9) and [collected](https://stellar.expert/explorer/testnet/tx/63b9f30ba67da918cf4efd4329f14e8d9d09bb07a1669f546d9384bad27c5903). 1 USDC: [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Neither invoice had a contract when it was paid. Our own test: we made the business's account for it. On an earlier build, Varial's own Send also [paid an invoice address](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224). No other wallet tried |
+| Paying from a browser wallet | Done by hand with Varial 5.55.0 on testnet from these pages, 23 Dec 2026 ([its screen](docs/img/varial-confirm.png): no memo to type). 2 XLM: [paid](https://stellar.expert/explorer/testnet/tx/71642f7491039ded154c5764619cb13b0baef373dbddd91bf57c504c12cf7ce9) and [collected](https://stellar.expert/explorer/testnet/tx/63b9f30ba67da918cf4efd4329f14e8d9d09bb07a1669f546d9384bad27c5903). 1 USDC: [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Neither invoice had a contract when it was paid. Our own test: we made the business's account for it. On an earlier build, Varial's own Send also [paid an invoice address](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224). No other wallet tried |
+| Asking the business's website | Run on the live site, 23 Dec 2026, with a simulated wallet: the example studio's website lists the account, the customer [pays 20 XLM](https://stellar.expert/explorer/testnet/tx/d574cea239c25f31f738e836d92248406baf50bce47af5beb72ef10ebbe28e57) and the studio's account [gets them](https://stellar.expert/explorer/testnet/tx/666cf3b2f25a7bd24ffd7be21260ede61c3d74b872c773648c922da4bae8021f). We also asked a real company's website, `circle.com`: it lists its own account and not the forger's. That was only a read. Circle has nothing to do with this project |
 | [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. An invoice in two payments was only run in Chrome with a simulated wallet, a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). |
 | Users | None yet |
 
