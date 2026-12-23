@@ -1,32 +1,66 @@
 import Link from "next/link";
-import HeroWall from "@/components/hero-wall";
+import ForgeryToy from "@/components/forgery-toy";
 import Reveal from "@/components/reveal";
 import ShareButton from "@/components/share-button";
-import TryIt from "@/components/try-it";
+import TestRun from "@/components/test-run";
+import { VERDICT, VerdictIcon } from "@/components/verdict";
 import { GITHUB_URL } from "@/lib/site";
+import { TOY_INVOICE, tamper } from "@/lib/toy";
 import HomeRedirect from "./home-redirect";
 
-const LOBSTR =
-  "https://lobstr.freshdesk.com/support/solutions/articles/151000001167-i-forgot-to-specify-memo-for-transaction";
+const IC3 = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf";
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
-  { q: "Do I need to know about crypto?", a: "No. You need a free wallet app, such as Varial, set to Testnet. That is practice mode." },
+  {
+    q: "Do I need to know about crypto?",
+    a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode.",
+  },
   { q: "Is this real money?", a: "No. Everything here uses practice money with no value." },
-  { q: "What does my customer type?", a: "Nothing extra. The link already has the address and the amount." },
-  { q: "What if they pay too much?", a: "You see how much to send back, and you sign the refund." },
-  { q: "Can Memoless take my money?", a: "No. Only the owner of the contract can move it." },
+  { q: "What does my customer type?", a: "Nothing. The link has the whole invoice, and their page checks it before they pay." },
+  {
+    q: "What if the invoice was changed?",
+    a: "Their page says \u201cDon't pay. This invoice was edited after it was made.\u201d and turns the pay button off.",
+  },
+  {
+    q: "Who can move the money?",
+    a: "Anyone can send the collect, but the money can only go to the account written in the invoice. There is no owner and no admin.",
+  },
+  { q: "What if they pay too much?", a: "You send the extra back with a normal payment. Memoless doesn't do refunds." },
   {
     q: "How does it work underneath?",
     a: (
       <>
-        Each invoice has a W... address: your contract plus the invoice number. It arrived on Stellar with Protocol 30
-        (CAP-84). <a href={GITHUB_URL}>Read the details on GitHub</a>
+        The invoice&apos;s address is worked out from its terms: the account, the token, the amount, the date and the
+        text. Each payment goes to its own W&hellip; address on it (Protocol 30, CAP-84).{" "}
+        <a href={GITHUB_URL}>Read the details on GitHub</a>
       </>
     ),
   },
 ];
 
+function InvoiceCard({ edited }: { edited: boolean }) {
+  return (
+    <div className="toy-invoice">
+      <p className="toy-row">
+        <span>Invoice</span> <strong>{TOY_INVOICE.number}</strong>
+      </p>
+      <p className="toy-row">
+        <span>From</span> <strong>{TOY_INVOICE.from}</strong>
+      </p>
+      <p className="toy-row">
+        <span>Amount</span> <strong>100 USDC</strong>
+      </p>
+      <p className={`toy-row${edited ? " is-edited" : ""}`}>
+        <span>Pay to</span> <strong className="mono">…{tamper("account").invoice.payee.slice(-6)}</strong>
+      </p>
+    </div>
+  );
+}
+
 export default function Home() {
+  // The same edited invoice the toy uses, run through the real check.
+  const edited = VERDICT[tamper("account").check.verdict];
+
   return (
     <main className="landing">
       <HomeRedirect />
@@ -36,110 +70,115 @@ export default function Home() {
           <div className="hero-copy">
             <p className="badge">Practice mode. No real money.</p>
             <h1 id="hero-title">
-              You got paid. <span className="tilt">By who?</span>
+              The address is <span className="tilt">the invoice.</span>
             </h1>
-            <p className="lead">
-              Memoless gives every invoice its own address. Your customer just pays. You see which invoice it was.
-            </p>
-            <div className="actions">
-              <Link href="/invoice" className="btn btn-orange btn-big">
-                Create an invoice
-              </Link>
-              <Link href="/dashboard/?example=1" className="btn btn-white btn-big">
-                See a real example
-              </Link>
-            </div>
-            <p className="hero-points">No codes to type · Only you can move the money · Free to try</p>
+            <p className="lead">Change the account on it and the address stops matching. Try it.</p>
+            <p className="hero-points">No contract of your own · Nothing to install · Free to try</p>
           </div>
-          <HeroWall />
+          <ForgeryToy />
         </div>
       </section>
 
-      <section className="block block-orange" aria-labelledby="problem-title">
+      <section className="block block-lime" aria-labelledby="test-title">
         <div className="block-inner">
-          <h2 id="problem-title">
-            One forgotten note. <span className="tilt">One mystery payment.</span>
+          <h2 id="test-title">
+            Pay a <span className="tilt tilt-white">test invoice.</span>
           </h2>
           <p className="lead">
-            Many businesses receive every payment in one place. To know who paid, they ask each customer to type a
-            little code. People forget it. People type it wrong. Then someone has to play detective.
+            No wallet, no sign-up. This page makes a throwaway key, gets it test money from Friendbot, pays a test
+            invoice and collects it. Every step links to the explorer.
           </p>
-          <figure className="quote">
-            <blockquote>
-              <a href={LOBSTR}>
-                &ldquo;your money will not be returned to LOBSTR and won&rsquo;t be visible on your exchange account
-                automatically&rdquo;
-              </a>
-            </blockquote>
-            <figcaption>What one wallet&rsquo;s help page says about sending without the required note.</figcaption>
-          </figure>
+          <TestRun />
         </div>
       </section>
 
-      <section id="how-it-works" className="block block-lilac" aria-labelledby="how-title">
+      <section className="block block-orange" aria-labelledby="compare-title">
+        <div className="block-inner">
+          <h2 id="compare-title">
+            Same invoice. <span className="tilt">Account changed.</span>
+          </h2>
+          <div className="compare">
+            <div className="compare-side">
+              <h3>A normal invoice</h3>
+              <InvoiceCard edited />
+              <p>It looks the same. The customer pays, and the money goes to someone else.</p>
+            </div>
+            <div className="compare-side">
+              <h3>With Memoless</h3>
+              <InvoiceCard edited />
+              <div className={`verdict ${edited.tone}`}>
+                <p className="verdict-title">
+                  <VerdictIcon icon={edited.icon} /> {edited.title}
+                </p>
+                <p>The customer sees this before paying, and the pay button is off.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="block block-lilac" aria-labelledby="story-title">
+        <div className="block-inner">
+          <p className="badge">Example</p>
+          <h2 id="story-title">
+            It looks <span className="tilt">the same.</span>
+          </h2>
+          <p className="lead">
+            Estudio Nopal sends a customer an invoice for 100 USDC. Someone gets into the email thread, changes the
+            account and sends it on. It looks the same.
+          </p>
+          <p className="story-fact">
+            <strong>$3,046,598,558</strong> reported lost to business email compromise in 2025. That covers every form
+            of it, not only invoices. <a href={IC3}>FBI IC3 2025 report</a>
+          </p>
+          <p className="hint">Estudio Nopal is an example story, not a customer.</p>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="block block-cobalt" aria-labelledby="how-title">
         <div className="block-inner">
           <h2 id="how-title">
-            Every invoice gets its own <span className="tilt">mailbox.</span>
+            How it <span className="tilt">works.</span>
           </h2>
           <Reveal className="steps">
             <ol>
               <li data-piece className="step">
                 <span className="step-num">1</span>
-                <h3>Make an invoice.</h3>
-                <p>Type the amount. It gets its own address, a QR code and a link.</p>
+                <h3>You make the invoice.</h3>
+                <p>Who gets paid, the amount, the date and what it&apos;s for. It signs nothing and costs nothing.</p>
               </li>
               <li data-piece className="step">
                 <span className="step-num">2</span>
-                <h3>Send the link.</h3>
-                <p>Your customer opens it, checks the amount and pays. Nothing extra to type.</p>
+                <h3>Your customer opens the link.</h3>
+                <p>Their page works the address out again and shows the answer before they pay.</p>
               </li>
               <li data-piece className="step">
                 <span className="step-num">3</span>
-                <h3>See who paid.</h3>
-                <p>Open your dashboard. The payment is already next to its invoice.</p>
+                <h3>They pay.</h3>
+                <p>The money can only go to the account written in the invoice.</p>
               </li>
             </ol>
           </Reveal>
-        </div>
-      </section>
-
-      <section className="block block-cobalt" aria-labelledby="try-title">
-        <div className="block-inner">
-          <h2 id="try-title">
-            Go on. <span className="tilt">Pay the wrong amount.</span>
-          </h2>
-          <p className="lead">This invoice is for 10. Pick what your customer sends.</p>
-          <TryIt />
-        </div>
-      </section>
-
-      <section className="block block-lime" aria-labelledby="trust-title">
-        <div className="block-inner">
-          <h2 id="trust-title">
-            Your money stays <span className="tilt tilt-white">yours.</span>
-          </h2>
-          <p className="lead">
-            Payments go to a contract that belongs to you. We never hold your money. Taking it out or sending it back
-            needs your signature.
-          </p>
-          <ul className="facts">
-            <li>You own the contract</li>
-            <li>You sign every refund</li>
-            <li>The code is open</li>
-          </ul>
+          <div className="actions">
+            <Link href="/invoice" className="btn btn-orange btn-big">
+              Make an invoice
+            </Link>
+          </div>
         </div>
       </section>
 
       <section className="block block-white" aria-labelledby="honest-title">
         <div className="block-inner">
           <h2 id="honest-title">
-            What it <span className="tilt">doesn&rsquo;t</span> do yet
+            What it <span className="tilt">doesn&rsquo;t</span> do
           </h2>
           <ul className="honest">
-            <li>It runs on practice money only.</li>
-            <li>It can&rsquo;t stop someone from paying the wrong amount. It shows you, and you decide.</li>
-            <li>The practice network forgets activity after about 7 days.</li>
-            <li>You need your own contract first. This site can&rsquo;t create one for you yet.</li>
+            <li>
+              It doesn&rsquo;t prove who made the invoice. If it&rsquo;s the first time you pay that business, call them
+              and compare the account.
+            </li>
+            <li>It doesn&rsquo;t protect someone who pays an account copied from an email without opening the link.</li>
+            <li>It runs on practice money with no value, and no outside expert has reviewed the code yet.</li>
           </ul>
         </div>
       </section>
@@ -161,11 +200,11 @@ export default function Home() {
       <section className="block block-orange" aria-labelledby="close-title">
         <div className="block-inner">
           <h2 id="close-title">
-            Next time you get paid, <span className="tilt">know who it was.</span>
+            Next time you send an invoice, <span className="tilt">let the address check it.</span>
           </h2>
           <div className="actions">
             <Link href="/invoice" className="btn btn-white btn-big">
-              Create an invoice
+              Make an invoice
             </Link>
             <ShareButton />
           </div>

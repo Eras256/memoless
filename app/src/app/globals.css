@@ -1321,3 +1321,30 @@ main.tool {
 .test-steps .status-icon {
   margin-top: 0.2em;
 }
+
+/* Landing: side by side */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+
+.compare-side {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.compare-side h3 {
+  font-size: 1.6rem;
+}
+
+.story-fact {
+  max-width: 42rem;
+  font-size: 1.1rem;
+}
+
+.story-fact strong {
+  font-size: 1.4em;
+  font-weight: 900;
+}
