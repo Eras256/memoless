@@ -53,7 +53,7 @@ To see the attack again with new accounts, run the demo below.
 **Not new:**
 
 - **Paying an address before its contract exists.** Ethereum has it with [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
-- **One `W…` address per invoice.** It tells the business which invoice was paid. Our first version did only that, and other projects do it too. It doesn't tell the customer whether the invoice was edited.
+- **One `W…` address per invoice.** It tells the business which invoice was paid. [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too. It doesn't tell the customer whether the invoice was edited.
 - **Escrow** holds the money until something happens. Memoless doesn't: it can go to the business at any time.
 
 ## How to run

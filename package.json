@@ -9,12 +9,9 @@
   },
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit && node --check scripts/check-w-transfer.mjs",
+    "lint": "tsc --noEmit",
     "test": "tsc && node --test dist/*.test.js",
-    "reconcile": "tsc && node dist/cli.js",
-    "demo": "tsc && node dist/demo.js",
-    "demo:v1": "tsc && node dist/demo-v1.js",
-    "check:w": "node scripts/check-w-transfer.mjs"
+    "demo": "tsc && node dist/demo.js"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

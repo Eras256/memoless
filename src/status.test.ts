@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Address, StrKey, nativeToScVal, type rpc } from '@stellar/stellar-sdk';
 import type { Invoice } from './address.ts';
+import { cursorLedger } from './chain.ts';
 import { readPaidPerPart } from './status.ts';
 
 const TOKEN = StrKey.encodeContract(Buffer.alloc(32, 2));
@@ -54,4 +55,10 @@ test('keeps going back until the payments cover what was received, and reads no 
 test('says it does not know when the history no longer covers everything received', async () => {
   const { server } = fakeServer([{ ledger: LATEST, amount: 20n, number: 2n }]);
   assert.equal(await readPaidPerPart(server, invoice, INVOICE, 70n), null);
+});
+
+test('cursorLedger reads the ledger from a getEvents cursor', () => {
+  // Real cursor from testnet: ledger 6253909 ends the scanned range.
+  assert.equal(cursorLedger('0026860338922127359-4294967295'), 6253909);
+  assert.equal(cursorLedger('0026829067265245183-4294967295'), 6246628);
 });
