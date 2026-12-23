@@ -407,8 +407,10 @@ td.num {
 .panel {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #8888;
-  border-radius: 0.5rem;
+  padding: 1.25rem;
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--line);
+  background: var(--bg);
+  /* Clears the sticky navbar when the panel scrolls into view. */
   scroll-margin-top: 6rem;
 }

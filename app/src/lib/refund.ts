@@ -2,7 +2,8 @@
 // invoice that was overpaid or paid after it was cancelled, `withdraw` for a
 // payment that matches no invoice. Only the owner can call either; the owner's
 // wallet signs, nothing here holds a key.
-import { StrKey, contract, rpc } from "@stellar/stellar-sdk";
+import { StrKey, contract } from "@stellar/stellar-sdk";
+import { signSendConfirm } from "@/lib/confirm";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
 import { signWithWallet } from "@/lib/wallet";
 
@@ -32,19 +33,7 @@ export function isAccountAddress(value: string): boolean {
 
 async function send(contractId: string, owner: string, method: string, args: Record<string, unknown>): Promise<string> {
   const tx = await contract.Client.invoke(await client(contractId, owner), method, args);
-  const sent = await tx.signAndSend();
-  const hash = sent.sendTransactionResponse?.hash;
-  if (!hash) throw new Error("The network did not return a transaction hash.");
-  // signAndSend doesn't throw when the transaction reaches a ledger and fails there.
-  const status = sent.getTransactionResponse?.status;
-  if (status === rpc.Api.GetTransactionStatus.FAILED) {
-    throw new Error(`Nothing was sent: transaction ${hash} failed on the network.`);
-  }
-  if (status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    // Not in a ledger yet as far as RPC knows: neither a success nor a failure.
-    throw new Error(`Transaction ${hash} is not confirmed yet. Look it up on the explorer before trying again.`);
-  }
-  return hash;
+  return signSendConfirm(tx, "Nothing was sent");
 }
 
 /** Sends `amount` (stroops) of invoice `id`'s token back to `to`. */
