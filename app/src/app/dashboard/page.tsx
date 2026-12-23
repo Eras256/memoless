@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
 import DashboardSwitch from "./dashboard-switch";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata = pageMeta(
+  "/dashboard/",
+  "Dashboard",
+  "See what each invoice you made on this device has received, and collect it to the account written on it. Practice money on Stellar testnet.",
+);
 
 export default function Dashboard() {
   return (
@@ -20,6 +24,9 @@ export default function Dashboard() {
       </section>
       <section className="block block-white">
         <div className="block-inner">
+          <noscript>
+            <p>This page needs JavaScript: your invoices are saved in this browser, not on a server.</p>
+          </noscript>
           <DashboardSwitch />
         </div>
       </section>

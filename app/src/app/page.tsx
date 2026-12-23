@@ -5,9 +5,29 @@ import Reveal from "@/components/reveal";
 import ShareButton from "@/components/share-button";
 import TestRun from "@/components/test-run";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
-import { GITHUB_URL } from "@/lib/site";
+import { GITHUB_URL, SITE_URL, pageMeta } from "@/lib/site";
 import { TOY_INVOICE, tamper } from "@/lib/toy";
 import HomeRedirect from "./home-redirect";
+
+const DESCRIPTION =
+  "Pay an invoice before its contract exists. The money can only go to the account written on it, and an edited invoice gets another address. Practice money on Stellar testnet.";
+
+export const metadata = {
+  ...pageMeta("/", "Memoless: the address is the invoice", DESCRIPTION),
+  title: { absolute: "Memoless: the address is the invoice" },
+};
+
+const APP_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Memoless",
+  url: `${SITE_URL}/`,
+  description: DESCRIPTION,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any, in a web browser",
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+  sameAs: GITHUB_URL,
+};
 
 const IC3 = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf";
 
@@ -65,6 +85,7 @@ export default function Home() {
   return (
     <main className="landing">
       <HomeRedirect />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_DATA) }} />
 
       <section className="block block-white hero" aria-labelledby="hero-title">
         <div className="block-inner hero-grid">

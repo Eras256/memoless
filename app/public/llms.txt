@@ -1,0 +1,59 @@
+# Memoless
+
+> The address is the invoice. A customer pays an invoice's Stellar address before its contract exists, and the money can only go to the account written on the invoice. If someone edits the invoice, it gets another address and the payment page says so.
+
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Stellar testnet only: no real money, no users yet, not audited. Apache-2.0.
+
+This file lists what the project does, what it doesn't do, and where to check each claim. Links to stellar.expert are real testnet transactions.
+
+## Try it, no wallet and nothing to install
+
+- [Home page](https://eras256.github.io/memoless/): press "Pay a test invoice". It makes three throwaway accounts, pays an invoice on testnet, and a thief tries to take the money twice. It takes about 25 seconds and needs JavaScript.
+- [An edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): the page says "Don't pay" and the pay buttons stay off.
+- [The same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): the address matches.
+- [A perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDQUJFV0VQRjdWU1JGUDVXN1NZNEVYTEg1TFRNUllSNEZLM0lTRlVHSFpFWE9aSERUWEFBNzY0SyJ9): the address matches too. Type eras256.github.io and press Ask: the business's website lists another account.
+
+The invoice travels after the # in the link, so a tool that doesn't run the page can't see the answer. From a terminal, `npm install && npm run demo` runs the same checks and the theft on testnet (Node 22.12 or newer, no keys).
+
+## What works, and the proof
+
+- [Paid before its contract exists](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f): 50 XLM to an invoice address with no contract yet.
+- [An edited invoice collects 0](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed): a thief collects with their own account in the terms.
+- [The money goes to the account on the invoice](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19): the thief sends the real collect and the studio gets the 50 XLM.
+- [Testnet USDC](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f): 10 USDC collected.
+- [The factory contract](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK): CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK. No owner, no admin, no upgrade.
+
+## What is new, and what isn't
+
+- New here: the invoice's own terms (account, token, amount, date, text) decide the address, and the customer's page works it out again before paying.
+- Not new: paying an address before its contract exists, one W... address per invoice (Protocol 30, CAP-84), and escrow. The README says how each one differs.
+
+## Who it is for
+
+- Freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
+- The problem: the FBI received reports of $3,046,598,558 lost to business email compromise in 2025, in every form, not only invoices ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26).
+- Who would pay: the business, for keeping invoices and customers in one place. This is a plan: it isn't built or tested with any business.
+
+## Code
+
+- [Repository](https://github.com/Eras256/memoless): contracts in Rust, checks in TypeScript, pages in Next.js.
+- [src/address.ts](https://github.com/Eras256/memoless/blob/main/src/address.ts): the invoice's terms to its address.
+- [src/check.ts](https://github.com/Eras256/memoless/blob/main/src/check.ts): what the customer is told before paying.
+- [src/website.ts](https://github.com/Eras256/memoless/blob/main/src/website.ts): asks the business's website for its accounts (SEP-1).
+- [contracts/factory](https://github.com/Eras256/memoless/blob/main/contracts/factory/src/lib.rs) and [contracts/invoice](https://github.com/Eras256/memoless/blob/main/contracts/invoice/src/lib.rs)
+- [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests and checks that this code builds to the same bytes as the contracts on testnet.
+- [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
+
+## What it doesn't do
+
+- It doesn't prove who made an invoice. On a first payment the customer has to ask the business's website, or call.
+- The website check needs the business to publish its account. Few small businesses do today, and a lookalike site can list its own.
+- It can't warn about a copy of this site, and it doesn't cover someone who pays an account copied from an email.
+- No refunds. No classic payments. Testnet only.
+- It isn't audited. [We reviewed it ourselves and wrote down what we found](https://github.com/Eras256/memoless/blob/main/docs/self-review.md).
+
+## Optional
+
+- [llms-full.txt](https://eras256.github.io/memoless/llms-full.txt): the whole README, with every transaction.
+- [Make an invoice](https://eras256.github.io/memoless/invoice/)
+- [Dashboard](https://eras256.github.io/memoless/dashboard/): the invoices made on your device.
