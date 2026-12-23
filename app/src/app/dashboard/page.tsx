@@ -1,4 +1,5 @@
-import DashboardSwitch from "./dashboard-switch";
+import OldLinkNote from "@/components/old-link-note";
+import InvoicesView from "./invoices-view";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -6,6 +7,9 @@ export const metadata = pageMeta(
   "Dashboard",
   "See what each invoice you made on this device has received, and collect it to the account written on it. Practice money on Stellar testnet.",
 );
+
+/** First-version links: ?contract=…&from=… and ?example=1. */
+const OLD_DASHBOARD_PARAMS = ["contract", "example"];
 
 export default function Dashboard() {
   return (
@@ -27,7 +31,8 @@ export default function Dashboard() {
           <noscript>
             <p>This page needs JavaScript: your invoices are saved in this browser, not on a server.</p>
           </noscript>
-          <DashboardSwitch />
+          <OldLinkNote params={OLD_DASHBOARD_PARAMS} next="The invoices made on this device are below." />
+          <InvoicesView />
         </div>
       </section>
     </main>

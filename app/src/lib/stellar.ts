@@ -1,12 +1,6 @@
 // Testnet-only helpers for the payment page. Nothing here holds a secret key:
 // the wallet signs, this code only builds and submits.
-import {
-  Asset,
-  Networks,
-  StrKey,
-  TransactionBuilder,
-  rpc,
-} from "@stellar/stellar-sdk";
+import { Asset, Networks, StrKey, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const NETWORK_PASSPHRASE = Networks.TESTNET;
@@ -18,10 +12,6 @@ const server = new rpc.Server(RPC_URL);
 
 export function explorerTxUrl(hash: string): string {
   return `${EXPLORER_TX}${hash}`;
-}
-
-export function isInvoiceAddress(address: string): boolean {
-  return StrKey.isValidMuxedContract(address.trim());
 }
 
 // "1.5" XLM -> "15000000" stroops. Up to 7 decimals, no rounding.

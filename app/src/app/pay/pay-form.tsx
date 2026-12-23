@@ -15,7 +15,7 @@ import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/li
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
-import LegacyPay from "./legacy-pay";
+import OldLinkNote from "@/components/old-link-note";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
 import WebsiteCheckForm from "@/components/website-check";
 import type { WebsiteCheck } from "@memoless/website.ts";
@@ -45,8 +45,11 @@ function Account({ value }: { value: string }) {
   );
 }
 
+/** First-version links carried the payment address in ?to=. */
+const OLD_PAY_PARAMS = ["to"];
+
 export default function PayForm() {
-  const [mode, setMode] = useState<"loading" | "invoice" | "legacy" | "paste">("loading");
+  const [mode, setMode] = useState<"loading" | "invoice" | "paste">("loading");
   const [link, setLink] = useState<InvoiceLink | null>(null);
   const [check, setCheck] = useState<Check | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -72,7 +75,6 @@ export default function PayForm() {
     void getKit();
     const fromHash = codeFromHash(window.location.hash);
     if (fromHash) open(fromHash);
-    else if (new URLSearchParams(window.location.search).get("to")) setMode("legacy");
     else setMode("paste");
     // Another invoice link opened in this same tab only changes the hash.
     const onHash = () => {
@@ -85,40 +87,42 @@ export default function PayForm() {
   }, []);
 
   if (mode === "loading") return <p>Reading the invoice…</p>;
-  if (mode === "legacy") return <LegacyPay />;
   if (mode === "paste" || !link || !check) {
     return (
-      <form
-        className="form-grid tool-step"
-        onSubmit={(e) => {
-          e.preventDefault();
-          open(codeFrom(pasted));
-        }}
-      >
-        <div className="field">
-          <label htmlFor="link">Paste the invoice link</label>
-          <input
-            id="link"
-            className="mono"
-            value={pasted}
-            onChange={(e) => setPasted(e.target.value)}
-            placeholder="https://…/pay/#i=…"
-            aria-describedby="link-hint"
-            spellCheck={false}
-            autoComplete="off"
-            required
-          />
-          <p className="hint" id="link-hint">
-            The link the business sent you. Opening it from their message does the same.
-          </p>
-        </div>
-        <button type="submit">Open the invoice</button>
-        {linkError && (
-          <p className="error" role="alert">
-            {linkError}
-          </p>
-        )}
-      </form>
+      <>
+        <OldLinkNote params={OLD_PAY_PARAMS} next="Ask the business for a new invoice link." />
+        <form
+          className="form-grid tool-step"
+          onSubmit={(e) => {
+            e.preventDefault();
+            open(codeFrom(pasted));
+          }}
+        >
+          <div className="field">
+            <label htmlFor="link">Paste the invoice link</label>
+            <input
+              id="link"
+              className="mono"
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              placeholder="https://…/pay/#i=…"
+              aria-describedby="link-hint"
+              spellCheck={false}
+              autoComplete="off"
+              required
+            />
+            <p className="hint" id="link-hint">
+              The link the business sent you. Opening it from their message does the same.
+            </p>
+          </div>
+          <button type="submit">Open the invoice</button>
+          {linkError && (
+            <p className="error" role="alert">
+              {linkError}
+            </p>
+          )}
+        </form>
+      </>
     );
   }
   return <InvoicePay key={code} link={link} check={check} />;
@@ -185,7 +189,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     try {
       setWallet(await connectWallet());
     } catch (e) {
-      setError(`${errorMessage(e, "The wallet didn't connect.")} Open your wallet app, set it to Testnet, and try again.`);
+      setError(
+        `${errorMessage(e, "The wallet didn't connect.")} Open your wallet app, set it to Testnet, and try again.`,
+      );
     }
   }
 
@@ -369,7 +375,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       </div>
 
       {!token ? (
-        <p className="error">This invoice is billed in a token this page can&apos;t pay. Ask the business for USDC or XLM.</p>
+        <p className="error">
+          This invoice is billed in a token this page can&apos;t pay. Ask the business for USDC or XLM.
+        </p>
       ) : (
         <div className="tool-step">
           <h2 className="tool-step-title">Pay</h2>
@@ -397,7 +405,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
                 type="button"
                 className="btn-orange"
                 onClick={() => void pay(i)}
-                disabled={!wallet || blocked || needsCompare || busy || plan.allOff || plan.partDone[i] || phase[i] === "paid"}
+                disabled={
+                  !wallet || blocked || needsCompare || busy || plan.allOff || plan.partDone[i] || phase[i] === "paid"
+                }
               >
                 {buttonText(i)}
               </button>
