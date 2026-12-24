@@ -16,7 +16,7 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
 
 ## For judges, 60 seconds
 
-Nothing to install, and no wallet.
+Nothing to install, and no wallet. Or watch it first: [the whole story in one minute](https://eras256.github.io/memoless/demo.mp4), with no voice.
 
 1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): already paid, 100 of 100 XLM.
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, one button pays an invoice on testnet. Then a thief tries to take the money twice: once with their own account on the invoice, and gets 0; once with the real one, and it goes to the studio.
@@ -36,9 +36,9 @@ And the thief from step 2:
 
 | We say | Check it |
 | --- | --- |
-| You can pay an invoice before its contract exists | [50 XLM paid to an address with no contract yet](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) |
-| An edited invoice collects nothing | [A thief puts their own account in the invoice, collects and gets 0](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed) |
-| The money can only go to the account in the invoice | [The thief sends the collect of the real invoice, and the 50 XLM go to the studio](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19) |
+| You can pay an invoice before its contract exists | [50 XLM paid to an address with no contract yet](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) |
+| An edited invoice collects nothing | [A thief puts their own account in the invoice, collects and gets 0](https://stellar.expert/explorer/testnet/tx/16ccf503cb5029b3c6c3d1ad0e71b47391e97fbd57ae57b116bd8b6f48ce7071) |
+| The money can only go to the account in the invoice | [The thief sends the collect of the real invoice, and the 50 XLM go to the studio](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
 | It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
 | Nobody can change where an invoice pays, us included | No owner, admin or upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
 | The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
@@ -122,15 +122,15 @@ The website is never taken from the invoice, because a forger would write their 
 
 ## A run on testnet
 
-23 Dec 2026 (UTC). Invoice for 100 XLM in two payments, address `CDAGJ7V7VHV33YKK44PCEEQRD3KFGEVK37MQVFI45ME7C5BYWUZ2BHVM`.
+24 Dec 2026 (UTC), `npm run demo` from a clean clone. Invoice for 100 XLM in two payments, address `CA6FCGCXC54NVUZTDC6HLBZJV6OZG7CZK5JTQXCTQVHPCFCFYKA3ZUZE`.
 
 | Step | Transaction | Result |
 | --- | --- | --- |
-| The customer pays the first half. The contract doesn't exist | [`f1d5a6db…`](https://stellar.expert/explorer/testnet/tx/f1d5a6dbbbf53d2d9bea66eeae7713fe495ce1992d1e349b7078d22c9dfd6c8f) | 50 of 100 received |
-| The thief collects with their own account in the terms | [`816d28e9…`](https://stellar.expert/explorer/testnet/tx/816d28e9628194d1487656fd6b3c9a62261f5dd24cc513c7151077e322515fed) | Gets 0: other terms, other address |
-| The thief sends the collect of the real invoice | [`5d6ceb54…`](https://stellar.expert/explorer/testnet/tx/5d6ceb546ff78eeb88440bc9f7d22ab209bac9f2b6a1fb0cd5c665a19e395d19) | 50 go to the studio; the thief paid the fee |
-| The customer pays the second half | [`4f1b410c…`](https://stellar.expert/explorer/testnet/tx/4f1b410cc25bb8dfbca6bf6dee94aa8bbbaf8803a4f85367353916d43684b9a7) | 100 of 100, `paid` |
-| The studio collects | [`3e2c4e1b…`](https://stellar.expert/explorer/testnet/tx/3e2c4e1b7f233f2608ea243d35a66809bb36f55a9088d917b83dbd675d43224f) | Everything is in the studio's account |
+| The customer pays the first half. The contract doesn't exist | [`e2879493…`](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) | 50 of 100 received |
+| The thief collects with their own account in the terms | [`16ccf503…`](https://stellar.expert/explorer/testnet/tx/16ccf503cb5029b3c6c3d1ad0e71b47391e97fbd57ae57b116bd8b6f48ce7071) | Gets 0: other terms, other address |
+| The thief sends the collect of the real invoice | [`97b5dd35…`](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) | 50 go to the studio; the thief paid the fee |
+| The customer pays the second half | [`2b4fc2ac…`](https://stellar.expert/explorer/testnet/tx/2b4fc2acf7c44c6327a23964b188930a51fd39fc3e666c75543afcaf7c6adba5) | 100 of 100, `paid` |
+| The studio collects | [`9b468055…`](https://stellar.expert/explorer/testnet/tx/9b468055e7eed88bc23cd84acaebdf40f22f9c75887157048e3b3ec7bd2f2965) | Everything is in the studio's account |
 
 ### The same with USDC
 
@@ -173,6 +173,7 @@ npm test
 | Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
 | Paying from a browser wallet | Done by hand with Varial 5.55.0 on testnet from these pages, 23 Dec 2026 ([its screen](docs/img/varial-confirm.png): no memo to type). 2 XLM: [paid](https://stellar.expert/explorer/testnet/tx/71642f7491039ded154c5764619cb13b0baef373dbddd91bf57c504c12cf7ce9) and [collected](https://stellar.expert/explorer/testnet/tx/63b9f30ba67da918cf4efd4329f14e8d9d09bb07a1669f546d9384bad27c5903). 1 USDC: [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Neither invoice had a contract when it was paid. Our own test: we made the business's account for it. On an earlier build, Varial's own Send also [paid an invoice address](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224). No other wallet tried |
 | Asking the business's website | Run on the live site, 23 Dec 2026, with a simulated wallet: the example studio's website lists the account, the customer [pays 20 XLM](https://stellar.expert/explorer/testnet/tx/d574cea239c25f31f738e836d92248406baf50bce47af5beb72ef10ebbe28e57) and the studio's account [gets them](https://stellar.expert/explorer/testnet/tx/666cf3b2f25a7bd24ffd7be21260ede61c3d74b872c773648c922da4bae8021f). We also asked a real company's website, `circle.com`: it lists its own account and not the forger's. That was only a read. Circle has nothing to do with this project |
+| [The video](https://eras256.github.io/memoless/demo.mp4) | Recorded on 24 Dec 2026 on the live site and the explorer, in Chrome with a simulated wallet. Three real testnet transactions on one invoice: [the deposit](https://stellar.expert/explorer/testnet/tx/4fcd354b49ddf70cfca2fd88ebcedf96421caa4398a0a8712ee006ec678f1b47), [the thief gets 0](https://stellar.expert/explorer/testnet/tx/64c109e23ac0a349ea14922eaea4c617cec4826042972b36640c6c5ae853c692) and [the studio gets the money](https://stellar.expert/explorer/testnet/tx/93c4af119654b278f5f0f2fb7319a5631b02b61c3d51dec35cc77333eabba161). A script sent the thief's two. The two invoices in the first scene are drawn as an example, and the edited one is the link from step 1 |
 | [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. An invoice in two payments was only run in Chrome with a simulated wallet, a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). |
 | Users | None yet |
 | Outside opinions | [One](#what-a-first-tester-told-us), from a developer who works with us on another project |
@@ -182,7 +183,7 @@ npm test
 On 23 Dec 2026 we asked @edgadafi, a developer we know, to try the pages. They aren't a customer, and they aren't neutral either: they contribute code to another open source project of ours and use it in their own product. They answered in writing, in Spanish, and said we could quote them by name. The translation is ours; their words are below.
 
 - **Would you bill with it?** "Yes, I would consider it for international USDC payments from recurring customers: removing the memo removes operating errors, and blocking account changes in email threads goes after a real risk."
-- **Has an invoice's account ever been changed on you?** They didn't remember a case.
+- **Has an invoice's account ever been changed on you?** "I don't remember one; if they change the account, they say so at the start of the process."
 
 What they found confusing, and what we did:
 
