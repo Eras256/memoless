@@ -2,6 +2,7 @@ import Link from "next/link";
 import DemoVideo from "@/components/demo-video";
 import ForgeryToy from "@/components/forgery-toy";
 import Reveal from "@/components/reveal";
+import RobIt from "@/components/rob-it";
 import ShareButton from "@/components/share-button";
 import TestRun from "@/components/test-run";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
@@ -33,6 +34,10 @@ const APP_DATA = {
 const IC3 = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf";
 
 const ECB = "https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html";
+
+const CAP84 = "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md";
+
+const SEP1 = "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md";
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
@@ -177,6 +182,19 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="block block-lime" aria-labelledby="rob-title">
+        <div className="block-inner">
+          <h2 id="rob-title">
+            Now <span className="tilt tilt-white">try to rob it.</span>
+          </h2>
+          <p className="lead">
+            Here is the example invoice. Change what you want and look for an edit that keeps its address. Nothing is
+            sent.
+          </p>
+          <RobIt />
+        </div>
+      </section>
+
       <section id="how-it-works" className="block block-cobalt" aria-labelledby="how-title">
         <div className="block-inner">
           <h2 id="how-title">
@@ -212,6 +230,45 @@ export default function Home() {
               Make an invoice
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="block block-lilac" aria-labelledby="stellar-title">
+        <div className="block-inner">
+          <h2 id="stellar-title">
+            Built on <span className="tilt">Stellar.</span>
+          </h2>
+          <ul className="stack">
+            <li className="is-new">
+              <p className="badge">New in Protocol 30</p>
+              <h3>A number for each payment</h3>
+              <p>
+                The deposit goes to number 1 and the balance to number 2 of the same invoice. Nobody types a memo.{" "}
+                <a href={CAP84}>W&hellip; addresses, CAP-84</a>
+              </p>
+            </li>
+            <li>
+              <h3>Paid before its contract exists</h3>
+              <p>
+                Stellar can work out a contract&rsquo;s address before anyone creates it. We work ours out from the
+                invoice.
+              </p>
+            </li>
+            <li>
+              <h3>The business&rsquo;s website answers</h3>
+              <p>
+                On a first payment, the page reads which accounts the website lists as its own.{" "}
+                <a href={SEP1}>stellar.toml, SEP-1</a>
+              </p>
+            </li>
+            <li>
+              <h3>A normal transfer</h3>
+              <p>
+                Testnet XLM or USDC, sent with the token&rsquo;s own contract. Your customer has no contract of ours to
+                approve.
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 

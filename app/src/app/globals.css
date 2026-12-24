@@ -1560,6 +1560,13 @@ main.tool {
   background: var(--lilac);
 }
 
+.account-age {
+  padding: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+}
+
 .website-title {
   display: flex;
   align-items: flex-start;
@@ -1738,4 +1745,77 @@ main.tool {
 .do-it h3,
 .do-it p {
   margin: 0;
+}
+
+/* Landing: what we use from Stellar */
+.stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.stack li {
+  background: #fff;
+  color: #0b0b0b;
+  border: 3px solid #0b0b0b;
+  box-shadow: 6px 6px 0 #0b0b0b;
+  padding: 1.25rem;
+}
+.stack .is-new {
+  background: #c6ff3d;
+}
+.stack .badge {
+  margin: 0 0 0.75rem;
+}
+.stack h3 {
+  margin: 0 0 0.5rem;
+}
+.stack p:last-child {
+  margin: 0;
+}
+
+/* Landing: try to rob it */
+.rob {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rob > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.rob-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  /* White card in both modes, so the inputs stay white too. */
+  color-scheme: light;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+}
+
+.rob-card label {
+  font-weight: 800;
+}
+
+.rob-card button {
+  justify-self: start;
+}
+
+.rob-address {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rob-address .mono {
+  overflow-wrap: anywhere;
 }
