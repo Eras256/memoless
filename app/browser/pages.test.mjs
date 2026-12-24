@@ -130,10 +130,17 @@ test("the mainnet page has nothing to pay with", async (t) => {
   assert.equal(await page.getByRole("button", { name: /pay|wallet|collect/i }).count(), 0);
 });
 
-test("no page is wider than a small phone", async (t) => {
+test("every page fits a small phone and has its own picture for link previews", async (t) => {
+  const pictures = new Set();
   for (const path of ["/", "/invoice/", "/pay/", "/receipt/", "/dashboard/", "/mainnet/"]) {
     const page = await open(t, path, 320, 700);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
+    for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      const picture = (await page.locator(tag).getAttribute("content")).split("/og/")[1];
+      assert.ok(existsSync(join(OUT, "og", picture)), `${path} ${tag}: ${picture}`);
+      pictures.add(picture);
+    }
   }
+  assert.equal(pictures.size, 6);
 });

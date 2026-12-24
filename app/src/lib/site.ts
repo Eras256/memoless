@@ -7,6 +7,8 @@ export const SITE_URL = `https://eras256.github.io${process.env.NEXT_PUBLIC_BASE
 /** Title, description and address of a page, for search results and link previews. */
 export function pageMeta(path: string, title: string, description: string) {
   const url = `${SITE_URL}${path}`;
+  // public/og/: one 1200x630 picture per page, drawn for this repo.
+  const picture = path.replaceAll("/", "") || "home";
   return {
     title,
     description,
@@ -17,8 +19,7 @@ export function pageMeta(path: string, title: string, description: string) {
       url,
       siteName: "Memoless",
       type: "website" as const,
-      // public/og.png: 1200x630, drawn for this repo.
-      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Memoless: the address is the invoice." }],
+      images: [{ url: `${SITE_URL}/og/${picture}.png`, width: 1200, height: 630, alt: title }],
     },
   };
 }
