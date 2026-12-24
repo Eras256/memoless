@@ -23,5 +23,6 @@ We went through our own contracts and the payment page looking for ways to lose 
 
 - The libraries we use have open advisories (`npm audit`), most of them inside the wallet kit, in the WalletConnect packages. Fixing them means changing major versions, so we didn't do it days before the deadline.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
+- The test wallet (added 24 December) keeps two secret keys in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
 - If a business you paid gets a new account, invoices with the old account still say "same account you paid before".
 - If a deposit is older than about 7 days, the network no longer says which payment it was. The page warns and tells the customer to ask the business before paying again.

@@ -11,10 +11,11 @@ import { Mailbox } from "@/components/mailbox";
 import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
-import { knownPayees, receiptLink, rememberPayee } from "@/lib/saved";
+import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
 import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/lib/pay-state";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
+import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import OldLinkNote from "@/components/old-link-note";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
@@ -133,6 +134,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const { invoice } = link;
   const token = tokenByContract(invoice.token);
   const [wallet, setWallet] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [compared, setCompared] = useState(false);
   const [website, setWebsite] = useState<WebsiteCheck | null>(null);
   const [phase, setPhase] = useState<Phase[]>(() => invoice.parts.map(() => "idle"));
@@ -193,6 +195,20 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       setError(
         `${errorMessage(e, "The wallet didn't connect.")} Open your wallet app, set it to Testnet, and try again.`,
       );
+    }
+  }
+
+  /** A testnet wallet made in this browser, with enough practice money for this invoice. */
+  async function useTestWallet() {
+    if (!token || blocked) return;
+    setError(null);
+    setPreparing(true);
+    try {
+      setWallet(await testCustomerWith(token, total(invoice)));
+    } catch (e) {
+      setError(errorMessage(e, "The test wallet wasn't made. Try again in a minute."));
+    } finally {
+      setPreparing(false);
     }
   }
 
@@ -369,6 +385,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
                   See the transaction
                 </a>
               </p>
+              {savedInvoices().some((s) => s.address === check.expected) && (
+                <p>
+                  You made this invoice in this browser, so the money is yours to collect.{" "}
+                  <a href={dashboardLink(check.expected)}>Collect it</a>
+                </p>
+              )}
             </div>
           ) : null,
         )}
@@ -404,12 +426,23 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           )}
           {wallet ? (
             <p>
-              Paying from <span className="mono">{wallet}</span>
+              Paying from {testKeyFor(wallet) ? "the test wallet " : ""}
+              <span className="mono">{wallet}</span>
             </p>
           ) : (
-            <button type="button" className="btn-white" onClick={connect} disabled={blocked}>
-              Connect wallet
-            </button>
+            <div className="actions">
+              <button type="button" className="btn-white" onClick={connect} disabled={blocked || preparing}>
+                Connect wallet
+              </button>
+              <button
+                type="button"
+                className="btn-white"
+                onClick={() => void useTestWallet()}
+                disabled={blocked || preparing || plan.allOff}
+              >
+                {preparing ? "Getting test money..." : "Use a test wallet"}
+              </button>
+            </div>
           )}
           <div className="actions">
             {invoice.parts.map((_, i) => (
@@ -435,7 +468,10 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           ) : needsCompare ? (
             <p className="hint">Tick the box above once you&apos;ve checked it. Then you can pay.</p>
           ) : !wallet ? (
-            <p className="hint">Connect a wallet set to Testnet, with some {token.code}.</p>
+            <p className="hint">
+              Connect a wallet set to Testnet, with some {token.code}. Or use a test wallet: this page makes one, with
+              practice money and nothing to install.
+            </p>
           ) : null}
         </div>
       )}

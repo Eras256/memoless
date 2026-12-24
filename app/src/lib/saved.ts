@@ -30,6 +30,9 @@ export const payLink = (invoice: Invoice, address: string) => invoicePage("pay",
 /** What the invoice received, for anyone who has the link. */
 export const receiptLink = (invoice: Invoice, address: string) => invoicePage("receipt", invoice, address);
 
+/** The dashboard with this invoice open. */
+export const dashboardLink = (address: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/dashboard/#a=${address}`;
+
 function read<T>(key: string): T[] {
   try {
     const v: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
