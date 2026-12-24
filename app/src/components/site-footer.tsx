@@ -12,10 +12,11 @@ export default function SiteFooter() {
         <Link href="/pay">Pay an invoice</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/#how-it-works">How it works</Link>
+        <Link href="/mainnet">Our mainnet invoice</Link>
         <a href={GITHUB_URL}>GitHub</a>
         <a href={`${GITHUB_URL}/blob/main/LICENSE`}>License (Apache-2.0)</a>
       </nav>
-      <p className="footer-line">Built for Stellar Hacks: Full Orbit. Practice money only (Stellar testnet).</p>
+      <p className="footer-line">Built for Stellar Hacks: Full Orbit. You pay with practice money only (Stellar testnet).</p>
     </footer>
   );
 }

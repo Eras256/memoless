@@ -4,8 +4,8 @@ import { strFromU8, unzipSync } from "fflate";
 import type { Invoice } from "../../../src/address.ts";
 import type { Payment } from "../../../src/chain.ts";
 import type { InvoiceStatus } from "../../../src/status.ts";
-import { LIST_COLUMNS, amountCell, listRow, paidPercent, receiptOf, totals } from "./papers.ts";
-import { fileName, mailUrl, receiptText, shareText, whatsappUrl } from "./share.ts";
+import { LIST_COLUMNS, businessWord, amountCell, listRow, paidPercent, receiptOf, totals } from "./papers.ts";
+import { fileName, mailUrl, paidText, receiptText, shareText, whatsappUrl } from "./share.ts";
 import { makeXlsx } from "./xlsx.ts";
 
 const PAYEE = "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U";
@@ -28,6 +28,20 @@ test("the message has the amount and the date, and never the account", () => {
   assert.match(text, /^Invoice 0042 from Estudio Nopal: 100 XLM, due Jan 6, 2027\./);
   assert.ok(!text.includes(PAYEE));
   assert.match(receiptText(invoice, "100 XLM"), /^Receipt for invoice 0042 from Estudio Nopal: 100 XLM received\./);
+});
+
+test("the customer's message says what was paid and never writes the account", () => {
+  const text = paidText(invoice, "the deposit of ", "50 XLM");
+  assert.match(text, /^I paid the deposit of invoice 0042 from Estudio Nopal: 50 XLM\./);
+  assert.ok(!text.includes(PAYEE));
+});
+
+test("the business sees whether paid money still waits on the invoice", () => {
+  const paid = status(1_000_000_000n, "paid");
+  assert.equal(businessWord({ ...paid, toCollect: "1000000000" }), "Paid: collect it");
+  assert.equal(businessWord(paid), "Paid and collected");
+  assert.equal(businessWord({ ...status(500_000_000n, "partial"), toCollect: "500000000" }), "Partly paid: collect it");
+  assert.equal(businessWord(status(0n, "open")), "Not paid yet");
 });
 
 test("WhatsApp and email get the whole link, and an email too long to open whole isn't offered", () => {

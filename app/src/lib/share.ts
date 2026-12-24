@@ -24,6 +24,15 @@ export function receiptText(invoice: Invoice, received: string): string {
   );
 }
 
+/** What the customer sends the business after paying. `what` is "the deposit of " or "". */
+export function paidText(invoice: Invoice, what: string, amount: string): string {
+  return (
+    `I paid ${what}invoice ${invoice.number} from ${invoice.from}: ${amount}. ` +
+    "This link reads it from the network. To collect it, open your Memoless dashboard. " +
+    "Practice money (Stellar testnet)."
+  );
+}
+
 export function whatsappUrl(text: string, link: string): string {
   return `https://wa.me/?text=${encodeURIComponent(`${text}\n\n${link}`)}`;
 }

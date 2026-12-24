@@ -1,6 +1,6 @@
 # Self-review, 23 December 2026
 
-We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. Testnet only.
+We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. You can only pay on testnet. On 24 December we also ran [one invoice of our own on mainnet](../README.md#one-invoice-on-mainnet), for 1 XLM, with the same contracts. A page reads that invoice; it has no wallet and no pay button.
 
 ## Found and fixed
 
@@ -15,6 +15,8 @@ We went through our own contracts and the payment page looking for ways to lose 
 ## Checked, nothing to fix
 
 - **The page and the contract give the same address.** 60 random invoices (odd text, huge amounts, contract accounts), each compared with the factory on testnet.
+- **Two implementations, one format.** 5,000 random invoices, with quotes, control characters, accents and emoji: `src/address.ts` and `spec/check.py` gave the same address for every one (24 December, a one-off run). The 4 examples in `spec/vectors.json` also match the factory on testnet.
+- **Random thefts.** 200 invoices with random terms, each attacked with a changed copy and with the real one: the thief got nothing (`contracts/factory/src/test.rs`).
 - **Damaged links.** 200,000 links with random characters changed: none opened as a different, valid invoice.
 - **A token that lies** about its balance can't lock other money in the invoice. A payee that can't receive a token yet leaves the money waiting. Both are now contract tests.
 - **A collected invoice doesn't go back to unpaid** when the network archives its contract. We read this in the RPC's code; we didn't wait for a real one to be archived.
@@ -23,6 +25,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 ## Known and left as it is
 
 - The libraries we use have open advisories (`npm audit`), most of them inside the wallet kit, in the WalletConnect packages. Fixing them means changing major versions, so we didn't do it days before the deadline.
+- The age of an account is read from one public server, Horizon. If it lies or fails, the page shows a wrong hint or none; it never decides whether you can pay.
 - The website on an invoice is written by whoever made it. A lookalike website that lists the thief's account gets a question, "did you already know it?", not a "Don't pay". A customer who says yes without looking can still be fooled.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
 - The test wallet (added 24 December) keeps two secret keys in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.

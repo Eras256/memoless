@@ -1,0 +1,282 @@
+{
+  "format": "memoless-invoice-1",
+  "network": "Test SDF Network ; September 2015",
+  "factory": "CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK",
+  "valid": [
+    {
+      "name": "two payments, no website",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY",
+      "payments": [
+        "WDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO2AAAAAAAAAAAAHFOE",
+        "WDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO2AAAAAAAAAAAAKU5E"
+      ]
+    },
+    {
+      "name": "with a website",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "5e1f0c9ab27d4436b8a1f3e07c62d954",
+        "website": "eras256.github.io"
+      },
+      "address": "CA3MWH7GSSRUEBEQNGBFTXZ475ZQAL6AHKARGPVG724SGRCKNDKFQ5CG",
+      "payments": [
+        "WA3MWH7GSSRUEBEQNGBFTXZ475ZQAL6AHKARGPVG724SGRCKNDKFQAAAAAAAAAAAAEZLM",
+        "WA3MWH7GSSRUEBEQNGBFTXZ475ZQAL6AHKARGPVG724SGRCKNDKFQAAAAAAAAAAAAJIYM"
+      ]
+    },
+    {
+      "name": "twelve payments, accents, quotes, Japanese and an emoji",
+      "invoice": {
+        "number": "2027-R",
+        "from": "Renta Áurea",
+        "to": "日本 株式会社 🙂",
+        "concept": "A year of \"support\", 12 payments \\ one a month",
+        "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1830211200,
+        "parts": [
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000",
+          "2500000000"
+        ],
+        "secret": "00112233445566778899aabbccddeeff"
+      },
+      "address": "CCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYXZSU",
+      "payments": [
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAAFA7Q",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAAIRMQ",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAAMB5Q",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAATSKQ",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAAXC3Q",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAA2TIQ",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAAA6DZQ",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAABBUGS",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAABFEXS",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAABIVES",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAABMFVS",
+        "WCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYWAAAAAAAAAAABTWCS"
+      ]
+    },
+    {
+      "name": "largest amount, no date, paid to a contract",
+      "invoice": {
+        "number": "1",
+        "from": "A",
+        "to": "B",
+        "concept": "The most a token can hold, paid to a contract",
+        "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "payee": "CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK",
+        "due": 0,
+        "parts": [
+          "170141183460469231731687303715884105727"
+        ],
+        "secret": ""
+      },
+      "address": "CA7JNKQDDITQUJYP6D7TEWOJ32AUKA2BOEXBKME2HHI75BJPQRY7EOWD",
+      "payments": [
+        "WA7JNKQDDITQUJYP6D7TEWOJ32AUKA2BOEXBKME2HHI75BJPQRY7EAAAAAAAAAAAAFU6Y"
+      ]
+    }
+  ],
+  "mainnet": {
+    "name": "our own mainnet run, 24 Dec 2026",
+    "network": "Public Global Stellar Network ; September 2015",
+    "factory": "CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4",
+    "invoice": {
+      "number": "MAIN-1",
+      "from": "Memoless",
+      "to": "Memoless team",
+      "concept": "Our own mainnet test",
+      "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+      "due": 1798745872,
+      "parts": [
+        "10000000"
+      ],
+      "secret": "4f0e3764b60404ca11b3a2e81b2c7830"
+    },
+    "address": "CBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKNO3A",
+    "payments": [
+      "WBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKMAAAAAAAAAAAAFW3C"
+    ]
+  },
+  "edited": [
+    {
+      "name": "another account",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GDWUWVEKNQSMOBHPNDWXUMZXHICDZQ3ICQMDXVWVJ44MBBYW3L6FB56G",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "another amount in the second payment",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "900000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "the same total in one payment",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "1000000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "one letter of the name",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio NopaI",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "another date",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213122,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "another token",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "ad30f333ca667d9cc83ac6b1878bd50e"
+      },
+      "address": "CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY"
+    },
+    {
+      "name": "another website",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "5e1f0c9ab27d4436b8a1f3e07c62d954",
+        "website": "nopal.example"
+      },
+      "address": "CA3MWH7GSSRUEBEQNGBFTXZ475ZQAL6AHKARGPVG724SGRCKNDKFQ5CG"
+    },
+    {
+      "name": "the website taken off",
+      "invoice": {
+        "number": "0042",
+        "from": "Estudio Nopal",
+        "to": "Acme",
+        "concept": "Brand design",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "payee": "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U",
+        "due": 1799213121,
+        "parts": [
+          "500000000",
+          "500000000"
+        ],
+        "secret": "5e1f0c9ab27d4436b8a1f3e07c62d954"
+      },
+      "address": "CA3MWH7GSSRUEBEQNGBFTXZ475ZQAL6AHKARGPVG724SGRCKNDKFQ5CG"
+    }
+  ]
+}

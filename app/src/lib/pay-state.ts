@@ -63,9 +63,17 @@ export function payPlan(parts: bigint[], read: NetworkRead, code: string): PayPl
     partDone,
     note: {
       tone: "warn",
-      text: read.partsPaid ? text : `${text} The network no longer shows which payment it was, so check with the business before paying again.`,
+      text: read.partsPaid ? text : `${text} The network doesn't show which payment it was, so check with the business before paying again.`,
     },
   };
+}
+
+/**
+ * Whether the due day is over everywhere. `due` is the end of that day in UTC, and the
+ * last time zone ends its day 12 hours later.
+ */
+export function isOverdue(due: number, now = Date.now()): boolean {
+  return now / 1000 > due + 12 * 3600;
 }
 
 /** The invoice code in a /pay URL hash ("#i=CODE"), or null. */

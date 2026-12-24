@@ -8,3 +8,4 @@ target/
 dist/
 demo-output/
 test_snapshots/
+__pycache__/

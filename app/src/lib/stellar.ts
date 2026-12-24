@@ -54,7 +54,12 @@ export async function buildPayment(
 // pay button back on while the first payment can still arrive.
 export async function submitSigned(signedXdr: string): Promise<string> {
   const tx = TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASE);
-  const sent = await server.sendTransaction(tx);
+  let sent = await server.sendTransaction(tx);
+  // A busy network asks for the same transaction again. It has one hash, so it can't be paid twice.
+  for (let i = 0; i < 5 && sent.status === "TRY_AGAIN_LATER"; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    sent = await server.sendTransaction(tx);
+  }
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
     throw new Error(`The network rejected the transaction (${sent.status}).`);
   }

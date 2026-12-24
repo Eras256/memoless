@@ -8,15 +8,18 @@ import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
 import { readPaidPerPart, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
+import SendLink from "@/components/send-link";
 import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
-import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { codeFromHash, dueDay, groupsOf4, isOverdue, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { paidText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
 import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
+import AccountAge from "@/components/account-age";
 import OldLinkNote from "@/components/old-link-note";
 import { VERDICT, VerdictIcon, type ICON } from "@/components/verdict";
 import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
@@ -212,8 +215,13 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const overpaid = network.kind === "read" && network.received > network.amount;
   // Paid just now, on this page: "already paid" would read like an error next to "You paid".
   const settled = allPaid || (phase.includes("paid") && plan.partDone.every(Boolean));
-  const note = settled && !overpaid ? null : plan.note;
-  const due = dueDay(invoice.due);
+  const paidNow = phase.includes("paid");
+  const paidUp = !blocked && !overpaid && (settled || (network.kind === "read" && network.received >= network.amount));
+  const code = token?.code ?? "?";
+  const amount = `${units(total(invoice).toString())} ${code}`;
+  // The page's own words replace the network note once the customer has paid here.
+  const note = paidUp || (paidNow && !overpaid && network.kind === "read") ? null : plan.note;
+  const due = dueDay(invoice.due) + (!paidUp && isOverdue(invoice.due) ? " (overdue)" : "");
 
   const setAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x));
 
@@ -284,62 +292,90 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     if (p === "sign") return "Waiting for your signature...";
     if (p === "send") return "Sending...";
     if (p === "paid" || plan.partDone[i]) return split ? `${i === 0 ? "Deposit" : "Balance"} paid` : "Paid";
-    const amount = `${units(invoice.parts[i]!)} ${token?.code ?? ""}`.trim();
-    return split ? `Pay ${partName(i)} (${amount})` : `Pay ${amount}`;
+    const owed = `${units(invoice.parts[i]!)} ${token?.code ?? ""}`.trim();
+    return split ? `Pay ${partName(i)} (${owed})` : `Pay ${owed}`;
   };
 
   return (
     <>
-      <section className={`verdict ${verdict.tone}`} aria-labelledby="verdict-title">
-        <div className="verdict-head">
-          <p className="verdict-title" id="verdict-title">
-            <VerdictIcon icon={verdict.icon} /> {verdict.title}
-          </p>
-          <Memo mood={denied ? "stops" : MOOD[check.verdict]} />
-        </div>
-        <div aria-live="polite">
-          {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
-        </div>
-        {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
-          <div className="accounts">
-            <div>
-              <p className="hint">Read the whole account to them, group by group</p>
-              <Account value={invoice.payee} />
-            </div>
-          </div>
-        )}
-        {check.verdict === "new_account" && invoice.payee.startsWith("G") && !askingNamed && (
-          <WebsiteCheckForm
-            account={invoice.payee}
-            label={named ? "Know them by another website? Ask it" : "Or ask their website"}
-            onAnswer={(answer) => {
-              setTypedSays(answer);
-              // A new answer needs a new yes from the person.
-              setCompared(false);
-            }}
-          />
-        )}
-        {check.verdict === "other_account" && check.before && (
-          <div className="accounts">
-            <div>
-              <p className="hint">You paid {check.beforeName ?? invoice.from} before at</p>
-              <Account value={check.before} />
-            </div>
-            <div>
-              <p className="hint">This invoice asks you to pay</p>
-              <Account value={invoice.payee} />
-            </div>
-          </div>
-        )}
-        {check.verdict === "changed" && (
-          <p>Its details no longer give the address written in the link. Ask the business for the invoice again.</p>
-        )}
-        <p className="hint">
-          A matching address shows the invoice wasn&apos;t edited. Whether the account is really theirs is a second
-          question: this page compares it with the ones you paid from this device and, the first time, asks the
-          business&apos;s website.
+      <div className="asks">
+        <p className="hint">This invoice says</p>
+        <p className="asks-line">
+          <strong>{invoice.from}</strong> asks {invoice.to} for <strong>{amount}</strong>
         </p>
-      </section>
+        <p>
+          Invoice {invoice.number}, due {due}
+        </p>
+      </div>
+
+      {paidUp || (paidNow && !blocked) ? (
+        <section className="verdict verdict-ok" aria-labelledby="verdict-title">
+          <div className="verdict-head">
+            <p className="verdict-title" id="verdict-title">
+              <VerdictIcon icon="ok" />{" "}
+              {paidUp
+                ? `Paid in full: ${amount} to ${invoice.from}.`
+                : network.kind === "read" && network.received < network.amount
+                  ? `Payment received. ${units((network.amount - network.received).toString())} ${code} still missing.`
+                  : "Payment received."}
+            </p>
+            <Memo mood="paid" />
+          </div>
+          <p className="hint">Read from the network. The address matches, so the invoice wasn&apos;t edited.</p>
+        </section>
+      ) : (
+        <section className={`verdict ${verdict.tone}`} aria-labelledby="verdict-title">
+          <div className="verdict-head">
+            <p className="verdict-title" id="verdict-title">
+              <VerdictIcon icon={verdict.icon} /> {verdict.title}
+            </p>
+            <Memo mood={denied ? "stops" : MOOD[check.verdict]} />
+          </div>
+          <div aria-live="polite">
+            {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
+          </div>
+          {check.verdict === "new_account" && !denied && invoice.payee.startsWith("G") && <AccountAge account={invoice.payee} />}
+          {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
+            <div className="accounts">
+              <div>
+                <p className="hint">Read the whole account to them, group by group</p>
+                <Account value={invoice.payee} />
+              </div>
+            </div>
+          )}
+          {check.verdict === "new_account" && invoice.payee.startsWith("G") && !askingNamed && (
+            <WebsiteCheckForm
+              account={invoice.payee}
+              label={named ? "Know them by another website? Ask it" : "Or ask their website"}
+              onAnswer={(answer) => {
+                setTypedSays(answer);
+                // A new answer needs a new yes from the person.
+                setCompared(false);
+              }}
+            />
+          )}
+          {check.verdict === "other_account" && check.before && (
+            <div className="accounts">
+              <div>
+                <p className="hint">You paid {check.beforeName ?? invoice.from} before at</p>
+                <Account value={check.before} />
+              </div>
+              <div>
+                <p className="hint">This invoice asks you to pay</p>
+                <Account value={invoice.payee} />
+              </div>
+            </div>
+          )}
+          {check.verdict === "changed" && (
+            <p>Its details no longer give the address written in the link. Ask the business for the invoice again.</p>
+          )}
+          <p className="hint">
+            A matching address shows the invoice wasn&apos;t edited. Whether the account is really theirs is a second
+            question: this page compares it with the ones you paid from this device and, the first time, asks the
+            business&apos;s website.
+          </p>
+        </section>
+      )}
 
       {note && (
         <div className={`net-note net-${note.tone}`} role="status">
@@ -367,7 +403,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         <div className="pay-facts">
           <h2 id="invoice-title">Invoice {invoice.number}</h2>
           <p className="pay-amount">
-            {units(total(invoice).toString())} {token?.code ?? "?"}
+            {amount}
           </p>
           <dl className="detail-list">
             <div>
@@ -450,7 +486,23 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         </p>
       )}
 
-      {!token ? (
+      {paidNow && token && (
+        <div className="send-again">
+          <h3>Tell {invoice.from} you paid</h3>
+          <p className="hint">Memoless doesn&apos;t send messages for you. This sends them the receipt&apos;s link.</p>
+          <SendLink
+            title={`Invoice ${invoice.number}: paid`}
+            text={paidText(
+              invoice,
+              split && !allPaid ? `${partName(phase.indexOf("paid"))} of ` : "",
+              `${units(invoice.parts.reduce((sum, p, i) => (phase[i] === "paid" ? sum + BigInt(p) : sum), 0n).toString())} ${token.code}`,
+            )}
+            link={receiptLink(invoice, check.expected)}
+          />
+        </div>
+      )}
+
+      {paidUp ? null : !token ? (
         <p className="error">
           This invoice is billed in a token this page can&apos;t pay. Ask the business for USDC or XLM.
         </p>
@@ -502,8 +554,6 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           </div>
           {blocked ? (
             <p className="hint">Paying is turned off for this invoice.</p>
-          ) : settled && !overpaid ? (
-            <p className="hint">Nothing left to pay.</p>
           ) : plan.allOff ? (
             <p className="hint">Paying is off: see the note above.</p>
           ) : needsCompare ? (

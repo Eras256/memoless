@@ -33,15 +33,34 @@ export function stateOf(amount: bigint, received: bigint): InvoiceState {
   return received === amount ? 'paid' : 'overpaid';
 }
 
+/**
+ * Runs a request again when the RPC node says it is busy ("preflight queue full; retry later").
+ * Only for requests that change nothing, like a read or a simulation.
+ */
+export async function whenBusy<T>(ask: () => Promise<T>, waitMs = 1500, tries = 4): Promise<T> {
+  for (let left = tries - 1; ; left--) {
+    try {
+      return await ask();
+    } catch (e) {
+      const message = typeof e === 'object' && e !== null && 'message' in e ? String(e.message) : String(e);
+      if (!/queue full|retry later/i.test(message)) throw e;
+      if (left <= 0) throw new Error('The network is busy right now. Wait a few seconds and try again.');
+    }
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+}
+
 // A read is a simulation: it needs no funded account and no signature.
 async function read(server: rpc.Server, passphrase: string, contractId: string, fn: string, ...args: xdr.ScVal[]): Promise<unknown> {
   const tx = new TransactionBuilder(new Account(Keypair.random().publicKey(), '0'), { fee: '100', networkPassphrase: passphrase })
     .addOperation(new Contract(contractId).call(fn, ...args))
     .setTimeout(30)
     .build();
-  const sim = await server.simulateTransaction(tx);
-  if (rpc.Api.isSimulationError(sim)) throw new Error(`Could not read ${fn}: ${sim.error}`);
-  return sim.result ? scValToNative(sim.result.retval) : undefined;
+  return whenBusy(async () => {
+    const sim = await server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(sim)) throw new Error(`Could not read ${fn}: ${sim.error}`);
+    return sim.result ? scValToNative(sim.result.retval) : undefined;
+  });
 }
 
 export async function readStatus(server: rpc.Server, invoice: Invoice, factory: string, passphrase: string): Promise<InvoiceStatus> {

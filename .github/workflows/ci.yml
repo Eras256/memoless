@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # The same format, written a second time with none of our code.
+      - run: python3 spec/check.py
   contract:
     runs-on: ubuntu-latest
     steps:

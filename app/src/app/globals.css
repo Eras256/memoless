@@ -232,6 +232,53 @@ input {
   stroke: var(--line);
 }
 
+/* Testnet or mainnet: two links in one box, in the bar or in the menu on small phones */
+.net-switch {
+  display: flex;
+  border: var(--bw) solid var(--line);
+  font-weight: 800;
+}
+
+.net-switch a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.net-switch a:hover {
+  text-decoration: underline;
+}
+
+.net-switch a[aria-current] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.net-switch a[href*="mainnet"][aria-current] {
+  background: var(--lilac);
+}
+
+.menu-items .net-switch {
+  display: none;
+  border-color: var(--ink);
+  background: var(--paper);
+  font-size: 1.25rem;
+}
+
+.menu-items .net-switch a {
+  flex: 1;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.menu-items .net-switch a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .nav-links {
   display: flex;
   align-items: center;
@@ -289,7 +336,7 @@ input {
   background: var(--orange);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .nav-links {
     display: none;
   }
@@ -297,6 +344,16 @@ input {
   .menu-toggle {
     display: inline-flex;
     margin-left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav-bar > .net-switch {
+    display: none;
+  }
+
+  .menu-items .net-switch {
+    display: flex;
   }
 }
 
@@ -1206,7 +1263,19 @@ main.tool {
   font-weight: 700;
 }
 
-/* /pay: the answer comes first */
+/* /pay: who asks for what, in one line above the answer */
+.asks {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.asks-line {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* /pay: the answer comes next */
 .verdict {
   display: grid;
   gap: 0.75rem;
@@ -1248,6 +1317,13 @@ main.tool {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+}
+
+/* A website or a business name can be one long word: on a 320 px phone it breaks instead of widening the page. */
+.verdict-title,
+.website-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Memo, the mailbox with a face (components/memo.tsx) */
@@ -1560,6 +1636,13 @@ main.tool {
   background: var(--lilac);
 }
 
+.account-age {
+  padding: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+}
+
 .website-title {
   display: flex;
   align-items: flex-start;
@@ -1593,6 +1676,7 @@ main.tool {
   flex: 0 0 auto;
 }
 
+.send-again h3,
 .send-again h4 {
   margin: 0;
   font-size: 1.1rem;
@@ -1650,6 +1734,24 @@ main.tool {
   font-size: 1.5rem;
   font-weight: 900;
   overflow-wrap: anywhere;
+}
+
+/* /mainnet: the transactions of our one real invoice */
+.proof {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+
+.proof li {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
 }
 
 /* /receipt: a sheet of paper, white in both modes */
@@ -1738,4 +1840,77 @@ main.tool {
 .do-it h3,
 .do-it p {
   margin: 0;
+}
+
+/* Landing: what we use from Stellar */
+.stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.stack li {
+  background: #fff;
+  color: #0b0b0b;
+  border: 3px solid #0b0b0b;
+  box-shadow: 6px 6px 0 #0b0b0b;
+  padding: 1.25rem;
+}
+.stack .is-new {
+  background: #c6ff3d;
+}
+.stack .badge {
+  margin: 0 0 0.75rem;
+}
+.stack h3 {
+  margin: 0 0 0.5rem;
+}
+.stack p:last-child {
+  margin: 0;
+}
+
+/* Landing: try to rob it */
+.rob {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rob > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.rob-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  /* White card in both modes, so the inputs stay white too. */
+  color-scheme: light;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+}
+
+.rob-card label {
+  font-weight: 800;
+}
+
+.rob-card button {
+  justify-self: start;
+}
+
+.rob-address {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rob-address .mono {
+  overflow-wrap: anywhere;
 }

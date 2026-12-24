@@ -7,7 +7,7 @@ const llms = readFileSync(new URL("app/public/llms.txt", root), "utf8");
 const readme = readFileSync(new URL("README.md", root), "utf8");
 
 test("llms.txt only cites transactions, contracts and invoices the README has", () => {
-  const cited = [...llms.matchAll(/explorer\/testnet\/(?:tx|contract)\/(\w+)|#i=([\w-]+)/g)].map((m) => m[1] ?? m[2]!);
+  const cited = [...llms.matchAll(/explorer\/(?:testnet|public)\/(?:tx|contract)\/(\w+)|#i=([\w-]+)/g)].map((m) => m[1] ?? m[2]!);
   assert.ok(cited.length >= 8);
   for (const c of cited) assert.ok(readme.includes(c), `${c.slice(0, 12)}… isn't in the README`);
 });
