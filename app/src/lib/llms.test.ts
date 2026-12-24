@@ -15,3 +15,10 @@ test("llms.txt only cites transactions, contracts and invoices the README has", 
 test("llms.txt only links to files the repo has", () => {
   for (const [, path] of llms.matchAll(/blob\/main\/([^)\s]+)/g)) assert.ok(existsSync(new URL(path!, root)), path);
 });
+
+test("the README has the example invoices the pages open", () => {
+  const example = readFileSync(new URL("app/src/lib/example.ts", root), "utf8");
+  const codes = [...example.matchAll(/"(eyJ[\w-]+)"/g)].map((m) => m[1]!);
+  assert.equal(codes.length, 2);
+  for (const c of codes) assert.ok(readme.includes(`#i=${c})`), `${c.slice(-12)} isn't in the README`);
+});

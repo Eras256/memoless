@@ -2,6 +2,7 @@
 // to the server. Whoever has the link can read the invoice.
 import { StrKey } from '@stellar/stellar-sdk';
 import { total, type Invoice } from './address.ts';
+import { websiteHost } from './website.ts';
 
 const I128_MAX = 2n ** 127n - 1n;
 /** End of the year 9999, the last date a date field can hold. */
@@ -26,6 +27,15 @@ export function encodeLink(link: InvoiceLink): string {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/** A website already written the one way we write it, so what is shown is what is asked. */
+function isHost(v: unknown): v is string {
+  try {
+    return typeof v === 'string' && v.length <= 253 && websiteHost(v) === v;
+  } catch {
+    return false;
+  }
+}
+
 /** Reads a link made by anyone, so it checks every field. Throws with a message a person can read. */
 export function decodeLink(text: string): InvoiceLink {
   let raw: unknown;
@@ -45,12 +55,14 @@ export function decodeLink(text: string): InvoiceLink {
     shown(i.number, 40) && shown(i.from, 80) && shown(i.to, 80) && shown(i.concept, 400) && text_(i.secret, 128) &&
     typeof i.token === 'string' && StrKey.isValidContract(i.token) &&
     typeof i.payee === 'string' && (StrKey.isValidEd25519PublicKey(i.payee) || StrKey.isValidContract(i.payee)) &&
+    (i.website === undefined || isHost(i.website)) &&
     typeof i.due === 'number' && Number.isSafeInteger(i.due) && i.due >= 0 && i.due <= DUE_MAX &&
     Array.isArray(i.parts) && i.parts.length >= 1 && i.parts.length <= 12 &&
     i.parts.every((p) => typeof p === 'string' && /^[1-9]\d{0,38}$/.test(p));
   if (!ok) throw new Error('This link is not a complete invoice. Ask for it again.');
-  const { number, from, to, concept, token, payee, due, parts, secret } = i as Invoice;
-  const invoice = { number, from, to, concept, token, payee, due, parts, secret };
+  const { number, from, to, concept, token, payee, due, parts, secret, website } = i as Invoice;
+  const invoice: Invoice = { number, from, to, concept, token, payee, due, parts, secret };
+  if (website !== undefined) invoice.website = website;
   if (total(invoice) > I128_MAX) throw new Error('This link is not a complete invoice. Ask for it again.');
   return { invoice, address: link!.address! };
 }

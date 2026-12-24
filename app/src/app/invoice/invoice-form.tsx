@@ -8,12 +8,14 @@ import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
+import { EXAMPLE_STUDIO } from "@/lib/example";
 import { payLink, saveInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
 import { TOKENS, canReceive, tokenByContract, type Token } from "@/lib/tokens";
 import { testAccount } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
+import { askWebsite, websiteHost, type WebsiteAnswer, type WebsiteCheck } from "@memoless/website.ts";
 import { StrKey } from "@stellar/stellar-sdk";
 
 function inDays(days: number): string {
@@ -28,6 +30,15 @@ function dueSeconds(date: string): number {
   if (!m) throw new Error("Pick a due date.");
   return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59) / 1000;
 }
+
+/** What the business is told about its own website, right after making the invoice. */
+const SITE_NOTE: Record<WebsiteAnswer, (host: string) => string> = {
+  listed: (host) => `${host} lists this account, so your customer will see that it's yours.`,
+  not_listed: (host) =>
+    `${host} lists other accounts. Add this one before you send the invoice, or your customer's page will say "Don't pay".`,
+  no_list: (host) => `${host} doesn't list any account yet, so your customer will be asked to call you. The lines below fix it.`,
+  unreadable: (host) => `We couldn't read a list of accounts on ${host}, so your customer will be asked to call you. The lines below fix it.`,
+};
 
 /** 16 random bytes in hex, so nobody can guess the invoice from its address. */
 function newSecret(): string {
@@ -62,6 +73,9 @@ export default function InvoiceForm() {
   const [split, setSplit] = useState(false);
   const [tokenCode, setTokenCode] = useState<Token["code"]>("USDC");
   const [payee, setPayee] = useState("");
+  const [website, setWebsite] = useState("");
+  /** What the website on the invoice says about the account. Null while it is asked, or when there is none. */
+  const [siteSays, setSiteSays] = useState<WebsiteCheck | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -93,22 +107,30 @@ export default function InvoiceForm() {
   }
 
   function fillExample() {
-    setFrom("My test studio");
+    setFrom("Example studio");
     setTo("Test customer");
     setNumber("0001");
     setConcept("Brand design, first round");
     setAmount("100");
-    void useTestAccount();
+    setTokenCode("XLM");
+    setPayee(EXAMPLE_STUDIO.account);
+    setWebsite(EXAMPLE_STUDIO.website);
+    setError(null);
   }
 
   async function make(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setResult(null);
+    setSiteSays(null);
     try {
       const account = payee.trim();
       if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
         throw new Error("That isn't a Stellar account. Paste the G… address where you get paid, or connect your wallet.");
+      }
+      const host = website.trim() ? websiteHost(website) : undefined;
+      if (host && !StrKey.isValidEd25519PublicKey(account)) {
+        throw new Error("A website can only confirm an account that starts with G. Leave the website empty, or use a G… account.");
       }
       const token = TOKENS.find((t) => t.code === tokenCode) ?? TOKENS[0]!;
       const totalStroops = BigInt(xlmToStroops(amount));
@@ -124,6 +146,7 @@ export default function InvoiceForm() {
         due: dueSeconds(due),
         parts: split ? [half.toString(), (totalStroops - half).toString()] : [totalStroops.toString()],
         secret: newSecret(),
+        ...(host ? { website: host } : {}),
       };
       const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
       const link = payLink(invoice, address);
@@ -137,6 +160,7 @@ export default function InvoiceForm() {
             ? "That account doesn't exist on testnet yet. Fund it with Friendbot before you collect."
             : null;
       setResult({ invoice, address, link, qr, saved, token, warning });
+      if (host) setSiteSays(await askWebsite(host, account));
     } catch (e) {
       setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
     }
@@ -147,11 +171,11 @@ export default function InvoiceForm() {
       <form onSubmit={make} className="form-grid tool-step">
         <div className="try-box">
           <p>
-            <strong>Just trying it?</strong> Fill in an example with a test account. Then pay it and collect it yourself,
-            with no wallet and nothing to install.
+            <strong>Just trying it?</strong> Fill in an example. It pays our example studio, whose website lists its
+            account. Then pay it and collect it yourself, with no wallet and nothing to install.
           </p>
           <button type="button" className="btn-white" onClick={fillExample} disabled={preparing}>
-            {preparing ? "Making a test account..." : "Fill in an example"}
+            Fill in an example
           </button>
         </div>
         <Field id="from" label="Your name or business" hint="How your customer knows you. It's printed on the invoice.">
@@ -226,6 +250,23 @@ export default function InvoiceForm() {
           </div>
         )}
 
+        <Field
+          id="website"
+          label="Your website (optional)"
+          hint="New customers can't tell your account from a thief's. If your website lists your account, their page asks it and tells them. No website? Leave it empty, and their page asks them to call you."
+        >
+          <input
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            placeholder="acme.com"
+            inputMode="url"
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={253}
+          />
+        </Field>
+
         <button type="submit" className="btn-orange">
           Make the invoice
         </button>
@@ -278,9 +319,16 @@ export default function InvoiceForm() {
               ? "Saved on this device only. Keep the link."
               : "This browser wouldn't save it. Keep the link: it's the only copy."}
           </p>
-          {result.invoice.payee.startsWith("G") && (
-            <details className="details">
-              <summary>Optional: let new customers check your account on your website</summary>
+          <div aria-live="polite">
+            {result.invoice.website && (
+              <p className={siteSays && siteSays.answer !== "listed" ? "warn-line" : "saved-line"} role="note">
+                {siteSays ? SITE_NOTE[siteSays.answer](siteSays.host) : `Asking ${result.invoice.website} about this account...`}
+              </p>
+            )}
+          </div>
+          {result.invoice.payee.startsWith("G") && siteSays?.answer !== "listed" && (
+            <details className="details" open={Boolean(siteSays)}>
+              <summary>Optional: list your account on your website</summary>
               <p>
                 You can get paid without this, and it may need help from whoever runs your site. Put this line in a file called <span className="mono">stellar.toml</span>, inside a folder called{" "}
                 <span className="mono">.well-known</span> on your site. If you already have that file, add your account to
@@ -288,8 +336,8 @@ export default function InvoiceForm() {
               </p>
               <pre className="mono toml-line">{`ACCOUNTS = ["${result.invoice.payee}"]`}</pre>
               <p>
-                A customer who never paid you can then type your website on the payment page and see that this account is
-                yours. Other pages must be allowed to read the file: your host has to send the header{" "}
+                A customer who never paid you then sees that this account is yours. Write your website on the invoice, and
+                their page asks it alone. Other pages must be allowed to read the file: your host has to send the header{" "}
                 <span className="mono">Access-Control-Allow-Origin: *</span>.
               </p>
             </details>
@@ -300,9 +348,9 @@ export default function InvoiceForm() {
               Invoice address: <span className="mono">{result.address}</span>
             </p>
             <p>
-              It is worked out from the account, the amount, the date and the text above. Change any of them and the
-              address is another one. A matching address shows the invoice wasn&apos;t edited; it doesn&apos;t prove who
-              made it.
+              It is worked out from the account, the amount, the date, the website and the text above. Change any of them and the
+              address is another one. A matching address shows the invoice wasn&apos;t edited. Your website, or a call,
+              shows that the account is yours.
             </p>
             <p>
               Link: <span className="mono">{result.link}</span>

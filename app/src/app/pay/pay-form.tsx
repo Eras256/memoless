@@ -18,9 +18,9 @@ import { tokenByContract } from "@/lib/tokens";
 import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import OldLinkNote from "@/components/old-link-note";
-import { VERDICT, VerdictIcon } from "@/components/verdict";
-import WebsiteCheckForm from "@/components/website-check";
-import type { WebsiteCheck } from "@memoless/website.ts";
+import { VERDICT, VerdictIcon, type ICON } from "@/components/verdict";
+import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
+import { askWebsite, type WebsiteCheck } from "@memoless/website.ts";
 
 type Phase = "idle" | "sign" | "send" | "paid";
 
@@ -45,6 +45,17 @@ function Account({ value }: { value: string }) {
       ))}
     </span>
   );
+}
+
+/** On a first payment the headline follows what the business's website said. */
+function firstPayment(
+  verdict: { title: string; tone: string; icon: keyof typeof ICON },
+  { named, website, asking }: { named?: string; website: WebsiteCheck | null; asking: boolean },
+): typeof verdict {
+  if (asking) return { ...verdict, title: `First time you pay this business. Asking ${named} if this account is theirs...` };
+  if (website?.answer === "not_listed") return { title: `Don't pay. This account isn't one of those on ${website.host}.`, tone: "verdict-stop", icon: "stop" };
+  if (website?.answer === "listed") return { ...verdict, title: `First time you pay this business. Did you already know ${website.host}?` };
+  return verdict;
 }
 
 /** First-version links carried the payment address in ?to=. */
@@ -136,7 +147,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const [wallet, setWallet] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [compared, setCompared] = useState(false);
-  const [website, setWebsite] = useState<WebsiteCheck | null>(null);
+  // On a first payment the page asks the website written on the invoice. The customer can also type one they know.
+  const named = check.verdict === "new_account" && invoice.payee.startsWith("G") ? invoice.website : undefined;
+  const [namedSays, setNamedSays] = useState<WebsiteCheck | null>(null);
+  const [typedSays, setTypedSays] = useState<WebsiteCheck | null>(null);
+  const website = typedSays ?? namedSays;
+  const askingNamed = Boolean(named) && !website;
   const [phase, setPhase] = useState<Phase[]>(() => invoice.parts.map(() => "idle"));
   const [hashes, setHashes] = useState<(string | null)[]>(() => invoice.parts.map(() => null));
   const [error, setError] = useState<string | null>(null);
@@ -172,10 +188,24 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const verdict = VERDICT[check.verdict];
+  useEffect(() => {
+    if (!named) return;
+    let current = true;
+    void askWebsite(named, invoice.payee).then((answer) => {
+      if (!current) return;
+      setNamedSays(answer);
+      setCompared(false);
+    });
+    return () => {
+      current = false;
+    };
+  }, [named, invoice.payee]);
+
+  const denied = website?.answer === "not_listed";
+  const verdict = firstPayment(VERDICT[check.verdict], { named, website, asking: askingNamed });
   const plan = payPlan(invoice.parts.map(BigInt), network, token?.code ?? "");
-  const blocked = check.verdict === "changed" || check.verdict === "other_account" || !token;
-  const needsCompare = check.verdict === "new_account" && !compared;
+  const blocked = check.verdict === "changed" || check.verdict === "other_account" || denied || !token;
+  const needsCompare = check.verdict === "new_account" && (!compared || askingNamed);
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;
   const allPaid = phase.every((p) => p === "paid");
@@ -265,9 +295,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           <p className="verdict-title" id="verdict-title">
             <VerdictIcon icon={verdict.icon} /> {verdict.title}
           </p>
-          <Memo mood={MOOD[check.verdict]} />
+          <Memo mood={denied ? "stops" : MOOD[check.verdict]} />
         </div>
-        {check.verdict === "new_account" && (
+        <div aria-live="polite">
+          {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
+        </div>
+        {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
           <div className="accounts">
             <div>
               <p className="hint">Read the whole account to them, group by group</p>
@@ -275,11 +308,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
             </div>
           </div>
         )}
-        {check.verdict === "new_account" && invoice.payee.startsWith("G") && (
+        {check.verdict === "new_account" && invoice.payee.startsWith("G") && !askingNamed && (
           <WebsiteCheckForm
             account={invoice.payee}
+            label={named ? "Know them by another website? Ask it" : "Or ask their website"}
             onAnswer={(answer) => {
-              setWebsite(answer);
+              setTypedSays(answer);
               // A new answer needs a new yes from the person.
               setCompared(false);
             }}
@@ -301,8 +335,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           <p>Its details no longer give the address written in the link. Ask the business for the invoice again.</p>
         )}
         <p className="hint">
-          A matching address shows the invoice wasn&apos;t edited. It doesn&apos;t prove who made it, so the account is
-          compared with the ones you paid from this device.
+          A matching address shows the invoice wasn&apos;t edited. Whether the account is really theirs is a second
+          question: this page compares it with the ones you paid from this device and, the first time, asks the
+          business&apos;s website.
         </p>
       </section>
 
@@ -351,6 +386,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               <dt>Due</dt>
               <dd>{due}</dd>
             </div>
+            {invoice.website && (
+              <div className="website-line">
+                <dt>Website</dt>
+                <dd>{invoice.website}</dd>
+              </div>
+            )}
           </dl>
           <p>
             Paid to <Account value={invoice.payee} />
@@ -387,7 +428,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               </p>
               {savedInvoices().some((s) => s.address === check.expected) && (
                 <p>
-                  You made this invoice in this browser, so the money is yours to collect.{" "}
+                  You made this invoice in this browser, so you can collect it. The money goes to the account on it.{" "}
                   <a href={dashboardLink(check.expected)}>Collect it</a>
                 </p>
               )}
@@ -416,11 +457,11 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       ) : (
         <div className="tool-step">
           <h2 className="tool-step-title">Pay</h2>
-          {check.verdict === "new_account" && (
+          {check.verdict === "new_account" && !denied && !askingNamed && (
             <label className="choice-row">
               <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />
               {website?.answer === "listed"
-                ? `${website.host} is this business's real website`
+                ? `I knew ${website.host} before this invoice, and it's theirs`
                 : "I compared the whole account with the business"}
             </label>
           )}

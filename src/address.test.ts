@@ -26,11 +26,25 @@ test('any edit gives another address', () => {
   const edits: Partial<Invoice>[] = [
     { number: '0043' }, { from: 'Estudio Nopa1' }, { to: 'Acme Inc' }, { concept: 'x' }, { payee: thief }, { due: 1 },
     { parts: ['5000000000', '5000000001'] }, { parts: ['10000000000'] }, { parts: ['4000000000', '6000000000'] },
-    { secret: 'a1b2c4' }, { token: TESTNET_FACTORY },
+    { secret: 'a1b2c4' }, { token: TESTNET_FACTORY }, { website: 'nopal.studio' }, { website: 'nopa1.studio' },
   ];
   const all = [address, ...edits.map((e) => invoiceContract({ ...invoice, ...e }, TESTNET_FACTORY, PASS))];
   assert.equal(new Set(all).size, all.length);
   assert.notEqual(address, invoiceContract(invoice, TESTNET_FACTORY, Networks.PUBLIC));
+});
+
+test('an invoice without a website keeps its address, and nobody can take the website off one that has it', () => {
+  // A real invoice from before websites, paid on testnet.
+  const old: Invoice = {
+    number: '0042', from: 'Estudio Nopal', to: 'Acme', concept: 'Brand design', token, due: 1_799_213_121,
+    payee: 'GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U', parts: ['500000000', '500000000'], secret: 'ad30f333ca667d9cc83ac6b1878bd50e',
+  };
+  assert.equal(invoiceContract(old, TESTNET_FACTORY, PASS), 'CDIMJCHRALJ763LJ65NA4RZWNVLRO77VJESV3JSP6WFMJDHLJ4NO34WY');
+  const named = { ...invoice, website: 'nopal.studio' };
+  const a = invoiceContract(named, TESTNET_FACTORY, PASS);
+  assert.equal(check(named, a), 'ok');
+  assert.equal(check(invoice, a), 'changed');
+  assert.equal(check({ ...named, website: 'thief.com' }, a), 'changed');
 });
 
 test('each payment has its own W address on the same contract', () => {
@@ -81,10 +95,14 @@ test('a link comes back the same, and a bad one is refused', () => {
   const text = encodeLink({ invoice, address });
   assert.match(text, /^[\w-]+$/);
   assert.deepEqual(decodeLink(text), { invoice, address });
+  const named = { ...invoice, website: 'nopal.studio' };
+  assert.deepEqual(decodeLink(encodeLink({ invoice: named, address })).invoice, named);
   const bad = (change: object) => encodeLink({ address, invoice: { ...invoice, ...change } });
   for (const t of ['', '%%%', text.slice(0, 50), encodeLink({ address: 'C1', invoice }), bad({ parts: [] }), bad({ parts: ['-1'] }),
     bad({ parts: ['1e9'] }), bad({ payee: 'GABC' }), bad({ due: 1.5 }), bad({ from: 7 }), bad({ concept: 'x'.repeat(401) }),
-    bad({ from: 'abc\u202egpj' }), bad({ concept: 'a\u0000b' }), bad({ from: '' }), bad({ due: Number.MAX_SAFE_INTEGER })]) {
+    bad({ from: 'abc\u202egpj' }), bad({ concept: 'a\u0000b' }), bad({ from: '' }), bad({ due: Number.MAX_SAFE_INTEGER }),
+    bad({ website: '' }), bad({ website: 7 }), bad({ website: 'Nopal.studio' }), bad({ website: 'https://nopal.studio' }), bad({ website: 'n\u043epal.studio' }),
+    bad({ website: 'localhost' }), bad({ website: null })]) {
     assert.throws(() => decodeLink(t), /Ask for it again/);
   }
   assert.equal(cleanText(' abc\u202e\u200bd '), 'abcd');

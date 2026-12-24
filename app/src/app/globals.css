@@ -1133,6 +1133,15 @@ main.tool {
   gap: 0.75rem;
 }
 
+/* A website is one long word: it gets the whole row. */
+.detail-list .website-line {
+  grid-column: 1 / -1;
+}
+
+.website-line dd {
+  overflow-wrap: anywhere;
+}
+
 .detail-list dt {
   font-size: 0.9rem;
 }
@@ -1535,6 +1544,11 @@ main.tool {
 
 .website-listed {
   background: var(--lime);
+}
+
+/* The website came on the invoice, so a yes isn't good news by itself: no green. */
+.website-listed.is-named {
+  background: var(--paper);
 }
 
 .website-not_listed {
