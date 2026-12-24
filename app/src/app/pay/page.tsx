@@ -26,7 +26,7 @@ export default function PayPage() {
               This page needs JavaScript: the invoice travels in the link and is checked here, in your browser. It gives
               one of four answers: the address matches and you paid this account before; the invoice was edited, don&apos;t
               pay; you paid this business at another account before; or it&apos;s the first time you pay it, so ask its
-              website or call.
+              website or call. If you only got an account, with no link, it asks the business&apos;s website about that account.
             </p>
           </noscript>
           <PayForm />

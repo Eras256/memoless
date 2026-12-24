@@ -11,7 +11,7 @@ const ANSWER: Record<WebsiteAnswer, { icon: keyof typeof ICON; title: (host: str
   listed: {
     icon: "ok",
     title: (host) => `${host} lists this account as its own.`,
-    text: "Make sure that's their real website, one you knew before this invoice. A lookalike site can list its own account.",
+    text: "Make sure that's their real website, one you knew before they asked you to pay. A lookalike site can list its own account.",
   },
   not_listed: {
     icon: "stop",

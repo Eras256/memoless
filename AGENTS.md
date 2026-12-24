@@ -10,6 +10,7 @@ How to install and run this repo.
 - Build the contracts: `stellar contract build` (stellar-cli 30+; Rust is pinned in `rust-toolchain.toml`). `sha256sum -c contracts/testnet.sha256` compares them with the ones on testnet.
 - Payment page (testnet): `cd app && npm install && npm run dev`, then open http://localhost:3000.
   No wallet needed: the pages can make a test wallet. A browser wallet set to testnet works too. `npm run build` in `app/` exports the static site to `app/out/` (what GitHub Pages serves; there is no `npm run start`).
+  In `app/`: `npm test`, and after a build `npm run test:browser`, which opens those pages in Google Chrome with the network cut.
 - Optional environment for the demo: `RPC_URL` (default testnet RPC) and `MEMOLESS_FACTORY`.
 
 Paying is testnet only, in the pages and in the demo. `/mainnet` only reads the one invoice of ours in the README (`app/src/lib/mainnet.ts`), and there is no script here to repeat that run. No secrets in the repo: pass them as environment variables.

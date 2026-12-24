@@ -53,7 +53,7 @@ And the thief from step 2:
 | Working product | Steps 1 to 5 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
-| Code quality | 64 tests: 13 for the contracts, 26 for the checks and 25 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 74 tests: 13 for the contracts, 26 for the checks, 29 for the pages' code and [6 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
@@ -338,7 +338,7 @@ What they found confusing, and what we did:
 - **The website check needs the business to publish the file.** Few small businesses do today, so without it a first payment still needs a call. If someone breaks into the website itself, it can list the thief's account.
 - **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine. The check only helps on the real site, so open it from your own bookmark and paste the link there.
 - **It doesn't catch every imitated name.** Swapped letters, accents and invisible characters in the name of a business you already paid are caught. A different spelling shows up as a business you never paid, and the page asks you to compare the account.
-- **It only covers payments to the address.** A customer who skips the check and pays an account from an email isn't covered.
+- **It only covers payments to the address.** A customer who pays an account copied from an email isn't covered. If they stop to check, [the pay page](https://eras256.github.io/memoless/pay/) can ask the business's website about that account too.
 - **Classic payments can't reach it.** Many exchanges send those; a `C…` or `W…` address needs a token transfer.
 - **It doesn't give refunds.** The money goes to the business, which sends back an overpayment with a normal payment.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.

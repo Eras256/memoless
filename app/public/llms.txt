@@ -16,6 +16,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 - [A perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQUZUNElYRE5VTUxLN0ZLVUFJRlhMUzRBSDJDTFZIRVZKVVlPN0lGNkpKUU8yM1RSRE9EU0JFRyJ9): the address matches too. The page asks the website written on the invoice, which lists another account, and says "Don't pay".
 - [The studio's real invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQTNNV0g3R1NTUlVFQkVRTkdCRlRYWjQ3NVpRQUw2QUhLQVJHUFZHNzI0U0dSQ0tOREtGUTVDRyJ9): the same website lists the account, and the page asks whether you already knew that website.
 
+- [Only an account, with no link](https://eras256.github.io/memoless/pay/): paste it and type the business's website, and the page asks that website whether the account is theirs.
 - [Our one invoice on mainnet](https://eras256.github.io/memoless/mainnet/): read live from Stellar's main network, 1 of 1 XLM paid and collected. Look only: no wallet and no pay button.
 
 The invoice travels after the # in the link, so a tool that doesn't run the page can't see the answer. From a terminal, `npm install && npm run demo` runs the same checks and the theft on testnet (Node 22.12 or newer, no keys).
@@ -64,14 +65,14 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [src/website.ts](https://github.com/Eras256/memoless/blob/main/src/website.ts): asks the business's website for its accounts (SEP-1).
 - [contracts/factory](https://github.com/Eras256/memoless/blob/main/contracts/factory/src/lib.rs) and [contracts/invoice](https://github.com/Eras256/memoless/blob/main/contracts/invoice/src/lib.rs)
 - [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoice the page reads, checked against the spec by a test.
-- [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests and checks that this code builds to the same bytes as the contracts on testnet.
+- [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests, opens the built pages in Chrome, and checks that this code builds to the same bytes as the contracts on testnet.
 - [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
 
 ## What it doesn't do
 
 - It can't tell a real website from a lookalike: on a first payment it says which website stands behind the account, and asks the customer whether they knew it.
 - The website check needs the business to publish its account, one line in a file. Few small businesses do today; without it, the customer has to call.
-- It can't warn about a copy of this site, and it doesn't cover someone who pays an account copied from an email.
+- It can't warn about a copy of this site, and it doesn't cover someone who pays an account copied from an email without checking it.
 - No refunds. No classic payments. You can't pay on mainnet from the pages.
 - It isn't audited. [We reviewed it ourselves and wrote down what we found](https://github.com/Eras256/memoless/blob/main/docs/self-review.md).
 
