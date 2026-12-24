@@ -1,5 +1,8 @@
 use super::*;
-use soroban_sdk::{testutils::Address as _, token, Bytes};
+use soroban_sdk::{
+    testutils::{Address as _, Ledger as _},
+    token, Bytes,
+};
 
 // Needs the invoice wasm first: stellar contract build --package memoless-invoice
 const INVOICE_WASM: &[u8] = include_bytes!("../../../target/wasm32v1-none/release/memoless_invoice.wasm");
@@ -88,4 +91,70 @@ fn odd_terms_never_lock_money() {
     s.env.set_auths(&[]);
     assert_eq!(s.factory.collect(&odd), 5);
     assert_eq!(t.balance(&odd.payee), 5);
+}
+
+/// The twelve-payment invoice of spec/vectors.json, worked out by this contract
+/// with the id and the network it has on testnet. TypeScript and Python give the same.
+#[test]
+fn gives_the_address_written_in_the_spec() {
+    let env = Env::default();
+    let network = Bytes::from_slice(&env, b"Test SDF Network ; September 2015");
+    env.ledger().set_network_id(env.crypto().sha256(&network).to_array());
+    let id = Address::from_str(&env, "CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK");
+    let wasm = env.deployer().upload_contract_wasm(Bytes::from_slice(&env, INVOICE_WASM));
+    env.register_at(&id, Factory, (wasm,));
+    let terms = Terms {
+        amount: 30_000_000_000,
+        details: BytesN::from_array(
+            &env,
+            &[
+                0xa7, 0xf1, 0xda, 0x55, 0x83, 0xf9, 0x8a, 0x24, 0x9c, 0x4a, 0xcf, 0xce, 0x0b, 0x8a, 0xc8, 0xf8, 0x23, 0x31, 0xff, 0x13, 0xde, 0x63, 0x3f, 0xc2, 0x41, 0x02, 0x00, 0xc5, 0xff, 0xb2, 0x32, 0x78,
+            ],
+        ),
+        due: 1_830_211_200,
+        payee: Address::from_str(&env, "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U"),
+        token: Address::from_str(&env, "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"),
+    };
+    let expected = Address::from_str(&env, "CCW5DCGT7I6PN6S45LHOY6T27D2OJNVL27WB2GSF4UATWJSZYQCYXZSU");
+    assert_eq!(FactoryClient::new(&env, &id).address(&terms), expected);
+}
+
+/// 200 invoices with random terms, each paid, and each attacked twice by a thief:
+/// with one random term changed, and with the real terms. Repeatable on purpose.
+#[test]
+fn two_hundred_random_thefts_get_nothing() {
+    let s = setup();
+    s.env.cost_estimate().budget().reset_unlimited();
+    let thief = Address::generate(&s.env);
+    let t = token::TokenClient::new(&s.env, &s.terms.token);
+    let mut seed: u64 = 20_261_224;
+    let mut next = || {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        seed >> 33
+    };
+    for _ in 0..200 {
+        let real = Terms {
+            amount: next() as i128,
+            details: BytesN::from_array(&s.env, &core::array::from_fn(|_| next() as u8)),
+            due: next(),
+            payee: Address::generate(&s.env),
+            token: s.terms.token.clone(),
+        };
+        let paid = 1 + (next() % 40) as i128;
+        s.env.mock_all_auths();
+        t.transfer(&s.payer, &s.factory.address(&real), &paid);
+        s.env.set_auths(&[]);
+
+        let mut forged = Terms { payee: thief.clone(), ..real.clone() };
+        match next() % 4 {
+            0 => forged.amount += 1,
+            1 => forged.due += 1,
+            2 => forged.details = BytesN::from_array(&s.env, &core::array::from_fn(|_| next() as u8)),
+            _ => {}
+        }
+        assert_eq!(s.factory.collect(&forged), 0);
+        assert_eq!(t.balance(&thief), 0);
+        assert_eq!(s.factory.collect(&real), paid);
+        assert_eq!((t.balance(&real.payee), t.balance(&s.factory.address(&real))), (paid, 0));
+    }
 }

@@ -17,6 +17,7 @@ import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned 
 import { tokenByContract } from "@/lib/tokens";
 import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
+import AccountAge from "@/components/account-age";
 import OldLinkNote from "@/components/old-link-note";
 import { VERDICT, VerdictIcon, type ICON } from "@/components/verdict";
 import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
@@ -300,6 +301,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         <div aria-live="polite">
           {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
         </div>
+        {check.verdict === "new_account" && !denied && invoice.payee.startsWith("G") && <AccountAge account={invoice.payee} />}
         {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
           <div className="accounts">
             <div>

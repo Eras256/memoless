@@ -6,9 +6,10 @@ How to install and run this repo.
 - Full demo on testnet, one command, no keys needed, under a minute: `npm run demo`.
   It pays an invoice before its contract exists, has a thief try to take it, and collects. Hashes go to `demo-output/run.json`.
 - Tests: `npm test`, and for the contracts `stellar contract build` first, then `cargo test` (the factory tests load the invoice wasm).
+- The address format: `spec/README.md`. `python3 spec/check.py` checks its examples with no libraries, and `python3 spec/check.py "<invoice link>"` checks one invoice.
 - Build the contracts: `stellar contract build` (stellar-cli 30+; Rust is pinned in `rust-toolchain.toml`). `sha256sum -c contracts/testnet.sha256` compares them with the ones on testnet.
 - Payment page (testnet): `cd app && npm install && npm run dev`, then open http://localhost:3000.
   No wallet needed: the pages can make a test wallet. A browser wallet set to testnet works too. `npm run build` in `app/` exports the static site to `app/out/` (what GitHub Pages serves; there is no `npm run start`).
 - Optional environment for the demo: `RPC_URL` (default testnet RPC) and `MEMOLESS_FACTORY`.
 
-No mainnet. No secrets in the repo: pass them as environment variables.
+The pages and the demo are testnet only. One mainnet run of ours is in the README, and there is no script here to repeat it. No secrets in the repo: pass them as environment variables.
