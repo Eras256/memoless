@@ -3,13 +3,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { TESTNET_FACTORY, invoiceContract, type Invoice } from "@memoless/address.ts";
-import { cleanText, encodeLink } from "@memoless/link.ts";
+import { cleanText } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
+import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
-import { saveInvoice } from "@/lib/saved";
+import { payLink, saveInvoice } from "@/lib/saved";
+import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
-import { TOKENS, canReceive, type Token } from "@/lib/tokens";
+import { TOKENS, canReceive, tokenByContract, type Token } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
 import { StrKey } from "@stellar/stellar-sdk";
 
@@ -61,7 +63,6 @@ export default function InvoiceForm() {
   const [payee, setPayee] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     void getKit();
@@ -80,7 +81,6 @@ export default function InvoiceForm() {
     event.preventDefault();
     setError(null);
     setResult(null);
-    setCopied(false);
     try {
       const account = payee.trim();
       if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
@@ -102,10 +102,7 @@ export default function InvoiceForm() {
         secret: newSecret(),
       };
       const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
-      // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
-      // The invoice goes after the #, which browsers don't send to the server.
-      const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-      const link = `${window.location.origin}${base}/pay/#i=${encodeLink({ invoice, address })}`;
+      const link = payLink(invoice, address);
       const qr = await QRCode.toDataURL(link, { margin: 1, width: 320, errorCorrectionLevel: "L" });
       const saved = saveInvoice({ invoice, address, link, savedAt: new Date().toISOString() });
       const can = await canReceive(account, token);
@@ -118,16 +115,6 @@ export default function InvoiceForm() {
       setResult({ invoice, address, link, qr, saved, token, warning });
     } catch (e) {
       setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
-    }
-  }
-
-  async function copy() {
-    if (!result) return;
-    try {
-      await navigator.clipboard.writeText(result.link);
-      setCopied(true);
-    } catch {
-      setError("Couldn't copy the link. Select it under Details and copy it by hand.");
     }
   }
 
@@ -222,11 +209,15 @@ export default function InvoiceForm() {
             <div>
               <h2 id="result-title">Invoice {result.invoice.number} is ready.</h2>
               <p>
-                Send this link or QR code to {result.invoice.to}. Before paying, their page checks that nothing on the
-                invoice was changed.
+                Send it to {result.invoice.to}. Before paying, their page checks that nothing on the invoice was changed.
               </p>
             </div>
           </div>
+          <SendLink
+            title={shareTitle(result.invoice)}
+            text={shareText(result.invoice, tokenByContract(result.invoice.token)?.code ?? "")}
+            link={result.link}
+          />
           <img
             className="qr"
             src={result.qr}
@@ -235,9 +226,6 @@ export default function InvoiceForm() {
             height={320}
           />
           <div className="actions">
-            <button type="button" onClick={copy}>
-              {copied ? "Link copied" : "Copy the link"}
-            </button>
             <a className="btn btn-white" href={result.link}>
               Open the payment page
             </a>

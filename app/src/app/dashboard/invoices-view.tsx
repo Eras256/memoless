@@ -9,10 +9,15 @@ import { decodeLink } from "@memoless/link.ts";
 import { collectOperation, readPaidPerPart, readStatus, type InvoiceStatus } from "@memoless/status.ts";
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
+import PaidBar from "@/components/paid-bar";
+import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
+import { download } from "@/lib/download";
+import { LIST_COLUMNS, STATE_WORD, listRow, totals } from "@/lib/papers";
 import { dueDay, groupsOf4, units } from "@/lib/pay-state";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
-import { saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
+import { payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
+import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
@@ -28,13 +33,6 @@ const MAILBOX: Record<InvoiceStatus["state"], MailboxState> = {
   overpaid: "overpaid",
 };
 
-const WORD: Record<InvoiceStatus["state"], string> = {
-  open: "Not paid yet",
-  partial: "Partly paid",
-  paid: "Paid",
-  overpaid: "Paid, and more",
-};
-
 const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
   open: "M12 5a7 7 0 1 0 0.01 0",
   partial: "M4 12h16",
@@ -46,7 +44,7 @@ const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
 function State({ read }: { read: Read }) {
   const key = read.kind === "read" ? read.status.state : "unknown";
   const word =
-    read.kind === "read" ? WORD[read.status.state] : read.kind === "loading" ? "Checking..." : "Couldn't check";
+    read.kind === "read" ? STATE_WORD[read.status.state] : read.kind === "loading" ? "Checking..." : "Couldn't check";
   return (
     <span className="status">
       <svg className="status-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -120,10 +118,27 @@ export default function InvoicesView() {
     }
   }
 
+  const listed = list.length > 0 ? list : example ? [example] : [];
+  const reading = listed.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading");
+
+  async function saveList() {
+    const { makeXlsx } = await import("@/lib/xlsx");
+    const rows = listed.map((s) => {
+      const r = reads[s.address];
+      const code = tokenByContract(s.invoice.token)?.code ?? "?";
+      return listRow(s.invoice, s.address, code, r?.kind === "read" ? r.status : null, payLink(s.invoice, s.address));
+    });
+    const file = new Blob([makeXlsx("Invoices", LIST_COLUMNS, rows)], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    download(file, "memoless-invoices.xlsx");
+  }
+
   const picked = list.find((s) => s.address === open) ?? (example && example.address === open ? example : null);
 
   return (
     <>
+      {list.length > 0 && <Totals list={list} reads={reads} />}
       {list.length === 0 ? (
         <div className="empty-wall">
           <p>
@@ -158,12 +173,32 @@ export default function InvoicesView() {
                     <span className="wall-name">Invoice {s.invoice.number}</span>
                     <span className="hint">{s.invoice.to}</span>
                     <State read={r} />
+                    {r.kind === "read" && (
+                      <>
+                        <PaidBar received={r.status.received} amount={r.status.amount} />
+                        <span className="hint">
+                          {units(BigInt(r.status.received))} of {units(BigInt(r.status.amount))}{" "}
+                          {tokenByContract(s.invoice.token)?.code ?? "?"}
+                        </span>
+                      </>
+                    )}
                   </button>
                 </li>
               );
             })}
           </ul>
         </section>
+      )}
+
+      {list.length === 0 && example && <Totals list={listed} reads={reads} isExample />}
+
+      {listed.length > 0 && (
+        <div className="save-list">
+          <button type="button" className="btn-white" onClick={() => void saveList()} disabled={reading}>
+            {reading ? "Checking the invoices..." : list.length > 0 ? "Save the list (Excel)" : "Save the example (Excel)"}
+          </button>
+          <p className="hint">What each invoice received, what is missing and what is ready to collect. For your accountant.</p>
+        </div>
       )}
 
       <div id="wall-detail" aria-live="polite">
@@ -204,6 +239,46 @@ export default function InvoicesView() {
         )}
       </form>
     </>
+  );
+}
+
+/** What the invoices add up to, one line of boxes per currency. Dashes until every invoice was checked. */
+function Totals({ list, reads, isExample = false }: { list: SavedInvoice[]; reads: Record<string, Read>; isExample?: boolean }) {
+  const checking = list.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading");
+  const { currencies, unread } = totals(
+    list.map((s) => {
+      const r = reads[s.address];
+      return { code: tokenByContract(s.invoice.token)?.code ?? "?", status: r?.kind === "read" ? r.status : null };
+    }),
+  );
+  return (
+    <section className="totals" aria-labelledby="totals-title">
+      <h2 id="totals-title">
+        {isExample ? "Totals of the example" : `Totals of ${list.length === 1 ? "1 invoice" : `${list.length} invoices`}`}
+      </h2>
+      {(checking ? [null] : currencies).map((t) => (
+        <dl key={t?.code ?? "checking"} className="total-boxes">
+          <div>
+            <dt>Billed</dt>
+            <dd>{t ? `${units(t.billed)} ${t.code}` : "—"}</dd>
+          </div>
+          <div className="total-in">
+            <dt>Received</dt>
+            <dd>{t ? `${units(t.received)} ${t.code}` : "—"}</dd>
+          </div>
+          <div className="total-missing">
+            <dt>Still missing</dt>
+            <dd>{t ? `${units(t.missing)} ${t.code}` : "—"}</dd>
+          </div>
+        </dl>
+      ))}
+      {!checking && unread > 0 && (
+        <p className="net-note net-warn">
+          We couldn&apos;t read {unread === 1 ? "1 invoice" : `${unread} invoices`} from the network, so these totals
+          leave {unread === 1 ? "it" : "them"} out.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -329,6 +404,7 @@ export function Detail({
           <dd>{dueDay(invoice.due)}</dd>
         </div>
       </dl>
+      {s && <PaidBar received={s.received} amount={s.amount} />}
 
       {invoice.parts.length === 2 && s && BigInt(s.received) > 0n && (
         <p className="hint">
@@ -382,6 +458,21 @@ export function Detail({
             the account written in the invoice.
           </p>
         </>
+      )}
+
+      {s && BigInt(s.received) > 0n && (
+        <p>
+          <a className="btn btn-white" href={receiptLink(invoice, entry.address)} target="_blank" rel="noreferrer">
+            See the receipt
+          </a>
+        </p>
+      )}
+
+      {!isExample && s && BigInt(s.missing) > 0n && (
+        <div className="send-again">
+          <h4>Send it to {invoice.to}</h4>
+          <SendLink title={shareTitle(invoice)} text={shareText(invoice, code)} link={payLink(invoice, entry.address)} />
+        </div>
       )}
 
       {hash && (

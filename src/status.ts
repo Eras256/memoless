@@ -94,11 +94,11 @@ const AT_ONCE = 4;
 const MARGIN = 60;
 
 /**
- * paidPerPart for a page someone is waiting on. Reading the whole history takes
- * over a minute, so this goes from the newest ledger back and stops as soon as
- * the payments seen cover what the invoice received.
+ * The payments that add up to what the invoice received, oldest first, or null
+ * when the history no longer covers it. Reading the whole history takes over a
+ * minute, so this goes from the newest ledger back and stops as soon as it can.
  */
-export async function readPaidPerPart(server: rpc.Server, invoice: Invoice, contractId: string, received: bigint): Promise<bigint[] | null> {
+export async function readHistory(server: rpc.Server, invoice: Invoice, contractId: string, received: bigint): Promise<Payment[] | null> {
   const oldest = (await oldestLedger(server)) + MARGIN;
   let end = (await server.getLatestLedger()).sequence + 1;
   const payments: Payment[] = [];
@@ -111,7 +111,14 @@ export async function readPaidPerPart(server: rpc.Server, invoice: Invoice, cont
     }
     payments.push(...(await Promise.all(windows)).flat());
   }
-  return paidPerPart(splitParts(invoice, payments), received);
+  if (payments.reduce((s, p) => s + p.amount, 0n) !== received) return null;
+  return payments.sort((a, b) => a.ledger - b.ledger);
+}
+
+/** paidPerPart for a page someone is waiting on. */
+export async function readPaidPerPart(server: rpc.Server, invoice: Invoice, contractId: string, received: bigint): Promise<bigint[] | null> {
+  const payments = await readHistory(server, invoice, contractId, received);
+  return payments && paidPerPart(splitParts(invoice, payments), received);
 }
 
 /** The factory call that opens the invoice if needed and sends its balance to the payee. Anyone can sign it. */

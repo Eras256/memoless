@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Address, StrKey, nativeToScVal, type rpc } from '@stellar/stellar-sdk';
 import type { Invoice } from './address.ts';
 import { cursorLedger } from './chain.ts';
-import { readPaidPerPart } from './status.ts';
+import { readHistory, readPaidPerPart } from './status.ts';
 
 const TOKEN = StrKey.encodeContract(Buffer.alloc(32, 2));
 const INVOICE = StrKey.encodeContract(Buffer.alloc(32, 1));
@@ -23,7 +23,7 @@ function fakeServer(payments: { ledger: number; amount: bigint; number: bigint |
         events: payments.filter((p) => p.ledger >= q.startLedger && p.ledger < q.endLedger).map((p) => {
           const amount = nativeToScVal(p.amount, { type: 'i128' });
           return {
-            ledger: p.ledger, txHash: `tx-${p.ledger}`, contractId: TOKEN,
+            ledger: p.ledger, ledgerClosedAt: `closed-${p.ledger}`, txHash: `tx-${p.ledger}`, contractId: TOKEN,
             topic: [nativeToScVal('transfer', { type: 'symbol' }), Address.fromString(INVOICE).toScVal()],
             value: p.number === null ? amount : nativeToScVal({ amount, to_muxed_id: nativeToScVal(p.number, { type: 'u64' }) }, { type: { amount: ['symbol'], to_muxed_id: ['symbol'] } }),
           };
@@ -55,6 +55,16 @@ test('keeps going back until the payments cover what was received, and reads no 
 test('says it does not know when the history no longer covers everything received', async () => {
   const { server } = fakeServer([{ ledger: LATEST, amount: 20n, number: 2n }]);
   assert.equal(await readPaidPerPart(server, invoice, INVOICE, 70n), null);
+});
+
+test('lists every payment for the receipt, oldest first, or none of them', async () => {
+  const { server } = fakeServer([
+    { ledger: LATEST - 5, amount: 20n, number: 2n },
+    { ledger: 90_000, amount: 50n, number: 1n },
+  ]);
+  const history = await readHistory(server, invoice, INVOICE, 70n);
+  assert.deepEqual(history?.map((p) => [p.tx, p.at, p.amount]), [['tx-90000', 'closed-90000', 50n], [`tx-${LATEST - 5}`, `closed-${LATEST - 5}`, 20n]]);
+  assert.equal(await readHistory(server, invoice, INVOICE, 71n), null);
 });
 
 test('cursorLedger reads the ledger from a getEvents cursor', () => {

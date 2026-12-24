@@ -7,6 +7,8 @@ const PAGE = 1000;
 export interface Payment {
   tx: string;
   ledger: number;
+  /** When that ledger closed, in ISO format. */
+  at: string;
   token: string;
   from: string;
   amount: bigint;
@@ -70,6 +72,7 @@ export async function readPayments(server: rpc.Server, contractId: string, token
       payments.push({
         tx: e.txHash,
         ledger: e.ledger,
+        at: e.ledgerClosedAt,
         token: e.contractId?.toString() ?? '',
         from: String(scValToNative(e.topic[1]!)),
         amount: BigInt((muxed ? rec.amount : data) as bigint),

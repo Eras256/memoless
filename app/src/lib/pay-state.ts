@@ -73,6 +73,11 @@ export function codeFromHash(hash: string): string | null {
   return hash.startsWith("#i=") && hash.length > 3 ? hash.slice(3) : null;
 }
 
+/** What the whole invoice bills, in the token's smallest unit. */
+export function sumParts(parts: string[]): bigint {
+  return parts.reduce((s, p) => s + BigInt(p), 0n);
+}
+
 /** An account in groups of 4, so it can be read out and compared in full. */
 export function groupsOf4(account: string): string[] {
   return account.match(/.{1,4}/g) ?? [];

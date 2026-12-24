@@ -1093,7 +1093,10 @@ main.tool {
   text-align: center;
 }
 
+/* A long name with no spaces wraps inside its own box. */
 .wall-box {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   box-shadow: var(--press) var(--press) 0 var(--line);
 }
 
@@ -1488,4 +1491,141 @@ main.tool {
   background: var(--paper);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Sending a link, and the Excel list */
+.send-link,
+.save-list,
+.send-again {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+/* Its buttons keep the width of their own words, also inside a .tool-step. */
+.send-link .actions > a,
+.send-link .actions > button {
+  flex: 0 0 auto;
+}
+
+.send-again h4 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* How much of an invoice arrived. The amounts are written next to it. */
+.paid-bar {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border: 3px solid var(--line);
+  background: var(--paper);
+}
+
+.paid-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--cobalt);
+}
+
+/* Totals of the dashboard, one row per currency */
+.totals {
+  display: grid;
+  gap: 1rem;
+}
+
+.total-boxes {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.total-boxes > div {
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
+}
+
+.total-boxes > .total-in {
+  background: var(--lime);
+}
+
+.total-boxes > .total-missing {
+  background: var(--lilac);
+}
+
+.total-boxes dt {
+  font-weight: 700;
+}
+
+.total-boxes dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+/* /receipt: a sheet of paper, white in both modes */
+.paper {
+  --line: var(--ink);
+  --focus: var(--cobalt);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: 1.25rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--cobalt);
+}
+
+.paper-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: var(--bw) solid var(--ink);
+}
+
+.paper-amount {
+  font-size: clamp(2.2rem, 8vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.paper-rows {
+  margin: 0;
+  display: grid;
+}
+
+.paper-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #c8c8c8;
+}
+
+.paper-rows dt {
+  font-weight: 700;
+}
+
+.paper-rows dd {
+  margin: 0;
+}
+
+.paper-payments {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .paper-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

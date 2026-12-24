@@ -98,7 +98,7 @@ export default function Home() {
             <p className="lead">
               Pay it before its contract exists. The money can only go to the account on the invoice.
             </p>
-            <p className="hero-points">No contract of your own · Nothing to install · Free to try</p>
+            <p className="hero-points">Nobody can redirect the money, us included · No memo to type · Free to try</p>
           </div>
           <ForgeryToy />
         </div>
@@ -163,13 +163,19 @@ export default function Home() {
               </li>
               <li data-piece className="step">
                 <span className="step-num">2</span>
-                <h3>Your customer opens the link.</h3>
-                <p>Their page works the address out again and shows the answer before they pay.</p>
+                <h3>You send the link.</h3>
+                <p>
+                  By WhatsApp, email or any chat. Your customer&apos;s page works the address out again and shows the
+                  answer before they pay.
+                </p>
               </li>
               <li data-piece className="step">
                 <span className="step-num">3</span>
                 <h3>They pay.</h3>
-                <p>The money can only go to the account written in the invoice.</p>
+                <p>
+                  The money can only go to the account written in the invoice. You can both save a PDF receipt, and
+                  your list goes to Excel.
+                </p>
               </li>
             </ol>
           </Reveal>
