@@ -3,7 +3,7 @@
 // closes. They are never saved, logged or sent anywhere but to sign here.
 import { Asset, Keypair, TransactionBuilder, rpc, scValToNative, type Transaction } from "@stellar/stellar-sdk";
 import { TESTNET_FACTORY, invoiceContract, paymentAddress, type Invoice } from "@memoless/address.ts";
-import { collectOperation, readStatus } from "@memoless/status.ts";
+import { collectOperation, readStatus, whenBusy } from "@memoless/status.ts";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
 import { TOKENS } from "@/lib/tokens";
 
@@ -29,7 +29,7 @@ async function submit(signer: Keypair, build: (b: TransactionBuilder) => Transac
   let tx: Transaction = build(new TransactionBuilder(account, { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE }))
     .setTimeout(60)
     .build();
-  if (prepare) tx = (await server.prepareTransaction(tx)) as Transaction;
+  if (prepare) tx = (await whenBusy(() => server.prepareTransaction(tx as Transaction))) as Transaction;
   tx.sign(signer);
   const sent = await server.sendTransaction(tx);
   if (sent.status !== "PENDING") throw new Error(`The network didn't take the transaction (${sent.status}). Try again.`);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Address, StrKey, nativeToScVal, type rpc } from '@stellar/stellar-sdk';
 import type { Invoice } from './address.ts';
 import { cursorLedger } from './chain.ts';
-import { readHistory, readPaidPerPart } from './status.ts';
+import { readHistory, readPaidPerPart, whenBusy } from './status.ts';
 
 const TOKEN = StrKey.encodeContract(Buffer.alloc(32, 2));
 const INVOICE = StrKey.encodeContract(Buffer.alloc(32, 1));
@@ -71,4 +71,15 @@ test('cursorLedger reads the ledger from a getEvents cursor', () => {
   // Real cursor from testnet: ledger 6253909 ends the scanned range.
   assert.equal(cursorLedger('0026860338922127359-4294967295'), 6253909);
   assert.equal(cursorLedger('0026829067265245183-4294967295'), 6246628);
+});
+
+test('a busy node is asked again, and any other error is not', async () => {
+  let asked = 0;
+  const busy = { message: 'preflight queue full; retry later' };
+  assert.equal(await whenBusy(async () => { if (++asked < 3) throw busy; return 'ok'; }, 0), 'ok');
+  assert.equal(asked, 3);
+  await assert.rejects(whenBusy(async () => { throw busy; }, 0), /network is busy right now/);
+  asked = 0;
+  await assert.rejects(whenBusy(async () => { asked++; throw new Error('no such account'); }, 0), /no such account/);
+  assert.equal(asked, 1);
 });

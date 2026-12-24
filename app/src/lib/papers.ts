@@ -13,6 +13,13 @@ export const STATE_WORD: Record<InvoiceStatus["state"], string> = {
   overpaid: "Paid, and more",
 };
 
+/** The same, for the business: paid money waits on the invoice until it is collected. */
+export function businessWord(status: InvoiceStatus): string {
+  const word = STATE_WORD[status.state];
+  if (BigInt(status.toCollect) > 0n) return `${word}: collect it`;
+  return status.state === "paid" ? "Paid and collected" : word;
+}
+
 /** Payments listed on one page. Anyone can send tiny amounts, so the list has a limit. */
 const MAX_LISTED = 12;
 

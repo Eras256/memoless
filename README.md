@@ -42,7 +42,7 @@ And the thief from step 2:
 | Working product | Steps 1 to 4 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
-| Code quality | 58 tests: 13 for the contracts, 25 for the checks and 20 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 62 tests: 13 for the contracts, 26 for the checks and 23 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
