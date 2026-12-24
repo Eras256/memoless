@@ -101,7 +101,11 @@ def check_vectors():
     for case in data["edited"]:
         got = invoice_address(case["invoice"], data["factory"], data["network"])
         assert got != case["address"], f"{case['name']}: an edit kept the address"
+    real = data["mainnet"]
+    got = invoice_address(real["invoice"], real["factory"], real["network"])
+    assert got == real["address"] and payment_address(got, 1) == real["payments"][0], real["name"]
     print(f"{len(data['valid'])} invoices give their address, {len(data['edited'])} edited ones don't.")
+    print(f"The one paid on mainnet gives its address too: {got}")
 
 
 def main():

@@ -111,6 +111,28 @@
       ]
     }
   ],
+  "mainnet": {
+    "name": "our own mainnet run, 24 Dec 2026",
+    "network": "Public Global Stellar Network ; September 2015",
+    "factory": "CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4",
+    "invoice": {
+      "number": "MAIN-1",
+      "from": "Memoless",
+      "to": "Memoless team",
+      "concept": "Our own mainnet test",
+      "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+      "due": 1798745872,
+      "parts": [
+        "10000000"
+      ],
+      "secret": "4f0e3764b60404ca11b3a2e81b2c7830"
+    },
+    "address": "CBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKNO3A",
+    "payments": [
+      "WBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKMAAAAAAAAAAAAFW3C"
+    ]
+  },
   "edited": [
     {
       "name": "another account",

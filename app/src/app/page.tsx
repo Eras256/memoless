@@ -44,7 +44,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Do I need to know about crypto?",
     a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode. To just try it you need neither: the pages can make a test wallet for you.",
   },
-  { q: "Is this real money?", a: "No. Everything here uses practice money with no value." },
+  { q: "Is this real money?", a: "No. Every page here uses practice money with no value. We tried it once with real money, on Stellar's main network: one invoice of our own, for 1 XLM. The proof is in the README." },
   { q: "What does my customer type?", a: "Nothing. The link has the whole invoice, and their page checks it before they pay." },
   {
     q: "What if the invoice was changed?",

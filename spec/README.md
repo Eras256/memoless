@@ -48,6 +48,8 @@ The address Stellar gives to a contract that the factory creates with that salt:
 
 The factory on testnet is `CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`. Another factory gives other addresses, so a wallet must use one it knows, never one that came in a link.
 
+On mainnet we ran one invoice of our own, from the factory `CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`. It is in `vectors.json` under `mainnet`.
+
 ## 5. The number of each payment (Protocol 30)
 
 Payment 1 goes to a `W…` address: the 32 bytes of the contract and the number 1 as 8 bytes ([CAP-84](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md)). Payment 2 uses 2, and so on. The network writes the number in the transfer as `to_muxed_id`.

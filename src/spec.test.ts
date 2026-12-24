@@ -13,6 +13,7 @@ interface Vectors {
   factory: string;
   valid: { name: string; invoice: Invoice; address: string; payments: string[] }[];
   edited: { name: string; invoice: Invoice; address: string }[];
+  mainnet: { network: string; factory: string; invoice: Invoice; address: string; payments: string[] };
 }
 const vectors = JSON.parse(readFileSync(new URL('../spec/vectors.json', import.meta.url), 'utf8')) as Vectors;
 const addressOf = (i: Invoice) => invoiceContract(i, vectors.factory, vectors.network);
@@ -25,6 +26,13 @@ test('every example in spec/vectors.json gives its address, and every edited one
     assert.deepEqual(v.invoice.parts.map((_, n) => paymentAddress(v.address, n + 1)), v.payments, v.name);
   }
   for (const v of vectors.edited) assert.notEqual(addressOf(v.invoice), v.address, v.name);
+});
+
+test('the invoice we paid on mainnet gives the address it was paid at', () => {
+  const { network, factory, invoice, address, payments } = vectors.mainnet;
+  assert.equal(network, Networks.PUBLIC);
+  assert.equal(invoiceContract(invoice, factory, network), address);
+  assert.deepEqual([paymentAddress(address, 1)], payments);
 });
 
 test('3,000 random edits of random invoices: none keeps the address', () => {

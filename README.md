@@ -14,7 +14,7 @@ Memoless works out an invoice's Stellar address from the invoice itself: who get
 
 **Who would pay:** the business, for keeping its invoices and customers in one place across devices. Checking and paying an invoice would stay free. This is a plan: it isn't built, and we haven't tested it with any business.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). Testnet only.
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). The pages and the demo run on testnet. We also paid and collected [one invoice of our own on mainnet](#one-invoice-on-mainnet).
 
 ## For judges, 60 seconds
 
@@ -42,7 +42,7 @@ And the thief from step 2:
 | Working product | Steps 1 to 4 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
-| Code quality | 57 tests: 13 for the contracts, 24 for the checks and 20 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 58 tests: 13 for the contracts, 25 for the checks and 20 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
@@ -70,6 +70,7 @@ Built with `@stellar/stellar-sdk` 17.5.0, stellar-cli 30.0.1, Next.js 16.5.1 and
 | Changing the payment number can't send the money elsewhere | The number is only the payment; the invoice is the contract ([test](src/spec.test.ts)) |
 | Nobody can take the website off an invoice, or change it | It is one of the terms, so the address would be another one ([test](src/address.test.ts)) |
 | Anyone can make, pay and collect an invoice with nothing installed | Step 4 above. Ours, after the website said yes: 100 testnet XLM [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41) |
+| The same contracts work on mainnet | One invoice of ours, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). [The whole run](#one-invoice-on-mainnet) |
 | It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
 | Nobody can change where an invoice pays, us included | No owner, admin or upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
 | The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
@@ -202,6 +203,24 @@ The business finds out first: right after making the invoice, the page asks its 
 | The customer pays the other 10 | [`9fc69403…`](https://stellar.expert/explorer/testnet/tx/9fc694033725959776b65d3a58cd5b9e81614dda62dad717480492e8fd65b7d2) | 20 of 20, `paid` |
 | The studio collects | [`769a9b3d…`](https://stellar.expert/explorer/testnet/tx/769a9b3de201629d88d070db70d385f7328109c817efed612271d59a18655463) | 20 USDC in its account |
 
+## One invoice on mainnet
+
+24 Dec 2026 (UTC). Our own test, with real money: 1 XLM. We hold both accounts, so this is not a customer and not a launch. The pages and the demo stay on testnet, and nothing here is audited.
+
+The contracts are the same bytes as on testnet. Invoice `CBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKNO3A`, from the factory [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4).
+
+| Step | Transaction | Result |
+| --- | --- | --- |
+| We upload the invoice contract | [`25f7b6f8…`](https://stellar.expert/explorer/public/tx/25f7b6f8dc9f9b2af508d7005dadca9aed7c8c6e5167e9c730b4777c3ad2d010) | Wasm `730cc086…` |
+| We upload the factory | [`58acaec0…`](https://stellar.expert/explorer/public/tx/58acaec044152a4e6ac5f6485a9c016c78c63d4670bdffafeb0fe217c14bf82a) | Wasm `631c16dc…` |
+| We create the factory | [`d1b1b886…`](https://stellar.expert/explorer/public/tx/d1b1b886906b72ee4a79ffb3568052ef7bd05e29b9c99d70b16082adec3db3a7) | No owner, like on testnet |
+| The customer's account pays 1 XLM. The invoice's contract doesn't exist | [`01fa44dd…`](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) | The network writes `to_muxed_id: 1` |
+| The customer's account sends the collect | [`4c1ba4db…`](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) | It creates the contract, and the 1 XLM goes to the business's account |
+
+Uploading the two contracts cost 14.05 XLM in fees, once. Creating the factory cost 0.03, paying 0.04 and collecting 0.07.
+
+`python3 spec/check.py` and `npm test` work out this invoice's address too, from [`spec/vectors.json`](spec/vectors.json).
+
 ## Contracts
 
 | | Testnet |
@@ -225,9 +244,9 @@ npm test
 
 | | |
 | --- | --- |
-| Contracts, payments, collections | Real testnet transactions, linked above |
+| Contracts, payments, collections | Real testnet transactions, linked above, and [one invoice of our own on mainnet](#one-invoice-on-mainnet) |
 | Studio, customer and thief | Accounts the demo makes, not real people or customers |
-| Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything |
+| Money | Testnet XLM in the demo, so it needs no faucet, and testnet USDC in the run above. None of it is worth anything. The one mainnet invoice was 1 real XLM, from one account of ours to another |
 | Paying from a browser wallet | Done by hand with Varial 5.55.0 on testnet from these pages, 23 Dec 2026 ([its screen](docs/img/varial-confirm.png): no memo to type). 2 XLM: [paid](https://stellar.expert/explorer/testnet/tx/71642f7491039ded154c5764619cb13b0baef373dbddd91bf57c504c12cf7ce9) and [collected](https://stellar.expert/explorer/testnet/tx/63b9f30ba67da918cf4efd4329f14e8d9d09bb07a1669f546d9384bad27c5903). 1 USDC: [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Neither invoice had a contract when it was paid. Our own test: we made the business's account for it. On an earlier build, Varial's own Send also [paid an invoice address](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224). No other wallet tried |
 | Asking the business's website | 24 Dec 2026, in Chrome: the website written on the invoice says yes, and with the page's test wallet the invoice is [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41); on the forgery it says no and paying is off. The day before, typing the website, with a simulated wallet: the example studio's website lists the account, the customer [pays 20 XLM](https://stellar.expert/explorer/testnet/tx/d574cea239c25f31f738e836d92248406baf50bce47af5beb72ef10ebbe28e57) and the studio's account [gets them](https://stellar.expert/explorer/testnet/tx/666cf3b2f25a7bd24ffd7be21260ede61c3d74b872c773648c922da4bae8021f). We also asked a real company's website, `circle.com`: it lists its own account and not the forger's. That was only a read. Circle has nothing to do with this project |
 | [The video](https://eras256.github.io/memoless/demo.mp4) | Recorded on 24 Dec 2026 on the live site and the explorer, in Chrome, paying with the page's own test wallet. Three real testnet transactions on one invoice: [the deposit](https://stellar.expert/explorer/testnet/tx/ef13bad1928d9dc800088c15d70ed315799074c7896c3faa26d5a8225d3d29d7), [the thief gets 0](https://stellar.expert/explorer/testnet/tx/8bba491853144ea4623827f61fa57b3731c36c8f716f66cbca8572155bdea6eb) and [the studio gets the money](https://stellar.expert/explorer/testnet/tx/53defc4688d90e9355482bba6f0b1c5cc4f5c794b8459debd885b3a751f9a409). A script sent the thief's two. The two invoices in the first scene are drawn as an example, and the edited one is the link from step 1 |
