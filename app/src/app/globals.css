@@ -232,6 +232,53 @@ input {
   stroke: var(--line);
 }
 
+/* Testnet or mainnet: two links in one box, in the bar or in the menu on small phones */
+.net-switch {
+  display: flex;
+  border: var(--bw) solid var(--line);
+  font-weight: 800;
+}
+
+.net-switch a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.net-switch a:hover {
+  text-decoration: underline;
+}
+
+.net-switch a[aria-current] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.net-switch a[href*="mainnet"][aria-current] {
+  background: var(--lilac);
+}
+
+.menu-items .net-switch {
+  display: none;
+  border-color: var(--ink);
+  background: var(--paper);
+  font-size: 1.25rem;
+}
+
+.menu-items .net-switch a {
+  flex: 1;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.menu-items .net-switch a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .nav-links {
   display: flex;
   align-items: center;
@@ -289,7 +336,7 @@ input {
   background: var(--orange);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .nav-links {
     display: none;
   }
@@ -297,6 +344,16 @@ input {
   .menu-toggle {
     display: inline-flex;
     margin-left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav-bar > .net-switch {
+    display: none;
+  }
+
+  .menu-items .net-switch {
+    display: flex;
   }
 }
 
@@ -1677,6 +1734,24 @@ main.tool {
   font-size: 1.5rem;
   font-weight: 900;
   overflow-wrap: anywhere;
+}
+
+/* /mainnet: the transactions of our one real invoice */
+.proof {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+
+.proof li {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--bw) solid var(--line);
 }
 
 /* /receipt: a sheet of paper, white in both modes */

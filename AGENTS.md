@@ -12,4 +12,4 @@ How to install and run this repo.
   No wallet needed: the pages can make a test wallet. A browser wallet set to testnet works too. `npm run build` in `app/` exports the static site to `app/out/` (what GitHub Pages serves; there is no `npm run start`).
 - Optional environment for the demo: `RPC_URL` (default testnet RPC) and `MEMOLESS_FACTORY`.
 
-The pages and the demo are testnet only. One mainnet run of ours is in the README, and there is no script here to repeat it. No secrets in the repo: pass them as environment variables.
+Paying is testnet only, in the pages and in the demo. `/mainnet` only reads the one invoice of ours in the README (`app/src/lib/mainnet.ts`), and there is no script here to repeat that run. No secrets in the repo: pass them as environment variables.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GITHUB_URL } from "@/lib/site";
 import { LogoMark } from "./logo";
+import NetSwitch from "./net-switch";
 
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
@@ -37,6 +38,7 @@ export default function SiteNav() {
           <LogoMark />
           <span>Memoless</span>
         </Link>
+        <NetSwitch />
         <div className="nav-links">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href}>
@@ -70,6 +72,7 @@ export default function SiteNav() {
         // Tapping the empty part of the menu closes it; the links close it too.
         <div id="site-menu" className="menu-sheet" onClick={(e) => e.target === e.currentTarget && close()}>
           <div className="menu-items">
+            <NetSwitch onPick={close} />
             {LINKS.map((l, i) => (
               <Link key={l.href} href={l.href} ref={i === 0 ? first : undefined} className="menu-item" onClick={close}>
                 {l.label}

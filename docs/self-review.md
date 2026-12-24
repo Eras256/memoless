@@ -1,6 +1,6 @@
 # Self-review, 23 December 2026
 
-We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. The pages are testnet only. On 24 December we also ran [one invoice of our own on mainnet](../README.md#one-invoice-on-mainnet), for 1 XLM, with the same contracts.
+We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. You can only pay on testnet. On 24 December we also ran [one invoice of our own on mainnet](../README.md#one-invoice-on-mainnet), for 1 XLM, with the same contracts. A page reads that invoice; it has no wallet and no pay button.
 
 ## Found and fixed
 
