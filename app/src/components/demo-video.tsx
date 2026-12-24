@@ -1,4 +1,4 @@
-// "See it in one minute": the demo video on the landing. It shows only when the
+// "See it in 70 seconds": the demo video on the landing. It shows only when the
 // file is in app/public/ at build time; until then nothing renders.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ export default function DemoVideo() {
   const poster = existsSync(join(dir, POSTER)) ? `${base}/${POSTER}` : undefined;
   return (
     <div className="demo-video">
-      <h3>See it in one minute</h3>
+      <h3>See it in 70 seconds</h3>
       <video controls preload="metadata" playsInline poster={poster} width={1280} height={720}>
         <source src={`${base}/${VIDEO}`} type="video/mp4" />
         {captions && <track kind="captions" src={`${base}/${CAPTIONS}`} srcLang="en" label="English" default />}
