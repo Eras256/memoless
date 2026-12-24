@@ -1206,7 +1206,19 @@ main.tool {
   font-weight: 700;
 }
 
-/* /pay: the answer comes first */
+/* /pay: who asks for what, in one line above the answer */
+.asks {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.asks-line {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* /pay: the answer comes next */
 .verdict {
   display: grid;
   gap: 0.75rem;
@@ -1248,6 +1260,13 @@ main.tool {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+}
+
+/* A website or a business name can be one long word: on a 320 px phone it breaks instead of widening the page. */
+.verdict-title,
+.website-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Memo, the mailbox with a face (components/memo.tsx) */
@@ -1600,6 +1619,7 @@ main.tool {
   flex: 0 0 auto;
 }
 
+.send-again h3,
 .send-again h4 {
   margin: 0;
   font-size: 1.1rem;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { codeFromHash, dueDay, groupsOf4, payPlan } from "./pay-state.ts";
+import { codeFromHash, dueDay, groupsOf4, isOverdue, payPlan } from "./pay-state.ts";
 
 const parts = [500_000_000n, 500_000_000n];
 const read = (received: bigint, partsPaid: bigint[] | null = null) => ({ kind: "read" as const, amount: 1_000_000_000n, received, partsPaid });
@@ -26,7 +26,7 @@ test("partly paid without history: says how much, marks no payment as done", () 
   assert.equal(p.allOff, false);
   assert.deepEqual(p.partDone, [false, false]);
   assert.match(p.note!.text, /50 of 100 USDC already received; 50 still missing/);
-  assert.match(p.note!.text, /no longer shows which payment/);
+  assert.match(p.note!.text, /doesn't show which payment/);
 });
 
 test("partly paid with history: only the payment that arrived is done", () => {
@@ -65,4 +65,10 @@ test("accounts read in groups of 4", () => {
 test("the due day is the same in every time zone", () => {
   const end = Date.UTC(2027, 0, 15, 23, 59, 59) / 1000;
   assert.equal(dueDay(end), "Jan 15, 2027");
+});
+
+test("overdue only when the due day is over in every time zone", () => {
+  const end = Date.UTC(2027, 0, 15, 23, 59, 59) / 1000;
+  assert.equal(isOverdue(end, (end + 6 * 3600) * 1000), false);
+  assert.equal(isOverdue(end, (end + 13 * 3600) * 1000), true);
 });

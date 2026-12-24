@@ -6,15 +6,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TESTNET_FACTORY, invoiceContract, total } from "@memoless/address.ts";
 import { decodeLink } from "@memoless/link.ts";
-import { collectOperation, readPaidPerPart, readStatus, type InvoiceStatus } from "@memoless/status.ts";
+import { collectOperation, readPaidPerPart, readStatus, whenBusy, type InvoiceStatus } from "@memoless/status.ts";
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import PaidBar from "@/components/paid-bar";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { download } from "@/lib/download";
-import { LIST_COLUMNS, STATE_WORD, listRow, totals } from "@/lib/papers";
-import { dueDay, groupsOf4, units } from "@/lib/pay-state";
+import { LIST_COLUMNS, businessWord, listRow, totals } from "@/lib/papers";
+import { dueDay, groupsOf4, isOverdue, units } from "@/lib/pay-state";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
 import { payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
@@ -46,7 +46,7 @@ const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
 function State({ read }: { read: Read }) {
   const key = read.kind === "read" ? read.status.state : "unknown";
   const word =
-    read.kind === "read" ? STATE_WORD[read.status.state] : read.kind === "loading" ? "Checking..." : "Couldn't check";
+    read.kind === "read" ? businessWord(read.status) : read.kind === "loading" ? "Checking..." : "Couldn't check";
   return (
     <span className="status">
       <svg className="status-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -184,8 +184,9 @@ export default function InvoicesView() {
                         <PaidBar received={r.status.received} amount={r.status.amount} />
                         <span className="hint">
                           {units(BigInt(r.status.received))} of {units(BigInt(r.status.amount))}{" "}
-                          {tokenByContract(s.invoice.token)?.code ?? "?"}
+                          {tokenByContract(s.invoice.token)?.code ?? "?"} paid
                         </span>
+                        {isOverdue(s.invoice.due) && BigInt(r.status.missing) > 0n && <span className="hint">Overdue</span>}
                       </>
                     )}
                   </button>
@@ -342,7 +343,7 @@ export function Detail({
         .addOperation(collectOperation(invoice, TESTNET_FACTORY))
         .setTimeout(120)
         .build();
-      const prepared = await server.prepareTransaction(tx);
+      const prepared = await whenBusy(() => server.prepareTransaction(tx));
       const xdr = await signWithWallet(prepared.toXDR(), signer);
       signed = true;
       setPhase("send");
@@ -408,7 +409,10 @@ export function Detail({
         </div>
         <div>
           <dt>Due</dt>
-          <dd>{dueDay(invoice.due)}</dd>
+          <dd>
+            {dueDay(invoice.due)}
+            {s && BigInt(s.missing) > 0n && isOverdue(invoice.due) && " (overdue)"}
+          </dd>
         </div>
       </dl>
       {s && <PaidBar received={s.received} amount={s.amount} />}
@@ -418,7 +422,7 @@ export function Detail({
           {parts === "loading"
             ? "Checking which payment each amount was..."
             : parts === "gone"
-              ? "The network no longer shows which payment each amount was (it keeps about 7 days), so only the total is shown."
+              ? "We couldn't match each amount to its payment, so only the total is shown. The network keeps that history for about 7 days."
               : `Deposit: ${units(parts[0]!)} of ${units(BigInt(invoice.parts[0]!))} ${code}. Balance: ${units(parts[1]!)} of ${units(BigInt(invoice.parts[1]!))} ${code}.`}
         </p>
       )}
@@ -472,10 +476,26 @@ export function Detail({
               </button>
             )}
           </div>
-          <p className="hint">
-            The wallet that signs pays the network fee. It can be any testnet wallet, even a test one made here, because the money can only go to
-            the account written in the invoice.
-          </p>
+          {hash && (
+            <p role="status">
+              <strong>Collected.</strong> The network confirmed it, and the money is in the account above.{" "}
+              <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
+                See the transaction
+              </a>
+            </p>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          {toCollect > 0n && (
+            <p className="hint">
+              The money waits on the invoice until you collect it. The wallet that signs pays the network fee. It can be
+              any testnet wallet, even a test one made here, because the money can only go to the account written in the
+              invoice.
+            </p>
+          )}
         </>
       )}
 
@@ -492,20 +512,6 @@ export function Detail({
           <h4>Send it to {invoice.to}</h4>
           <SendLink title={shareTitle(invoice)} text={shareText(invoice, code)} link={payLink(invoice, entry.address)} />
         </div>
-      )}
-
-      {hash && (
-        <p>
-          Collected. The network confirmed it.{" "}
-          <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
-            See the transaction
-          </a>
-        </p>
-      )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
       )}
 
       <details className="details">
