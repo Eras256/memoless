@@ -4,6 +4,10 @@
 
 **The address is the invoice.** Pay it before its contract exists. The money can only go to the account on the invoice.
 
+[Try it](https://eras256.github.io/memoless/) · [Our mainnet invoice, read live](https://eras256.github.io/memoless/mainnet/) · [Video, one minute](https://eras256.github.io/memoless/demo.mp4) · [How it works](#how-it-works) · [Every transaction](#a-run-on-testnet)
+
+![The home page: an invoice with its account changed, and the answer "Don't pay. This invoice was edited after it was made."](docs/img/home.png)
+
 Someone gets into an email thread, changes the account on an invoice and sends it on. It looks the same, the customer pays, and the money is gone. The FBI received reports of $3,046,598,558 lost to business email compromise in 2025, the fraud this belongs to ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26; the figure covers every form of it, not only invoices).
 
 Memoless works out an invoice's Stellar address from the invoice itself: who gets paid, the token, the amount, the date and the text. Edit one of them and the address is another one, so the customer's side can say so before any money moves. If a thief writes the whole invoice again, the page asks the business's own website whose account it is.
@@ -14,22 +18,29 @@ Memoless works out an invoice's Stellar address from the invoice itself: who get
 
 **Who would pay:** the business, for keeping its invoices and customers in one place across devices. Checking and paying an invoice would stay free. This is a plan: it isn't built, and we haven't tested it with any business.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). The pages and the demo run on testnet. We also paid and collected [one invoice of our own on mainnet](#one-invoice-on-mainnet).
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). You make, pay and collect invoices on testnet. We also paid and collected [one invoice of our own on mainnet](#one-invoice-on-mainnet), and [a page](https://eras256.github.io/memoless/mainnet/) reads it live.
 
 ## For judges, 60 seconds
 
 Nothing to install, and no wallet. Or watch it first: [the whole story in one minute](https://eras256.github.io/memoless/demo.mp4), with no voice.
 
-1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): already paid, 100 of 100 XLM, with [its receipt](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).
+1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): the page says "Paid in full: 100 XLM to Estudio Nopal", with [its receipt](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, one button pays an invoice on testnet. Then a thief tries to take the money twice: once with their own account on the invoice, and gets 0; once with the real one, and it goes to the studio. Further down, **Now try to rob it** lets you edit an invoice by hand, or make 1,000 random edits in your browser and count how many keep the address.
 3. **[Open a perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQUZUNElYRE5VTUxLN0ZLVUFJRlhMUzRBSDJDTFZIRVZKVVlPN0lGNkpKUU8yM1RSRE9EU0JFRyJ9).** The thief wrote the invoice again with their own account and worked the address out again, so it matches. The page asks the website written on it, our [example studio's](https://github.com/Eras256/Eras256.github.io), which lists another account: "Don't pay", and the pay buttons stay off. Here is [the studio's real one](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQTNNV0g3R1NTUlVFQkVRTkdCRlRYWjQ3NVpRQUw2QUhLQVJHUFZHNzI0U0dSQ0tOREtGUTVDRyJ9): the same website says yes, and the page asks whether you already knew it.
 4. **[Do it all yourself](https://eras256.github.io/memoless/invoice/)**, in about a minute more. Press **Fill in an example** and make the invoice, open its payment page, tick that you knew the website, pay with **Use a test wallet**, then press **Collect it**. The pages make the test wallet, so nothing is installed. The example pays our example studio; to be paid yourself, press **Use a test account** instead. Change the account in your link and the page says "Don't pay".
+5. **[Pick Mainnet at the top](https://eras256.github.io/memoless/mainnet/).** The page reads our one real invoice from Stellar's main network: 1 XLM of our own, paid and collected. You can look and open each transaction, not pay.
 
 What you will see:
 
 | 1. An edited invoice | 3. A perfect forgery | 3. The studio's real invoice |
 | --- | --- | --- |
 | ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "Don't pay. This account isn't one of those on eras256.github.io."](docs/img/website-lists-another.png) | ![The page says "eras256.github.io lists this account as its own" and asks whether you already knew that website](docs/img/website-lists-it.png) |
+
+Steps 4 and 5, after paying:
+
+| The customer paid, and can tell the business | The business: the money waits to be collected | Our invoice on mainnet |
+| --- | --- | --- |
+| ![The page says "Paid in full: 100 XLM to Example studio" and offers WhatsApp, email or a copy of the link to tell the business](docs/img/paid-in-full.png) | ![The dashboard says "Paid: collect it", with 100 XLM ready to collect](docs/img/dashboard-collect.png) | ![The mainnet page says "1 of 1 XLM paid, and collected", with the invoice's address](docs/img/mainnet-invoice.png) |
 
 And the thief from step 2:
 
@@ -39,10 +50,10 @@ And the thief from step 2:
 
 | | Look here |
 | --- | --- |
-| Working product | Steps 1 to 4 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
+| Working product | Steps 1 to 5 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
-| Code quality | 62 tests: 13 for the contracts, 26 for the checks and 23 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 64 tests: 13 for the contracts, 26 for the checks and 25 for the pages. Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
@@ -70,7 +81,7 @@ Built with `@stellar/stellar-sdk` 17.5.0, stellar-cli 30.0.1, Next.js 16.5.1 and
 | Changing the payment number can't send the money elsewhere | The number is only the payment; the invoice is the contract ([test](src/spec.test.ts)) |
 | Nobody can take the website off an invoice, or change it | It is one of the terms, so the address would be another one ([test](src/address.test.ts)) |
 | Anyone can make, pay and collect an invoice with nothing installed | Step 4 above. Ours, after the website said yes: 100 testnet XLM [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41) |
-| The same contracts work on mainnet | One invoice of ours, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). [The whole run](#one-invoice-on-mainnet) |
+| The same contracts work on mainnet | One invoice of ours, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). [The whole run](#one-invoice-on-mainnet), or [read live](https://eras256.github.io/memoless/mainnet/) |
 | It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
 | Nobody can change where an invoice pays, us included | No owner, admin or upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
 | The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
@@ -101,6 +112,8 @@ To see the attack again with new accounts, run the demo below.
 ## What the business gets
 
 - **Send it anywhere.** The link goes by WhatsApp, email, the phone's own share menu or a copy. The message above it never writes the account, because that is the part a thief edits.
+- **It knows what waits.** The dashboard says "Paid: collect it" while the money is on the invoice, "Paid and collected" after, and "overdue" when the day has passed.
+- **The customer can tell them.** Right after paying, the customer can send the receipt's link by the same ways. Memoless sends nothing by itself.
 - **A receipt anyone can open.** Its page reads what arrived from the network every time, with no wallet. It can be saved as a PDF, with a code that opens the page again.
 - **A list for the accountant.** The dashboard adds up what was billed, received and is still missing, one total per currency, and saves it all as an Excel file.
 
@@ -134,7 +147,7 @@ flowchart TB
     factory["Factory contract"]
     account["Account written<br/>on the invoice"]
   end
-  anyone["Anyone"]
+  anyone["Anyone, usually<br/>the business"]
   make -- "1. A link with the invoice in it" --> check
   check -. "2. First payment: is this account yours?" .-> site
   check -- "3. Pays from their wallet" --> token
@@ -142,6 +155,25 @@ flowchart TB
   anyone -- "4. collect, with the invoice's terms" --> factory
   factory -- "Creates the contract if needed" --> address
   address -- "The money can only go here" --> account
+```
+
+The same, seen from the customer's page:
+
+```mermaid
+flowchart TD
+  open["The customer opens the link"] --> match{"Do the terms give<br/>this address?"}
+  match -- "No" --> stop["Don't pay:<br/>the invoice was edited"]
+  match -- "Yes" --> before{"Paid this business<br/>before, on this device?"}
+  before -- "Yes, same account" --> pay["Pay"]
+  before -- "Yes, another account" --> stop2["Don't pay:<br/>another account"]
+  before -- "No" --> ask{"What does its<br/>website say?"}
+  ask -- "Lists other accounts" --> stop3["Don't pay:<br/>not their account"]
+  ask -- "Lists this account" --> knew["Did you already know<br/>this website?"]
+  ask -- "No list, or no website" --> phone["Call them and compare<br/>the whole account"]
+  knew -- "The customer says yes" --> pay
+  phone -- "The customer says it matches" --> pay
+  pay --> waits["The money waits at<br/>the invoice's address"]
+  waits --> collect["Collect: it goes to the<br/>account on the invoice"]
 ```
 
 There is no server of ours in it. The pages are static files that read Stellar through a public RPC.
@@ -205,7 +237,7 @@ The business finds out first: right after making the invoice, the page asks its 
 
 ## One invoice on mainnet
 
-24 Dec 2026 (UTC). Our own test, with real money: 1 XLM. We hold both accounts, so this is not a customer and not a launch. The pages and the demo stay on testnet, and nothing here is audited.
+24 Dec 2026 (UTC). Our own test, with real money: 1 XLM. We hold both accounts, so this is not a customer and not a launch. Nothing here is audited, so nobody can pay on mainnet from our pages: [the mainnet page](https://eras256.github.io/memoless/mainnet/) only reads this invoice, live, through public nodes.
 
 The contracts are the same bytes as on testnet. Invoice `CBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKNO3A`, from the factory [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4).
 
@@ -223,10 +255,10 @@ Uploading the two contracts cost 14.05 XLM in fees, once. Creating the factory c
 
 ## Contracts
 
-| | Testnet |
-| --- | --- |
-| `contracts/factory`: gives each invoice its address, creates it, collects | [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK) |
-| `contracts/invoice`: one per invoice | Created by the factory from wasm `730cc086…` |
+| | Testnet | Mainnet, our one test |
+| --- | --- | --- |
+| `contracts/factory`: gives each invoice its address, creates it, collects | [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK) | [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4) |
+| `contracts/invoice`: one per invoice | Created by the factory from wasm `730cc086…` | The same wasm, `730cc086…` |
 
 - **No owner, no admin, no upgrade.** Whoever could change the invoice code could take money already sent to an address.
 - **No check can lock money.** Odd terms (a negative amount, a past date) still collect, and a payment in the wrong token does too.
@@ -250,7 +282,8 @@ npm test
 | Paying from a browser wallet | Done by hand with Varial 5.55.0 on testnet from these pages, 23 Dec 2026 ([its screen](docs/img/varial-confirm.png): no memo to type). 2 XLM: [paid](https://stellar.expert/explorer/testnet/tx/71642f7491039ded154c5764619cb13b0baef373dbddd91bf57c504c12cf7ce9) and [collected](https://stellar.expert/explorer/testnet/tx/63b9f30ba67da918cf4efd4329f14e8d9d09bb07a1669f546d9384bad27c5903). 1 USDC: [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Neither invoice had a contract when it was paid. Our own test: we made the business's account for it. On an earlier build, Varial's own Send also [paid an invoice address](https://stellar.expert/explorer/testnet/tx/1f9dcfb0fea990b7f2cac3a8b4179710ae23767d563edefda291a5e2a355e224). No other wallet tried |
 | Asking the business's website | 24 Dec 2026, in Chrome: the website written on the invoice says yes, and with the page's test wallet the invoice is [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41); on the forgery it says no and paying is off. The day before, typing the website, with a simulated wallet: the example studio's website lists the account, the customer [pays 20 XLM](https://stellar.expert/explorer/testnet/tx/d574cea239c25f31f738e836d92248406baf50bce47af5beb72ef10ebbe28e57) and the studio's account [gets them](https://stellar.expert/explorer/testnet/tx/666cf3b2f25a7bd24ffd7be21260ede61c3d74b872c773648c922da4bae8021f). We also asked a real company's website, `circle.com`: it lists its own account and not the forger's. That was only a read. Circle has nothing to do with this project |
 | [The video](https://eras256.github.io/memoless/demo.mp4) | Recorded on 24 Dec 2026 on the live site and the explorer, in Chrome, paying with the page's own test wallet. Three real testnet transactions on one invoice: [the deposit](https://stellar.expert/explorer/testnet/tx/ef13bad1928d9dc800088c15d70ed315799074c7896c3faa26d5a8225d3d29d7), [the thief gets 0](https://stellar.expert/explorer/testnet/tx/8bba491853144ea4623827f61fa57b3731c36c8f716f66cbca8572155bdea6eb) and [the studio gets the money](https://stellar.expert/explorer/testnet/tx/53defc4688d90e9355482bba6f0b1c5cc4f5c794b8459debd885b3a751f9a409). A script sent the thief's two. The two invoices in the first scene are drawn as an example, and the edited one is the link from step 1 |
-| [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. An invoice in two payments was only run in Chrome with a simulated wallet, a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). |
+| [The pages](https://eras256.github.io/memoless/) in `app/` | Make, pay and collect an invoice on testnet. An invoice in two payments was run in Chrome only. On 24 Dec 2026, with the page's own test wallet, on a local build: [deposit](https://stellar.expert/explorer/testnet/tx/3a3a66aef4063c15370705a1d9e8d43e1f39a29acee4d2b0caf33b7fd1c71c55) and [collect](https://stellar.expert/explorer/testnet/tx/407f15511e6fe19c24a1d29cf7b45d565744df3f0628c44a6d231f0e50aa55fc) of the whole 100 XLM. Before that, with a script that signs with a throwaway account: [deposit](https://stellar.expert/explorer/testnet/tx/fa257c823725e44c1bc40675f1c3a324327503ba3764357d694cd70bad36aae3), [balance](https://stellar.expert/explorer/testnet/tx/8a1c1c8fb578151edd9e3356b6d59498867f4b60789a2e9cdd3a921a9bd85585), [collect](https://stellar.expert/explorer/testnet/tx/e934dcfea2210388a6d661d1db462bffa9f0c1f94e20d340584bb98659b93d09). |
+| [The mainnet page](https://eras256.github.io/memoless/mainnet/) | Reads our one invoice from two public nodes, `mainnet.sorobanrpc.com` and `rpc.lightsail.network`, which aren't ours. It has no wallet and no pay button |
 | The test wallet | Two testnet keys made in your browser and kept there, one for the business and one for the customer. Friendbot sends them XLM, and they buy testnet USDC with it. It is only for trying the pages: a business would use its own wallet |
 | The receipt, its PDF and the Excel list | Read from testnet, 24 Dec 2026, in Chrome: [the example](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9), a half-paid invoice, an overpaid one in Japanese and one with the longest texts the form takes. We scanned the codes in the PDFs and opened the list in Excel. The WhatsApp and email buttons only write the message: your app sends it |
 | Users | None yet |
@@ -286,6 +319,18 @@ What they found confusing, and what we did:
 
 </details>
 
+## Where things are
+
+| Path | What is there |
+| --- | --- |
+| [`contracts/`](contracts) | The factory, the invoice and their shared terms, in Rust, with 13 tests |
+| [`src/`](src) | The address, the check before paying, the website check and reading an invoice's state, in TypeScript |
+| [`app/`](app) | The pages, in Next.js, exported as static files to GitHub Pages |
+| [`spec/`](spec/README.md) | The address format, examples, and a second implementation in Python |
+| [`docs/self-review.md`](docs/self-review.md) | What we looked for, found, fixed and left |
+| [`AGENTS.md`](AGENTS.md) | Commands to install, run, test and build |
+| [`llms.txt`](https://eras256.github.io/memoless/llms.txt) | This project in one page, for tools that read text |
+
 ## What it doesn't do
 
 - **It can't tell a real website from a lookalike.** It says which website stands behind the account. Knowing that website is the customer's part, so the page asks before the first payment.
@@ -298,6 +343,8 @@ What they found confusing, and what we did:
 - **It doesn't give refunds.** The money goes to the business, which sends back an overpayment with a normal payment.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
 - **A receipt shows what arrived, not who sent it.** It doesn't prove who made the invoice either, and it isn't a tax invoice. Each payment is listed only while the network keeps its history (about 7 days); the total stays.
+- **The businesses in the examples aren't real.** Estudio Nopal, Example studio and Acme are made-up names, and every payment listed here is a test, not a customer.
+- **You can't pay on mainnet from our pages.** They only show the one invoice we ran there.
 - **It isn't audited.** We reviewed it ourselves and wrote down [what we found and fixed](docs/self-review.md).
 
 ## Who made it
