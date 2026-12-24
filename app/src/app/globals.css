@@ -1700,3 +1700,28 @@ main.tool {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Try it with nothing installed: the example on /invoice and the way in from the landing. */
+.try-box {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+  padding: 1rem;
+  border: var(--bw) dashed var(--line);
+}
+
+.try-box p {
+  margin: 0;
+}
+
+.do-it {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin: 2rem 0;
+}
+
+.do-it h3,
+.do-it p {
+  margin: 0;
+}

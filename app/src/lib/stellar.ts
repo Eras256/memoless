@@ -1,5 +1,5 @@
 // Testnet-only helpers for the payment page. Nothing here holds a secret key:
-// the wallet signs, this code only builds and submits.
+// the wallet signs (or the test wallet, test-wallet.ts), this code only builds and submits.
 import { Asset, Networks, StrKey, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 
 export const RPC_URL = "https://soroban-testnet.stellar.org";

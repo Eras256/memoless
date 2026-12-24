@@ -1,5 +1,7 @@
 // Stellar Wallets Kit, loaded in the browser only (it touches the DOM).
+import { TransactionBuilder } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE } from "@/lib/stellar";
+import { testKeyFor } from "@/lib/test-wallet";
 
 export type Kit = typeof import("@creit.tech/stellar-wallets-kit/sdk").StellarWalletsKit;
 
@@ -23,7 +25,14 @@ export async function connectWallet(): Promise<string> {
   return address;
 }
 
+/** Signs with the wallet that owns the account: the test wallet of this browser, or the one connected. */
 export async function signWithWallet(xdr: string, address: string): Promise<string> {
+  const test = testKeyFor(address);
+  if (test) {
+    const tx = TransactionBuilder.fromXDR(xdr, NETWORK_PASSPHRASE);
+    tx.sign(test);
+    return tx.toXDR();
+  }
   const { signedTxXdr } = await (await getKit()).signTransaction(xdr, {
     networkPassphrase: NETWORK_PASSPHRASE,
     address,

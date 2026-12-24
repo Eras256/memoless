@@ -20,6 +20,7 @@ import { payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } f
 import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
+import { testAccount } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import Memo from "@/components/memo";
 
@@ -87,6 +88,9 @@ export default function InvoicesView() {
     void getKit();
     const saved = savedInvoices();
     setList(saved);
+    // From the payment page, right after paying an invoice made here.
+    const wanted = window.location.hash.startsWith("#a=") ? window.location.hash.slice(3) : null;
+    if (saved.some((s) => s.address === wanted)) setOpen(wanted);
     void (async () => {
       for (const s of saved) await readOne(s);
     })();
@@ -300,7 +304,7 @@ export function Detail({
   const code = tokenByContract(invoice.token)?.code ?? "?";
   // "loading" while readPaidPerPart runs; "gone" only when the history is missing or doesn't add up.
   const [parts, setParts] = useState<bigint[] | "loading" | "gone">("loading");
-  const [phase, setPhase] = useState<"idle" | "sign" | "send">("idle");
+  const [phase, setPhase] = useState<"idle" | "prepare" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -322,12 +326,13 @@ export function Detail({
     };
   }, [read, invoice]);
 
-  async function collect() {
+  async function collect(withTest = false) {
     setError(null);
     setHash(null);
     let signed = false;
     try {
-      const signer = await connectWallet();
+      if (withTest) setPhase("prepare");
+      const signer = withTest ? await testAccount("business") : await connectWallet();
       setPhase("sign");
       const account = await server.getAccount(signer);
       const tx = new TransactionBuilder(account, {
@@ -348,7 +353,7 @@ export function Detail({
       setError(
         signed
           ? `${message} Look the transaction up on the explorer before trying again.`
-          : `${message} Nothing was sent. Check that your wallet is on Testnet, then try again.${
+          : `${message} Nothing was sent.${withTest ? "" : " Check that your wallet is on Testnet, then try again."}${
               code === "USDC" ? ` If it fails again, the account on the invoice may not accept ${code} yet.` : ""
             }`,
       );
@@ -437,26 +442,38 @@ export function Detail({
 
       {!isExample && (
         <>
-          <button
-            type="button"
-            className="btn-orange"
-            onClick={() => void collect()}
-            disabled={phase !== "idle" || toCollect <= 0n}
-          >
-            {phase === "sign"
-              ? "Waiting for your signature..."
-              : phase === "send"
-                ? "Sending..."
-                : toCollect > 0n
-                  ? `Collect ${units(toCollect)} ${code}`
-                  : !s
-                    ? "Collect"
-                    : BigInt(s.received) > 0n
-                      ? "Already collected"
-                      : "Nothing to collect yet"}
-          </button>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn-orange"
+              onClick={() => void collect()}
+              disabled={phase !== "idle" || toCollect <= 0n}
+            >
+              {phase === "sign"
+                ? "Waiting for your signature..."
+                : phase === "send"
+                  ? "Sending..."
+                  : toCollect > 0n
+                    ? `Collect ${units(toCollect)} ${code}`
+                    : !s
+                      ? "Collect"
+                      : BigInt(s.received) > 0n
+                        ? "Already collected"
+                        : "Nothing to collect yet"}
+            </button>
+            {toCollect > 0n && (
+              <button
+                type="button"
+                className="btn-white"
+                onClick={() => void collect(true)}
+                disabled={phase !== "idle"}
+              >
+                {phase === "prepare" ? "Getting the test wallet ready..." : "Collect with a test wallet"}
+              </button>
+            )}
+          </div>
           <p className="hint">
-            The wallet that signs pays the network fee. It can be any testnet wallet, because the money can only go to
+            The wallet that signs pays the network fee. It can be any testnet wallet, even a test one made here, because the money can only go to
             the account written in the invoice.
           </p>
         </>

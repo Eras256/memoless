@@ -24,7 +24,7 @@ export function tokenByContract(contract: string): Token | undefined {
   return TOKENS.find((t) => t.contract === contract);
 }
 
-const HORIZON = "https://horizon-testnet.stellar.org";
+export const HORIZON = "https://horizon-testnet.stellar.org";
 
 /**
  * Whether a G… account can receive this token today: it exists on testnet and,

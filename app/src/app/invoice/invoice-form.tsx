@@ -12,6 +12,7 @@ import { payLink, saveInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
 import { TOKENS, canReceive, tokenByContract, type Token } from "@/lib/tokens";
+import { testAccount } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
 import { StrKey } from "@stellar/stellar-sdk";
 
@@ -63,6 +64,7 @@ export default function InvoiceForm() {
   const [payee, setPayee] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     void getKit();
@@ -75,6 +77,28 @@ export default function InvoiceForm() {
     } catch (e) {
       setError(`${errorMessage(e, "The wallet didn't connect.")} Open your wallet app and try again, or paste the account.`);
     }
+  }
+
+  /** A testnet account made in this browser, to try the whole thing with nothing installed. */
+  async function useTestAccount() {
+    setError(null);
+    setPreparing(true);
+    try {
+      setPayee(await testAccount("business"));
+    } catch (e) {
+      setError(errorMessage(e, "The test account wasn't made. Try again in a minute."));
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  function fillExample() {
+    setFrom("My test studio");
+    setTo("Test customer");
+    setNumber("0001");
+    setConcept("Brand design, first round");
+    setAmount("100");
+    void useTestAccount();
   }
 
   async function make(event: FormEvent<HTMLFormElement>) {
@@ -121,6 +145,15 @@ export default function InvoiceForm() {
   return (
     <>
       <form onSubmit={make} className="form-grid tool-step">
+        <div className="try-box">
+          <p>
+            <strong>Just trying it?</strong> Fill in an example with a test account. Then pay it and collect it yourself,
+            with no wallet and nothing to install.
+          </p>
+          <button type="button" className="btn-white" onClick={fillExample} disabled={preparing}>
+            {preparing ? "Making a test account..." : "Fill in an example"}
+          </button>
+        </div>
         <Field id="from" label="Your name or business" hint="How your customer knows you. It's printed on the invoice.">
           <input value={from} onChange={(e) => setFrom(e.target.value)} maxLength={80} autoComplete="organization" required />
         </Field>
@@ -183,9 +216,14 @@ export default function InvoiceForm() {
           />
         </Field>
         {!payee && (
-          <button type="button" className="btn-white" onClick={connect}>
-            Fill it from my wallet
-          </button>
+          <div className="actions">
+            <button type="button" className="btn-white" onClick={connect}>
+              Fill it from my wallet
+            </button>
+            <button type="button" className="btn-white" onClick={() => void useTestAccount()} disabled={preparing}>
+              {preparing ? "Making a test account..." : "Use a test account"}
+            </button>
+          </div>
         )}
 
         <button type="submit" className="btn-orange">

@@ -31,10 +31,12 @@ const APP_DATA = {
 
 const IC3 = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf";
 
+const ECB = "https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html";
+
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Do I need to know about crypto?",
-    a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode.",
+    a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode. To just try it you need neither: the pages can make a test wallet for you.",
   },
   { q: "Is this real money?", a: "No. Everything here uses practice money with no value." },
   { q: "What does my customer type?", a: "Nothing. The link has the whole invoice, and their page checks it before they pay." },
@@ -114,6 +116,16 @@ export default function Home() {
             to take the money, twice. The payment and both attempts link to the explorer.
           </p>
           <TestRun />
+          <div className="do-it">
+            <h3>Or do every step yourself</h3>
+            <p>
+              Make an invoice, pay it as the customer and collect it as the business. The pages make a test wallet for
+              you: nothing to install.
+            </p>
+            <Link href="/invoice" className="btn btn-white">
+              Try it from start to finish
+            </Link>
+          </div>
           <DemoVideo />
         </div>
       </section>
@@ -144,6 +156,11 @@ export default function Home() {
           <p className="story-fact">
             <strong>$3,046,598,558</strong> reported lost to business email compromise in 2025. That covers every form
             of it, not only invoices. <a href={IC3}>FBI IC3 2025 report</a>
+          </p>
+          <p className="story-fact">
+            Banks already had to answer this. Since 9 October 2025, banks in the euro area must offer to check that the
+            name matches the account <strong>before you pay</strong>. <a href={ECB}>European Central Bank</a>.
+            Memoless brings a check before paying to invoices on Stellar.
           </p>
           <p className="hint">Estudio Nopal is an example, not a customer.</p>
         </div>
