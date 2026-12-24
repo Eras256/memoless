@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Each page sets its own title; the template adds the name. The landing uses the default.
   title: { default: "Memoless: the address is the invoice", template: "%s · Memoless" },
-  twitter: { card: "summary_large_image", images: ["og.png"] },
+  // The picture comes from each page (pageMeta).
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
