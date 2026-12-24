@@ -25,6 +25,8 @@ export interface Invoice {
   parts: string[];
   /** Random hex, so nobody can guess the invoice from its address. */
   secret: string;
+  /** The business's website, if it has one. The customer's page asks it whether `payee` is theirs. */
+  website?: string;
 }
 
 /** What the contract hashes. */
@@ -44,7 +46,10 @@ export function total(invoice: Invoice): bigint {
 
 /** The exact text whose SHA-256 goes in the terms. An array, so the order is fixed. */
 export function detailsText(i: Invoice): string {
-  return JSON.stringify(['memoless-invoice-1', i.number, i.from, i.to, i.concept, i.parts, i.secret]);
+  const text: unknown[] = ['memoless-invoice-1', i.number, i.from, i.to, i.concept, i.parts, i.secret];
+  // Only when there is one, so invoices without a website keep the address they always had.
+  if (i.website !== undefined) text.push(i.website);
+  return JSON.stringify(text);
 }
 
 export function termsOf(i: Invoice): Terms {

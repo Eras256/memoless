@@ -1,6 +1,6 @@
 "use client";
 
-// First payment to a business: ask its own website whether the account is theirs.
+// First payment to a business: what its own website says about the account.
 // The browser reads the site directly. Nothing goes through a server of ours.
 import { useState } from "react";
 import { askWebsite, type WebsiteAnswer, type WebsiteCheck } from "@memoless/website.ts";
@@ -30,11 +30,35 @@ const ANSWER: Record<WebsiteAnswer, { icon: keyof typeof ICON; title: (host: str
   },
 };
 
+/** The invoice named this website, so whoever made the invoice chose it. */
+const NAMED: Partial<Record<WebsiteAnswer, string>> = {
+  listed: "Whoever makes an invoice writes the website on it, and a thief can write their own. So the question left is yours: did you know this website before?",
+  not_listed:
+    "The invoice says it comes from there, and that website says no. Someone may have written the invoice again with their own account. Ask the business, on a phone number you already had.",
+  no_list: "So it can't tell us whether this account is theirs. Call them and compare the whole account.",
+  unreadable: "So it can't tell us whether this account is theirs. Call them and compare the whole account.",
+};
+
+/** What the website said. `named` when the website came written on the invoice, not typed by the customer. */
+export function WebsiteAnswerCard({ result, named = false }: { result: WebsiteCheck; named?: boolean }) {
+  const a = ANSWER[result.answer];
+  return (
+    <div className={`website-answer website-${result.answer}${named ? " is-named" : ""}`}>
+      <p className="website-title">
+        <VerdictIcon icon={a.icon} /> {a.title(result.host)}
+      </p>
+      <p>{(named && NAMED[result.answer]) || a.text}</p>
+    </div>
+  );
+}
+
 export default function WebsiteCheckForm({
   account,
+  label = "Or ask their website",
   onAnswer,
 }: {
   account: string;
+  label?: string;
   onAnswer?: (answer: WebsiteCheck | null) => void;
 }) {
   const [text, setText] = useState("");
@@ -68,7 +92,7 @@ export default function WebsiteCheckForm({
         void ask();
       }}
     >
-      <label htmlFor="website">Or ask their website</label>
+      <label htmlFor="website">{label}</label>
       <div className="website-row">
         <input
           id="website"
@@ -96,14 +120,7 @@ export default function WebsiteCheckForm({
         Type it yourself. Don&apos;t copy it from the invoice or the email.
       </p>
       <div aria-live="polite">
-        {result && (
-          <div className={`website-answer website-${result.answer}`}>
-            <p className="website-title">
-              <VerdictIcon icon={ANSWER[result.answer].icon} /> {ANSWER[result.answer].title(result.host)}
-            </p>
-            <p>{ANSWER[result.answer].text}</p>
-          </div>
-        )}
+        {result && <WebsiteAnswerCard result={result} />}
         {error && (
           <p className="error" role="alert">
             {error}

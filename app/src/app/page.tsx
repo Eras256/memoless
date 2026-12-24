@@ -5,6 +5,7 @@ import Reveal from "@/components/reveal";
 import ShareButton from "@/components/share-button";
 import TestRun from "@/components/test-run";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
+import { FORGED_INVOICE_CODE } from "@/lib/example";
 import { GITHUB_URL, SITE_URL, pageMeta } from "@/lib/site";
 import { TOY_INVOICE, tamper } from "@/lib/toy";
 import HomeRedirect from "./home-redirect";
@@ -43,6 +44,16 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "What if the invoice was changed?",
     a: "Their page says \u201cDon't pay. This invoice was edited after it was made.\u201d and turns the pay button off.",
+  },
+  {
+    q: "What if a thief writes the whole invoice again?",
+    a: (
+      <>
+        Then its address matches, so your page asks the business&rsquo;s own website which accounts are theirs. If this
+        one isn&rsquo;t there, it says &ldquo;Don&rsquo;t pay&rdquo; and turns the pay button off.{" "}
+        <Link href={`/pay/#i=${FORGED_INVOICE_CODE}`}>Open a forged one</Link>
+      </>
+    ),
   },
   {
     q: "Who can move the money?",
@@ -211,8 +222,9 @@ export default function Home() {
           </h2>
           <ul className="honest">
             <li>
-              It doesn&rsquo;t prove who made the invoice. If it&rsquo;s the first time you pay that business, ask
-              their website from the payment page, or call them and compare the account.
+              It can&rsquo;t tell you that a website is the real one. The first time you pay a business, the page asks
+              the website on the invoice whether the account is theirs. That you knew that website before is your part.
+              If they don&rsquo;t have one, call them and compare the account.
             </li>
             <li>It doesn&rsquo;t protect someone who pays an account copied from an email without opening the link.</li>
             <li>It runs on practice money with no value, and no outside expert has reviewed the code yet.</li>

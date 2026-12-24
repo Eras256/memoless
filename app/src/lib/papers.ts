@@ -53,6 +53,7 @@ export function receiptOf(invoice: Invoice, status: InvoiceStatus, code: string,
     rows: [
       { label: "Invoice", value: invoice.number },
       { label: "From", value: invoice.from },
+      ...(invoice.website ? [{ label: "Website on the invoice", value: invoice.website }] : []),
       { label: "To", value: invoice.to },
       { label: "For", value: invoice.concept },
       { label: "Invoice total", value: amount(sumParts(invoice.parts)) },

@@ -1,7 +1,8 @@
 // Does the business's own website say this account is theirs? Many Stellar
 // businesses publish their accounts in https://their-site/.well-known/stellar.toml
-// (SEP-1). The customer types the website: it is never taken from the invoice,
-// because whoever forged the invoice would write their own.
+// (SEP-1). An invoice can name its website, and then the customer's page asks it
+// alone. Whoever forges an invoice can name a website of their own, so a yes is
+// only worth something if the customer already knew that website: the page asks.
 import { StellarToml } from '@stellar/stellar-sdk';
 
 export type WebsiteAnswer =

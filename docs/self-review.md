@@ -9,6 +9,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 | A forger copies the name of a business the customer already paid, with a Cyrillic letter, an accent or an invisible character in it. The page said "first time you pay this business" instead of "Stop". | Names are compared by how they look (`src/check.ts`). |
 | Once the deposit was paid, anyone could send a tiny amount to the invoice's address and the page would offer the deposit again. Nobody could take the money, but the customer could pay twice. We did it on testnet: [the deposit](https://stellar.expert/explorer/testnet/tx/b87d53f5f18d24d5624524190785229058a1a61bb4e2c4b24a1963cfde25bf28), then [0.0000001 XLM from a stranger](https://stellar.expert/explorer/testnet/tx/71af61a2588fea8284eadd5c5c9323e31088d0057026c03626f8ed8bc8bc4e95). | Money sent without a payment number no longer hides which payments arrived (`paidPerPart` in `src/status.ts`). |
 | After 30 seconds without an answer from the network, the pay button came back, while the first payment was still valid for 120. | The page waits until the first payment can't arrive any more. |
+| A thief could write the whole invoice again. The address matched, and the page only said "ask their website, or call": the check that catches it was up to the customer. | The website is one of the invoice's terms, and the page asks it alone (24 December, `src/website.ts`). If the website lists other accounts, paying is off. |
 | A link could carry characters that reverse the text on screen, empty names or an impossible date. | Those links are refused (`src/link.ts`). |
 
 ## Checked, nothing to fix
@@ -22,6 +23,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 ## Known and left as it is
 
 - The libraries we use have open advisories (`npm audit`), most of them inside the wallet kit, in the WalletConnect packages. Fixing them means changing major versions, so we didn't do it days before the deadline.
+- The website on an invoice is written by whoever made it. A lookalike website that lists the thief's account gets a question, "did you already know it?", not a "Don't pay". A customer who says yes without looking can still be fooled.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
 - The test wallet (added 24 December) keeps two secret keys in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
 - If a business you paid gets a new account, invoices with the old account still say "same account you paid before".

@@ -3,10 +3,12 @@
 // The landing's toy: tamper with an example invoice and see what the customer's
 // page answers. The answers come from the real checkInvoice; nothing is sent.
 import { useState } from "react";
+import Link from "next/link";
 import { total } from "@memoless/address.ts";
 import { units } from "@memoless/format.ts";
 import Memo, { MOOD } from "@/components/memo";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
+import { FORGED_INVOICE_CODE } from "@/lib/example";
 import { tamper, type Tamper } from "@/lib/toy";
 
 const BUTTONS: { kind: Exclude<Tamper, "none">; label: string }[] = [
@@ -20,7 +22,7 @@ const EXPLAIN: Record<Tamper, string> = {
   amount: "The balance went from 50 to 90. The details no longer give the address in the link.",
   account: "Someone put their own account on it. The details no longer give the address in the link.",
   forgery:
-    "The address matches because the forger wrote a whole new invoice. The account gives it away: this customer paid Estudio Nopal at another one. On a first payment, ask the business's website or call them.",
+    "The address matches because the forger wrote a whole new invoice. The account gives it away: this customer paid Estudio Nopal at another one. And on a first payment, the page asks the business's own website.",
 };
 
 export default function ForgeryToy() {
@@ -71,7 +73,15 @@ export default function ForgeryToy() {
           </p>
           <Memo mood={MOOD[r.check.verdict]} />
         </div>
-        <p>{EXPLAIN[kind]}</p>
+        <p>
+          {EXPLAIN[kind]}
+          {kind === "forgery" && (
+            <>
+              {" "}
+              <Link href={`/pay/#i=${FORGED_INVOICE_CODE}`}>Open one as a new customer</Link>
+            </>
+          )}
+        </p>
       </div>
       <p className="scene-note">Example. Nothing is sent. The mailbox is called Memo: the only memo here.</p>
     </div>
