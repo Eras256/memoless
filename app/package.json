@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --test src/lib/*.test.ts"
+    "test": "node --test src/lib/*.test.ts",
+    "test:browser": "node --test browser/pages.test.mjs"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",
@@ -26,9 +27,17 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   },
   "overrides": {
-    "axios": "1.22.0"
+    "axios": "1.22.0",
+    "es-toolkit": "^1.53.1",
+    "semver": "^7.8.6",
+    "stream-json": "^3.6.0",
+    "zod": "^4.6.6",
+    "jayson": {
+      "uuid": "^11.1.1"
+    }
   }
 }

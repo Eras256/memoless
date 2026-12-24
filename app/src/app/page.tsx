@@ -64,6 +64,16 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Who can move the money?",
     a: "The business presses Collect, and the wallet that signs pays the network fee. Anyone else could do it too, but the money can only go to the account written in the invoice. There is no owner and no admin.",
   },
+  {
+    q: "What if they only sent me an account?",
+    a: (
+      <>
+        Then there is no invoice to check. Paste the account on <Link href="/pay">the Pay page</Link> and type the
+        business&rsquo;s website: the page asks that website whether the account is theirs. If the website doesn&rsquo;t
+        publish its accounts, call them.
+      </>
+    ),
+  },
   { q: "What if they pay too much?", a: "You send the extra back with a normal payment. Memoless doesn't do refunds." },
   {
     q: "How does it work underneath?",
@@ -116,13 +126,21 @@ export default function Home() {
             <p className="lead">
               Pay it before its contract exists. The money can only go to the account on the invoice.
             </p>
+            <div className="actions">
+              <a href="#test" className="btn btn-orange btn-big">
+                Try a test payment
+              </a>
+              <Link href="/pay" className="btn btn-white btn-big">
+                Check an invoice
+              </Link>
+            </div>
             <p className="hero-points">Nobody can redirect the money, us included · No memo to type · Free to try</p>
           </div>
           <ForgeryToy />
         </div>
       </section>
 
-      <section className="block block-lime" aria-labelledby="test-title">
+      <section className="block block-lime" id="test" aria-labelledby="test-title">
         <div className="block-inner">
           <h2 id="test-title">
             Pay a <span className="tilt tilt-white">test invoice.</span>

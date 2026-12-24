@@ -52,4 +52,5 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - if: ${{ hashFiles('app/package-lock.json') != '' }}
         working-directory: app
-        run: npm ci && npm test && npm run build
+        # The last one opens the built pages in the Chrome that comes with the runner.
+        run: npm ci && npm test && npm run build && npm run test:browser

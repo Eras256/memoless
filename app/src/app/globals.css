@@ -537,7 +537,8 @@ main.landing {
   --focus: var(--lime);
 }
 
-#how-it-works {
+#how-it-works,
+#test {
   scroll-margin-top: 72px;
 }
 
@@ -578,6 +579,16 @@ main.landing {
 
 .hero-points {
   font-weight: 700;
+}
+
+/* Laptops: a smaller title, so the buttons fit on the first screen. */
+@media (min-width: 60rem) and (max-height: 860px) {
+  .hero-grid {
+    align-items: start;
+  }
+  .hero h1 {
+    font-size: 9vh;
+  }
 }
 
 /* Hero scene */
@@ -1590,7 +1601,10 @@ main.tool {
   gap: 0.5rem;
   padding: 0.75rem;
   background: var(--paper);
-  /* White box in both modes, so the error text keeps its dark red. */
+  /* White box in both modes, so its text and lines are always dark. */
+  color: var(--ink);
+  --line: var(--ink);
+  --focus: var(--ink);
   color-scheme: light;
   border: var(--bw) solid var(--ink);
 }

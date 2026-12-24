@@ -1,0 +1,139 @@
+// Opens the built pages (out/) in Chrome and checks what a customer reads before paying.
+// The network is cut: only our own files answer, plus one made-up stellar.toml.
+// Run `npm run build` first, with no NEXT_PUBLIC_BASE_PATH. Needs Google Chrome.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { extname, join } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright-core";
+
+const OUT = join(import.meta.dirname, "..", "out");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".txt": "text/plain" };
+// The example studio: the one account its website lists here.
+const STUDIO = "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U";
+const THIEF = "GDWUWVEKNQSMOBHPNDWXUMZXHICDZQ3ICQMDXVWVJ44MBBYW3L6FB56G";
+
+let server, browser, base;
+
+before(async () => {
+  server = createServer((req, res) => {
+    let file = join(OUT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!existsSync(file)) return void res.writeHead(404).end();
+    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ channel: "chrome" });
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+/** A page with the network cut. Errors thrown by our code fail the test. */
+async function open(t, path, width = 1280, height = 800) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  t.after(() => context.close());
+  await context.route(/.*/, (route) => {
+    const { origin, hostname, pathname } = new URL(route.request().url());
+    if (origin === base) return route.continue();
+    if (hostname === "eras256.github.io" && pathname === "/.well-known/stellar.toml") {
+      return route.fulfill({ headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: `ACCOUNTS=["${STUDIO}"]` });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15_000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  await page.goto(base + path);
+  return page;
+}
+
+const button = (page, name) => page.getByRole("button", { name });
+const verdict = (page, text) => page.locator("#verdict-title", { hasText: text }).waitFor();
+const payIsOff = async (page) => {
+  assert.equal(await button(page, "Use a test wallet").isDisabled(), true);
+  assert.equal(await button(page, /^Connect/).isDisabled(), true);
+};
+
+test("the first screen has a way to try it, on a laptop and on a phone", async (t) => {
+  for (const [w, h] of [[1366, 650], [1440, 900], [390, 844], [320, 640]]) {
+    const page = await open(t, "/", w, h);
+    const link = page.getByRole("link", { name: "Try a test payment" });
+    const box = await link.boundingBox();
+    assert.ok(box && box.y + box.height <= h, `${w}x${h}: ends at ${box?.y + box?.height}`);
+    // It goes to the test, and the bar at the top doesn't cover its title.
+    await link.click();
+    await page.waitForFunction(() => {
+      const title = document.querySelector("#test-title").getBoundingClientRect();
+      return title.top >= document.querySelector(".site-nav").getBoundingClientRect().bottom && title.bottom <= innerHeight;
+    });
+  }
+});
+
+test("a perfect forgery: the website lists other accounts, so paying is off", async (t) => {
+  const page = await open(t, "/");
+  // The link sits inside a closed question, so read where it goes.
+  const href = await page.locator('a[href*="/pay/#i="]', { hasText: "Open a forged one" }).getAttribute("href");
+  await page.goto("about:blank");
+  await page.goto(base + href);
+  await verdict(page, "Don't pay. This account isn't one of those on eras256.github.io.");
+  await payIsOff(page);
+});
+
+test("make an invoice, open it as the customer, then edit it", async (t) => {
+  const page = await open(t, "/invoice/");
+  await button(page, "Fill in an example").click();
+  await button(page, "Make the invoice").click();
+  await page.getByRole("link", { name: "Open the payment page" }).click();
+  await verdict(page, "First time you pay this business. Did you already know eras256.github.io?");
+
+  const link = page.url();
+  const code = link.slice(link.indexOf("#i=") + 3);
+  const edited = JSON.parse(Buffer.from(code, "base64url").toString());
+  edited.invoice.payee = THIEF;
+  await page.goto("about:blank");
+  await page.goto(`${base}/pay/#i=${Buffer.from(JSON.stringify(edited)).toString("base64url")}`);
+  await verdict(page, "Don't pay. This invoice was edited after it was made.");
+  await payIsOff(page);
+});
+
+test("only an account, no link: the page asks the business's website", async (t) => {
+  const page = await open(t, "/pay/");
+  const ask = async (account) => {
+    await page.getByLabel("Paste the account").fill(account);
+    await button(page, "Check this account").click();
+  };
+  await ask(STUDIO.slice(0, 40));
+  await page.getByText("That account is incomplete").waitFor();
+  for (const [account, answer] of [
+    [STUDIO, "eras256.github.io lists this account as its own."],
+    [THIEF, "eras256.github.io lists other accounts, not this one."],
+  ]) {
+    await ask(account);
+    await page.getByLabel("What is the business's website?").fill("eras256.github.io");
+    await button(page, "Ask").click();
+    await page.getByText(answer).waitFor();
+  }
+  // Typing another account takes the old answer away.
+  await page.getByLabel("Paste the account").fill("G");
+  assert.equal(await page.getByText("lists other accounts").count(), 0);
+});
+
+test("the mainnet page has nothing to pay with", async (t) => {
+  const page = await open(t, "/mainnet/");
+  assert.equal(await page.getByRole("button", { name: /pay|wallet|collect/i }).count(), 0);
+});
+
+test("no page is wider than a small phone", async (t) => {
+  for (const path of ["/", "/invoice/", "/pay/", "/receipt/", "/dashboard/", "/mainnet/"]) {
+    const page = await open(t, path, 320, 700);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
+  }
+});

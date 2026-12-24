@@ -20,6 +20,7 @@ import { tokenByContract } from "@/lib/tokens";
 import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import AccountAge from "@/components/account-age";
+import AccountCheck from "@/components/account-check";
 import OldLinkNote from "@/components/old-link-note";
 import { VERDICT, VerdictIcon, type ICON } from "@/components/verdict";
 import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
@@ -138,6 +139,7 @@ export default function PayForm() {
             </p>
           )}
         </form>
+        <AccountCheck />
       </>
     );
   }
