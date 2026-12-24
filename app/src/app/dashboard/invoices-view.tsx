@@ -21,6 +21,7 @@ import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
+import Memo from "@/components/memo";
 
 const server = new rpc.Server(RPC_URL);
 
@@ -141,6 +142,7 @@ export default function InvoicesView() {
       {list.length > 0 && <Totals list={list} reads={reads} />}
       {list.length === 0 ? (
         <div className="empty-wall">
+          <Memo mood="sleeps" size={120} />
           <p>
             No invoices on this device yet. <Link href="/invoice">Make one</Link>, or paste an invoice link below.
           </p>

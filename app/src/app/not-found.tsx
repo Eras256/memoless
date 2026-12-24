@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Memo from "@/components/memo";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
     <main className="page">
+      <Memo mood="asks" size={140} />
       <h1>
         Wrong <span className="tilt">mailbox.</span>
       </h1>
