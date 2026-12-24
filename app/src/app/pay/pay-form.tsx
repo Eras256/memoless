@@ -8,6 +8,7 @@ import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
 import { readPaidPerPart, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
+import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { knownPayees, rememberPayee } from "@/lib/saved";
@@ -244,9 +245,12 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   return (
     <>
       <section className={`verdict ${verdict.tone}`} aria-labelledby="verdict-title">
-        <p className="verdict-title" id="verdict-title">
-          <VerdictIcon icon={verdict.icon} /> {verdict.title}
-        </p>
+        <div className="verdict-head">
+          <p className="verdict-title" id="verdict-title">
+            <VerdictIcon icon={verdict.icon} /> {verdict.title}
+          </p>
+          <Memo mood={MOOD[check.verdict]} />
+        </div>
         {check.verdict === "new_account" && (
           <div className="accounts">
             <div>
@@ -352,6 +356,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         {phase.map((p, i) =>
           p === "paid" && hashes[i] ? (
             <div className="paid-note" key={i}>
+              <Memo mood="paid" />
               <p className="paid-title">
                 <StatusMark state="paid" />{" "}
                 <strong>

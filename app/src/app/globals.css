@@ -1231,6 +1231,77 @@ main.tool {
   margin-top: 0.15em;
 }
 
+.verdict-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Memo, the mailbox with a face (components/memo.tsx) */
+.memo {
+  flex: none;
+  overflow: visible;
+  animation: memo-hop 320ms ease-out;
+}
+
+.memo-shadow {
+  fill: var(--ink);
+}
+
+/* On the black page a black shadow is lost, so there it is blue. */
+@media (prefers-color-scheme: dark) {
+  .page .memo-shadow,
+  .empty-wall .memo-shadow {
+    fill: var(--cobalt);
+  }
+}
+
+.memo-body {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+.memo-lid,
+.memo-coin {
+  fill: var(--lime);
+  stroke: var(--ink);
+}
+
+.memo-flag {
+  fill: var(--cobalt);
+  stroke: var(--ink);
+}
+
+.memo-sign {
+  fill: #ff2e2e;
+  stroke: var(--ink);
+}
+
+.memo-note {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .verdict-head .memo {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@keyframes memo-hop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-10px) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 .verdict-tail,
 .account-tail {
   font-size: 1.15em;

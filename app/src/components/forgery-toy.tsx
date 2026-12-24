@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { total } from "@memoless/address.ts";
 import { units } from "@memoless/format.ts";
+import Memo, { MOOD } from "@/components/memo";
 import { VERDICT, VerdictIcon } from "@/components/verdict";
 import { tamper, type Tamper } from "@/lib/toy";
 
@@ -64,12 +65,15 @@ export default function ForgeryToy() {
       </div>
 
       <div className={`verdict ${v.tone}`} aria-live="polite">
-        <p className="verdict-title">
-          <VerdictIcon icon={v.icon} /> {v.title}
-        </p>
+        <div className="verdict-head">
+          <p className="verdict-title">
+            <VerdictIcon icon={v.icon} /> {v.title}
+          </p>
+          <Memo mood={MOOD[r.check.verdict]} />
+        </div>
         <p>{EXPLAIN[kind]}</p>
       </div>
-      <p className="scene-note">Example. Nothing is sent.</p>
+      <p className="scene-note">Example. Nothing is sent. The mailbox is called Memo: the only memo here.</p>
     </div>
   );
 }
