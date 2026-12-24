@@ -3,6 +3,7 @@
 // Nothing here leaves the device.
 import type { Invoice } from "@memoless/address.ts";
 import type { KnownPayee } from "@memoless/check.ts";
+import { encodeLink } from "@memoless/link.ts";
 
 const INVOICES = "memoless.invoices.v1";
 const PAID = "memoless.paid.v1";
@@ -15,6 +16,19 @@ export interface SavedInvoice {
   link: string;
   savedAt: string;
 }
+
+/** A page of this same site for one invoice. It goes after the #, which browsers don't send to the server. */
+function invoicePage(page: "pay" | "receipt", invoice: Invoice, address: string): string {
+  // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  return `${window.location.origin}${base}/${page}/#i=${encodeLink({ invoice, address })}`;
+}
+
+/** The link the customer opens to check the invoice and pay it. */
+export const payLink = (invoice: Invoice, address: string) => invoicePage("pay", invoice, address);
+
+/** What the invoice received, for anyone who has the link. */
+export const receiptLink = (invoice: Invoice, address: string) => invoicePage("receipt", invoice, address);
 
 function read<T>(key: string): T[] {
   try {

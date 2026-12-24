@@ -10,7 +10,7 @@ import { readPaidPerPart, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
-import { knownPayees, rememberPayee } from "@/lib/saved";
+import { knownPayees, receiptLink, rememberPayee } from "@/lib/saved";
 import { codeFromHash, dueDay, groupsOf4, payPlan, type NetworkRead } from "@/lib/pay-state";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -373,6 +373,14 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           </p>
         )}
       </div>
+
+      {check.verdict !== "changed" && network.kind === "read" && network.received > 0n && (
+        <p>
+          <a className="btn btn-white" href={receiptLink(invoice, check.expected)} target="_blank" rel="noreferrer">
+            See the receipt
+          </a>
+        </p>
+      )}
 
       {!token ? (
         <p className="error">
