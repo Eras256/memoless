@@ -3,6 +3,7 @@
 // /mainnet: our one real invoice, read from the main network each time. There is no wallet and no pay button here.
 import { useEffect, useState } from "react";
 import { rpc } from "@stellar/stellar-sdk";
+import { invoiceContract, paymentAddress } from "@memoless/address.ts";
 import { readStatus, type InvoiceStatus } from "@memoless/status.ts";
 import { VerdictIcon } from "@/components/verdict";
 import Memo from "@/components/memo";
@@ -12,12 +13,13 @@ import {
   MAINNET_PASSPHRASE,
   MAINNET_RPCS,
   MAINNET_RUN,
-  mainnetAddress,
   mainnetContract,
-  mainnetPaymentAddress,
   mainnetTx,
 } from "@/lib/mainnet";
 import { units } from "@/lib/pay-state";
+
+// Worked out here from the invoice, never written by hand.
+const address = invoiceContract(invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE);
 
 type Read = { kind: "loading" } | { kind: "failed" } | { kind: "read"; status: InvoiceStatus };
 
@@ -119,12 +121,12 @@ export default function MainnetView() {
           </dl>
           <p>
             Its address, worked out by this page from the invoice:{" "}
-            <a className="mono" href={mainnetContract(mainnetAddress())} target="_blank" rel="noreferrer">
-              {mainnetAddress()}
+            <a className="mono" href={mainnetContract(address)} target="_blank" rel="noreferrer">
+              {address}
             </a>
           </p>
           <p>
-            Paid to its payment number 1: <span className="mono">{mainnetPaymentAddress()}</span>
+            Paid to its payment number 1: <span className="mono">{paymentAddress(address, 1)}</span>
           </p>
         </div>
       </section>

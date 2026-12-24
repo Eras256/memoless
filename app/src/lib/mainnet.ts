@@ -1,7 +1,8 @@
 // Our one invoice on Stellar's main network: 1 XLM of our own, between two accounts we hold.
 // Pages only read it. Nothing here can build, sign or send a mainnet transaction.
-// mainnet.test.ts compares it with spec/vectors.json and the README.
-import { invoiceContract, paymentAddress, type Invoice } from "../../../src/address.ts";
+// mainnet.test.ts compares it with spec/vectors.json and the README, and src/spec.test.ts
+// checks that the invoice there gives the address it was paid at.
+import type { Invoice } from "../../../src/address.ts";
 
 export const MAINNET_PASSPHRASE = "Public Global Stellar Network ; September 2015";
 export const MAINNET_FACTORY = "CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4";
@@ -19,10 +20,6 @@ export const MAINNET_INVOICE: Invoice = {
   parts: ["10000000"],
   secret: "4f0e3764b60404ca11b3a2e81b2c7830",
 };
-
-/** Worked out here from the invoice, never written by hand. */
-export const mainnetAddress = () => invoiceContract(MAINNET_INVOICE, MAINNET_FACTORY, MAINNET_PASSPHRASE);
-export const mainnetPaymentAddress = () => paymentAddress(mainnetAddress(), 1);
 
 export const mainnetTx = (hash: string) => `https://stellar.expert/explorer/public/tx/${hash}`;
 export const mainnetContract = (id: string) => `https://stellar.expert/explorer/public/contract/${id}`;
