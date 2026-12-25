@@ -95,3 +95,46 @@ export function groupsOf4(account: string): string[] {
 export function dueDay(seconds: number): string {
   return new Date(seconds * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 }
+
+/** The line at the top of the Pay box, and the control to press now (null when there is nothing to press). */
+export interface PayStep {
+  press: "box" | "wallet" | "pay" | null;
+  text: string;
+}
+
+/** What the page is doing right now or, when it's waiting for the customer, what comes next. */
+export function nextStep(s: {
+  /** This invoice can't be paid from here. */
+  blocked: boolean;
+  read: NetworkRead["kind"];
+  allOff: boolean;
+  doing: "wallet" | "sign" | "send" | null;
+  /** The business's website hasn't answered yet. */
+  asking: boolean;
+  /** There is a box to tick and it's empty. */
+  box: boolean;
+  wallet: "none" | "test" | "own";
+  code: string;
+  /** What the open pay button says. */
+  pay: string;
+}): PayStep {
+  const wait = (text: string): PayStep => ({ press: null, text });
+  if (s.blocked) return wait("Paying is turned off for this invoice.");
+  if (s.doing === "wallet") return wait("Making a test wallet and getting it practice money. This can take 20 seconds.");
+  if (s.doing === "sign") return wait(s.wallet === "test" ? "Signing with the test wallet." : "Approve the payment in your wallet.");
+  if (s.doing === "send") return wait("Sending the payment. The network takes a few seconds to confirm it.");
+  if (s.read === "loading") return wait("One moment: checking whether this invoice was already paid.");
+  if (s.allOff) return wait("Paying is off: see the note above.");
+  if (s.asking) return wait("One moment: asking the business's website about this account.");
+  if (s.box) {
+    const then = s.wallet === "none" ? "After that you need a wallet, and this page can make one." : `Then press ${s.pay}.`;
+    return { press: "box", text: `Next: tick the box, only if it's true. ${then}` };
+  }
+  if (s.wallet === "none") {
+    return {
+      press: "wallet",
+      text: `Next: get a wallet. Press "Use a test wallet" and this page makes one, with practice money. Or connect yours, set to Testnet and with some ${s.code}.`,
+    };
+  }
+  return { press: "pay", text: `Ready. Press ${s.pay}.` };
+}

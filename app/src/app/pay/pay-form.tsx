@@ -13,7 +13,7 @@ import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
-import { codeFromHash, dueDay, groupsOf4, isOverdue, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, type NetworkRead } from "@/lib/pay-state";
 import { paidText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -298,6 +298,19 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     return split ? `Pay ${partName(i)} (${owed})` : `Pay ${owed}`;
   };
 
+  const open = invoice.parts.map((_, i) => i).filter((i) => !plan.partDone[i] && phase[i] !== "paid");
+  const step = nextStep({
+    blocked,
+    read: network.kind,
+    allOff: plan.allOff,
+    doing: preparing ? "wallet" : phase.includes("sign") ? "sign" : phase.includes("send") ? "send" : null,
+    asking: askingNamed,
+    box: needsCompare,
+    wallet: !wallet ? "none" : testKeyFor(wallet) ? "test" : "own",
+    code,
+    pay: open.length === 1 ? `"${buttonText(open[0]!)}"` : "the payment you want to make",
+  });
+
   return (
     <>
       <div className="asks">
@@ -511,6 +524,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       ) : (
         <div className="tool-step">
           <h2 className="tool-step-title">Pay</h2>
+          <p className={`next-line${step.press ? " is-now" : ""}`} role="status">
+            {step.text}
+          </p>
           {check.verdict === "new_account" && !denied && !askingNamed && (
             <label className="choice-row">
               <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />
@@ -531,7 +547,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               </button>
               <button
                 type="button"
-                className="btn-white"
+                className={step.press === "wallet" ? "btn-orange" : "btn-white"}
                 onClick={() => void useTestWallet()}
                 disabled={blocked || preparing || plan.allOff}
               >
@@ -554,18 +570,6 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               </button>
             ))}
           </div>
-          {blocked ? (
-            <p className="hint">Paying is turned off for this invoice.</p>
-          ) : plan.allOff ? (
-            <p className="hint">Paying is off: see the note above.</p>
-          ) : needsCompare ? (
-            <p className="hint">Tick the box above once you&apos;ve checked it. Then you can pay.</p>
-          ) : !wallet ? (
-            <p className="hint">
-              Connect a wallet set to Testnet, with some {token.code}. Or use a test wallet: this page makes one, with
-              practice money and nothing to install.
-            </p>
-          ) : null}
         </div>
       )}
     </>

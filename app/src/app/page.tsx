@@ -12,7 +12,7 @@ import { TOY_INVOICE, tamper } from "@/lib/toy";
 import HomeRedirect from "./home-redirect";
 
 const DESCRIPTION =
-  "Pay an invoice before its contract exists. The money can only go to the account written on it, and an edited invoice gets another address. Practice money on Stellar testnet.";
+  "If someone edits your invoice, your customer's page says \"Don't pay\". The money can only go to the account on the invoice. Practice money on Stellar testnet.";
 
 export const metadata = {
   ...pageMeta("/", "Memoless: the address is the invoice", DESCRIPTION),
@@ -124,7 +124,7 @@ export default function Home() {
               The address is <span className="tilt">the invoice.</span>
             </h1>
             <p className="lead">
-              Pay it before its contract exists. The money can only go to the account on the invoice.
+              If someone edits it, your customer&apos;s page says &ldquo;Don&apos;t pay&rdquo;. The money can only go to the account on it.
             </p>
             <div className="actions">
               <a href="#test" className="btn btn-orange btn-big">
