@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { codeFromHash, dueDay, groupsOf4, isOverdue, payPlan } from "./pay-state.ts";
+import { codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan } from "./pay-state.ts";
 
 const parts = [500_000_000n, 500_000_000n];
 const read = (received: bigint, partsPaid: bigint[] | null = null) => ({ kind: "read" as const, amount: 1_000_000_000n, received, partsPaid });
@@ -71,4 +71,56 @@ test("overdue only when the due day is over in every time zone", () => {
   const end = Date.UTC(2027, 0, 15, 23, 59, 59) / 1000;
   assert.equal(isOverdue(end, (end + 6 * 3600) * 1000), false);
   assert.equal(isOverdue(end, (end + 13 * 3600) * 1000), true);
+});
+
+test("the Pay box always names what comes next, with no step missing", () => {
+  const start = {
+    blocked: false,
+    read: "read" as const,
+    allOff: false,
+    doing: null,
+    asking: false,
+    box: true,
+    wallet: "none" as const,
+    code: "XLM",
+    pay: '"Pay 100 XLM"',
+  };
+  // A first payment with no wallet: the box, then the wallet, then pay.
+  const box = nextStep(start);
+  assert.equal(box.press, "box");
+  assert.match(box.text, /tick the box.* After that you need a wallet/);
+  const wallet = nextStep({ ...start, box: false });
+  assert.equal(wallet.press, "wallet");
+  assert.match(wallet.text, /get a wallet.*"Use a test wallet"/);
+  assert.deepEqual(nextStep({ ...start, box: false, wallet: "test" }), { press: "pay", text: 'Ready. Press "Pay 100 XLM".' });
+  // The wallet first and the box after also works.
+  assert.match(nextStep({ ...start, wallet: "own" }).text, /tick the box.* Then press "Pay 100 XLM"/);
+});
+
+test("the Pay box says what the page is doing, and asks for nothing meanwhile", () => {
+  const ready = {
+    blocked: false,
+    read: "read" as const,
+    allOff: false,
+    doing: null,
+    asking: false,
+    box: false,
+    wallet: "test" as const,
+    code: "XLM",
+    pay: '"Pay 100 XLM"',
+  };
+  for (const [change, text] of [
+    [{ doing: "wallet" as const, wallet: "none" as const }, /Making a test wallet/],
+    [{ doing: "sign" as const }, /Signing with the test wallet/],
+    [{ doing: "sign" as const, wallet: "own" as const }, /Approve the payment in your wallet/],
+    [{ doing: "send" as const }, /Sending the payment/],
+    [{ read: "loading" as const, allOff: true }, /checking whether this invoice was already paid/],
+    [{ read: "failed" as const, allOff: true }, /Paying is off/],
+    [{ asking: true, box: true }, /asking the business's website/],
+    [{ blocked: true }, /turned off for this invoice/],
+  ] as const) {
+    const step = nextStep({ ...ready, ...change });
+    assert.equal(step.press, null);
+    assert.match(step.text, text);
+  }
 });

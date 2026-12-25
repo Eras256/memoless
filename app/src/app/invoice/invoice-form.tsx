@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { TESTNET_FACTORY, invoiceContract, type Invoice } from "@memoless/address.ts";
 import { cleanText } from "@memoless/link.ts";
@@ -9,6 +9,7 @@ import { Mailbox } from "@/components/mailbox";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { EXAMPLE_STUDIO } from "@/lib/example";
+import { useLive } from "@/lib/live";
 import { payLink, saveInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
@@ -59,9 +60,10 @@ interface Result {
   qr: string;
   saved: boolean;
   token: Token;
-  /** Set when the account can't take this token yet. */
-  warning: string | null;
 }
+
+/** The invoice without its secret: two with the same terms are the same invoice. */
+const termsOf = ({ secret: _, ...terms }: Invoice) => JSON.stringify(terms);
 
 export default function InvoiceForm() {
   const [from, setFrom] = useState("");
@@ -77,12 +79,45 @@ export default function InvoiceForm() {
   /** What the website on the invoice says about the account. Null while it is asked, or when there is none. */
   const [siteSays, setSiteSays] = useState<WebsiteCheck | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  /** Set when the account can't take this token yet. */
+  const [warning, setWarning] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  const live = useLive();
+  const ready = useRef<HTMLElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     void getKit();
   }, []);
+
+  // The invoice appears under the button: go to it, or it looks like nothing happened. The network
+  // and the website are asked with the invoice already on screen, and only add notes to it.
+  useEffect(() => {
+    if (!result) return;
+    ready.current?.focus({ preventScroll: true });
+    ready.current?.scrollIntoView();
+    const { invoice, token } = result;
+    let current = true;
+    void canReceive(invoice.payee, token).then((can) => {
+      if (!current) return;
+      if (can === "no_trustline") {
+        setWarning(
+          `Your account doesn't accept ${token.code} yet. Payments will wait in the invoice; add ${token.code} to your wallet before you collect them.`,
+        );
+      } else if (can === "no_account") {
+        setWarning("That account doesn't exist on testnet yet. Fund it with Friendbot before you collect.");
+      }
+    });
+    if (invoice.website) {
+      void askWebsite(invoice.website, invoice.payee).then((answer) => {
+        if (current) setSiteSays(answer);
+      });
+    }
+    return () => {
+      current = false;
+    };
+  }, [result]);
 
   async function connect() {
     setError(null);
@@ -122,7 +157,9 @@ export default function InvoiceForm() {
     event.preventDefault();
     setError(null);
     setResult(null);
+    setWarning(null);
     setSiteSays(null);
+    setMaking(true);
     try {
       const account = payee.trim();
       if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
@@ -148,21 +185,17 @@ export default function InvoiceForm() {
         secret: newSecret(),
         ...(host ? { website: host } : {}),
       };
+      // Pressed again with nothing changed: the same invoice, not a second one with another address.
+      if (result && termsOf(result.invoice) === termsOf(invoice)) invoice.secret = result.invoice.secret;
       const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
       const link = payLink(invoice, address);
       const qr = await QRCode.toDataURL(link, { margin: 1, width: 320, errorCorrectionLevel: "L" });
       const saved = saveInvoice({ invoice, address, link, savedAt: new Date().toISOString() });
-      const can = await canReceive(account, token);
-      const warning =
-        can === "no_trustline"
-          ? `Your account doesn't accept ${token.code} yet. Payments will wait in the invoice; add ${token.code} to your wallet before you collect them.`
-          : can === "no_account"
-            ? "That account doesn't exist on testnet yet. Fund it with Friendbot before you collect."
-            : null;
-      setResult({ invoice, address, link, qr, saved, token, warning });
-      if (host) setSiteSays(await askWebsite(host, account));
+      setResult({ invoice, address, link, qr, saved, token });
     } catch (e) {
       setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
+    } finally {
+      setMaking(false);
     }
   }
 
@@ -174,7 +207,7 @@ export default function InvoiceForm() {
             <strong>Just trying it?</strong> Fill in an example. It pays our example studio, whose website lists its
             account. Then pay it and collect it yourself, with no wallet and nothing to install.
           </p>
-          <button type="button" className="btn-white" onClick={fillExample} disabled={preparing}>
+          <button type="button" className="btn-white" onClick={fillExample} disabled={preparing || !live}>
             Fill in an example
           </button>
         </div>
@@ -241,10 +274,10 @@ export default function InvoiceForm() {
         </Field>
         {!payee && (
           <div className="actions">
-            <button type="button" className="btn-white" onClick={connect}>
+            <button type="button" className="btn-white" onClick={connect} disabled={!live}>
               Fill it from my wallet
             </button>
-            <button type="button" className="btn-white" onClick={() => void useTestAccount()} disabled={preparing}>
+            <button type="button" className="btn-white" onClick={() => void useTestAccount()} disabled={preparing || !live}>
               {preparing ? "Making a test account..." : "Use a test account"}
             </button>
           </div>
@@ -267,8 +300,8 @@ export default function InvoiceForm() {
           />
         </Field>
 
-        <button type="submit" className="btn-orange">
-          Make the invoice
+        <button type="submit" className="btn-orange" disabled={making || !live}>
+          {making ? "Making the invoice..." : "Make the invoice"}
         </button>
         <p className="hint">This signs nothing and costs nothing. Nothing is sent to the network.</p>
       </form>
@@ -282,7 +315,7 @@ export default function InvoiceForm() {
       </div>
 
       {result && (
-        <section className="result-box" aria-labelledby="result-title">
+        <section className="result-box" aria-labelledby="result-title" ref={ready} tabIndex={-1}>
           <div className="result-head">
             <Mailbox label={mailboxLabel(result.invoice.number)} state="empty" size={88} />
             <div>
@@ -309,9 +342,9 @@ export default function InvoiceForm() {
               Open the payment page
             </a>
           </div>
-          {result.warning && (
+          {warning && (
             <p className="warn-line" role="note">
-              {result.warning}
+              {warning}
             </p>
           )}
           <p className="saved-line">

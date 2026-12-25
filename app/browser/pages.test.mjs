@@ -103,6 +103,27 @@ test("make an invoice, open it as the customer, then edit it", async (t) => {
   await payIsOff(page);
 });
 
+test("the invoice shows up at once and in view, and pressing again doesn't make another one", async (t) => {
+  const page = await open(t, "/invoice/", 390, 780);
+  // The test network never answers: the invoice doesn't need it.
+  await page.route("https://horizon-testnet.stellar.org/**", () => {});
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("memoless.invoices.v1")).length);
+  const make = async (title) => {
+    await button(page, "Make the invoice").click();
+    await page.waitForFunction((text) => {
+      const box = [...document.querySelectorAll("#result-title")].find((e) => e.textContent === text)?.getBoundingClientRect();
+      return box && box.top >= document.querySelector(".site-nav").getBoundingClientRect().bottom && box.bottom <= innerHeight;
+    }, title);
+  };
+  await button(page, "Fill in an example").click();
+  for (let i = 0; i < 3; i++) await make("Invoice 0001 is ready.");
+  assert.equal(await saved(), 1);
+  // Another number is another invoice.
+  await page.getByLabel("Invoice number").fill("0002");
+  await make("Invoice 0002 is ready.");
+  assert.equal(await saved(), 2);
+});
+
 test("only an account, no link: the page asks the business's website", async (t) => {
   const page = await open(t, "/pay/");
   const ask = async (account) => {
