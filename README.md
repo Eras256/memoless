@@ -27,7 +27,7 @@ Nothing to install, and no wallet. Or watch it first: [the whole story in 70 sec
 1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** It's our example, with only the account changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9): the page says "Paid in full: 100 XLM to Estudio Nopal", with [its receipt](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** On the home page, one button pays an invoice on testnet. Then a thief tries to take the money twice: once with their own account on the invoice, and gets 0; once with the real one, and it goes to the studio. Further down, **Now try to rob it** lets you edit an invoice by hand, or make 1,000 random edits in your browser and count how many keep the address.
 3. **[Open a perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQUZUNElYRE5VTUxLN0ZLVUFJRlhMUzRBSDJDTFZIRVZKVVlPN0lGNkpKUU8yM1RSRE9EU0JFRyJ9).** The thief wrote the invoice again with their own account and worked the address out again, so it matches. The page asks the website written on it, our [example studio's](https://github.com/Eras256/Eras256.github.io), which lists another account: "Don't pay", and the pay buttons stay off. Here is [the studio's real one](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQTNNV0g3R1NTUlVFQkVRTkdCRlRYWjQ3NVpRQUw2QUhLQVJHUFZHNzI0U0dSQ0tOREtGUTVDRyJ9): the same website says yes, and the page asks whether you already knew it.
-4. **[Do it all yourself](https://eras256.github.io/memoless/invoice/)**, in about a minute more. Press **Fill in an example** and make the invoice, open its payment page, tick that you knew the website, pay with **Use a test wallet**, then press **Collect it**. The pages make the test wallet, so nothing is installed. The example pays our example studio; to be paid yourself, press **Use a test account** instead. Change the account in your link and the page says "Don't pay".
+4. **[Do it all yourself](https://eras256.github.io/memoless/invoice/)**, in about a minute more. Press **Fill in an example** and make the invoice, open its payment page, tick that you knew the website, pay with **Use a test wallet**, press **Collect it**, and on the dashboard press **Collect with a test wallet**. The pages make the test wallet, so nothing is installed. The example pays our example studio; to be paid yourself, press **Use a test account** instead. Change the account in your link and the page says "Don't pay".
 5. **[Pick Mainnet at the top](https://eras256.github.io/memoless/mainnet/).** The page reads our one real invoice from Stellar's main network: 1 XLM of our own, paid and collected. You can look and open each transaction, not pay.
 
 What you will see:
@@ -52,7 +52,7 @@ And the thief from step 2:
 | --- | --- |
 | Working product | Steps 1 to 5 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
-| Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
+| Market fit | Who it is for and why now are at the top. We have no users yet: [two people who know us](#what-testers-told-us) tried it and said what stands in the way |
 | Code quality | 77 tests: 13 for the contracts, 26 for the checks, 31 for the pages' code and [7 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
@@ -287,9 +287,13 @@ npm test
 | The test wallet | Two testnet keys made in your browser and kept there, one for the business and one for the customer. Friendbot sends them XLM, and they buy testnet USDC with it. It is only for trying the pages: a business would use its own wallet |
 | The receipt, its PDF and the Excel list | Read from testnet, 24 Dec 2026, in Chrome: [the example](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9), a half-paid invoice, an overpaid one in Japanese and one with the longest texts the form takes. We scanned the codes in the PDFs and opened the list in Excel. The WhatsApp and email buttons only write the message: your app sends it |
 | Users | None yet |
-| Outside opinions | [One](#what-a-first-tester-told-us), from a developer who works with us on another project |
+| Outside opinions | [Two](#what-testers-told-us), from people who know us: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector |
 
-## What a first tester told us
+## What testers told us
+
+Two people, both of whom we know. Neither is a customer.
+
+### A developer
 
 On 23 Dec 2026 we asked @edgadafi, a developer we know, to try the pages. They aren't a customer, and they aren't neutral either: they contribute code to another open source project of ours and use it in their own product. They answered in writing, in Spanish, and said we could quote them by name. The translation is ours; their words are below.
 
@@ -316,6 +320,32 @@ What they found confusing, and what we did:
 > **¿Cobrarías con ella? ¿Por qué?** Sí la consideraría para cobros internacionales en USDC a clientes recurrentes: eliminar el memo quita errores operativos y bloquear cambios de cuenta en hilos de correo ataca un riesgo real.
 >
 > **¿Te han cambiado la cuenta de una factura, o a alguien que conozcas?** No recuerdo, si cambian la cuenta avisan al iniciar el proceso.
+
+</details>
+
+### Someone in the industrial sector
+
+On 24 Dec 2026 Aldo Hernández, from KINEOS, who works in the industrial sector, made our example invoice and [paid it](https://stellar.expert/explorer/testnet/tx/8d7202bcbadcf79162f54add09f4c5f491c27d554c292482b1f7ec5ebd465d39): 100 testnet XLM, with the page's own test wallet. He is not a customer. He has previously contributed to security testing of another of our open-source projects, and we have discussed a potential joint experiment after this event. His feedback on Memoless is based on his hands-on experience using the application on testnet. He wrote in Spanish and said we could quote him by name. The translation is ours; his words are below.
+
+- **Would you use it?** "Because of our work in the industrial sector, the problem of protecting payments to suppliers seems very relevant to me. I would consider using a tool like this, especially for important payments, if it could be integrated with the payment methods and invoicing systems we normally use."
+
+| What stopped him | Now |
+| --- | --- |
+| He had to press "Make the invoice" three times before he saw it | The invoice was there from the first press, off the screen on a phone. Now the page goes to it, and pressing again doesn't make another one |
+| He tried to pay before making the test wallet | One line at the top of the Pay box always says what comes next |
+| It has to work with the payment methods and invoicing systems his company already uses | Still true: Memoless doesn't connect to any of them |
+| Any business owner should be able to use it "without needing to understand blockchain or cryptocurrencies" | Still true: outside the test wallet, you need a Stellar wallet |
+
+<details>
+<summary>His words, in Spanish</summary>
+
+> Ya hice toda la prueba y conseguí pagar la factura de 100 XLM.
+>
+> Me trabé en dos puntos: tuve que presionar tres veces «Make the invoice» para que apareciera la factura y después intenté pagar sin darme cuenta de que primero debía generar la wallet de prueba. Creo que ayudaría mostrar más claramente qué está procesando el sistema y cuál es la siguiente acción.
+>
+> Por nuestra actividad en el sector industrial, el problema de proteger los pagos a proveedores me parece muy relevante. Sí consideraría utilizar una herramienta así, especialmente para pagos importantes, si pudiera integrarse con los medios de pago y sistemas de facturación que utilizamos habitualmente.
+>
+> Me gustó mucho que puedas compartir la factura y el comprobante por WhatsApp. También creo que tienes una oportunidad importante si consigues que cualquier empresario pueda utilizarlo sin necesidad de entender blockchain ni criptomonedas.
 
 </details>
 
