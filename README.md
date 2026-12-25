@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Eras256/memoless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eras256/memoless/actions/workflows/ci.yml)
 
-**The address is the invoice.** Pay it before its contract exists. The money can only go to the account on the invoice.
+If someone edits your invoice, your customer's page says "Don't pay". **The address is the invoice:** the money can only go to the account on it.
 
 [Try it](https://eras256.github.io/memoless/) · [Our mainnet invoice, read live](https://eras256.github.io/memoless/mainnet/) · [Video, 70 seconds](https://eras256.github.io/memoless/demo.mp4) · [How it works](#how-it-works) · [Every transaction](#a-run-on-testnet)
 
