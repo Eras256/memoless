@@ -53,7 +53,7 @@ And the thief from step 2:
 | Working product | Steps 1 to 5 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [one developer who knows us](#what-a-first-tester-told-us) tried it and said what stands in the way |
-| Code quality | 74 tests: 13 for the contracts, 26 for the checks, 29 for the pages' code and [6 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 77 tests: 13 for the contracts, 26 for the checks, 31 for the pages' code and [7 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
@@ -91,11 +91,11 @@ To see the attack again with new accounts, run the demo below.
 
 ## What is new, and what isn't
 
-**New here:** the invoice's own terms decide the address. The customer's page works it out again before paying, so an edited invoice gives itself away. The business's website can be one of the terms, and on a first payment the page asks it whether the account is theirs. The invoice travels in the link, not on a server of ours.
+**New here:** the customer can check the invoice before paying, with nobody in the middle. The page works out the address again from the invoice's own terms, so an edited invoice gives itself away. The business's website can be one of the terms, and on a first payment the page asks it whether the account is theirs. The invoice travels in the link, not on a server of ours, and no owner, admin or operator stands behind the contracts.
 
 **Not new:**
 
-- **Paying an address before its contract exists.** Ethereum has it with [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
+- **An address that comes from the payment's own terms, paid before its contract exists.** [Kite](https://github.com/Kite-01/stellar-contracts), another project in this event, does it on Stellar too. It is for merchant checkouts: an operator settles each payment, an admin can upgrade the factory, and it also swaps tokens and refunds, which Memoless doesn't do. The parts are older: Ethereum has [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
 - **One `W…` address per invoice.** It tells the business which invoice was paid. [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too. The table below says what changes.
 - **Escrow** holds the money until something happens, and the customer pays by calling its contract. It fits when the two sides don't trust each other yet. Memoless is for an invoice you already mean to pay: a normal transfer, and the business can collect at any time.
 
