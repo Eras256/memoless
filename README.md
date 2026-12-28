@@ -84,7 +84,7 @@ There is no server of ours in it. [All the details](docs/how-it-works.md).
 | **The customer pays with** | A normal transfer | A normal transfer | A normal transfer | A call to the contract |
 | **How you know which invoice was paid** | The money is at its own address | A memo, or asking | Someone reads the number | The contract writes it down |
 
-**Not new:** an address that comes from the payment's own terms, paid before its contract exists, and a warning for an edited invoice. Other teams in this event work on close ideas, and each does something better than we do: [TieOut](https://github.com/Automationbot24x7/tieout), [Kite](https://github.com/Kite-01/stellar-contracts), [Sendrun](https://github.com/enzoblain/Sendrun), [Waxbill](https://github.com/oopsitsfay/waxbill), [Inlet](https://github.com/nurettebayosa/inlet), [Drawee](https://github.com/Yeypayeyy/Drawee) and [Lockbox](https://github.com/linoxbt/Lockbox). [What each one does well](docs/comparison.md).
+**Not new:** an address that comes from the payment's own terms, paid before its contract exists, and a warning for an edited invoice. Other teams in this event work on close ideas, and each does something better than we do. [Who they are and what each does well](docs/comparison.md).
 
 ## Everything it does
 
