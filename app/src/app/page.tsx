@@ -129,6 +129,7 @@ export default function Home() {
             <p className="lead">
               If someone edits it, your customer&apos;s page says &ldquo;Don&apos;t pay&rdquo;. The money can only go to the account on it.
             </p>
+            <p>For freelancers and small studios that send invoices by email or chat.</p>
             <div className="actions">
               <a href="#test" className="btn btn-orange btn-big">
                 Try a test payment
