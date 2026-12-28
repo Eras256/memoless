@@ -1,6 +1,6 @@
 // Our seven invoices on Stellar's main network: our own money, between two accounts we hold.
 // Pages only read it. Nothing here can build, sign or send a mainnet transaction.
-// mainnet.test.ts compares it with spec/vectors.json and the README, and src/spec.test.ts
+// mainnet.test.ts compares it with spec/vectors.json and docs/evidence.md, and src/spec.test.ts
 // checks that each invoice there gives the address it was paid at.
 import type { Invoice } from "../../../src/address.ts";
 

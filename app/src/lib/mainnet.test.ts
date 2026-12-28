@@ -13,7 +13,7 @@ test("the mainnet page shows the invoices in spec/vectors.json", () => {
   assert.equal(MAINNET_PASSPHRASE, mainnet.network);
 });
 
-test("the mainnet page links to the transactions the README has", () => {
-  const readme = readFileSync(new URL("README.md", root), "utf8");
-  for (const hash of [...Object.values(MAINNET_RUN), ...MAINNET_MORE.flatMap((m) => m.run.map((r) => r.hash))]) assert.ok(readme.includes(`/public/tx/${hash}`), hash);
+test("the mainnet page links to the transactions docs/evidence.md has", () => {
+  const evidence = readFileSync(new URL("docs/evidence.md", root), "utf8");
+  for (const hash of [...Object.values(MAINNET_RUN), ...MAINNET_MORE.flatMap((m) => m.run.map((r) => r.hash))]) assert.ok(evidence.includes(`/public/tx/${hash}`), hash);
 });

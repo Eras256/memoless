@@ -37,7 +37,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - What we add: on a first payment, the customer's page asks the website written on the invoice whether the account is theirs, because a thief can write a perfect invoice of their own. Before that, the page works the address out again from the invoice's own terms (account, token, amount, date, website, text), with nobody in the middle. The contracts have no owner, admin or operator.
 - From Stellar we use: W... addresses, new in Protocol 30 (CAP-84), to number each payment of an invoice; contract addresses known before the contract exists; the token contracts of testnet XLM and USDC; and stellar.toml (SEP-1).
 - The format is open: [how to work out the address](https://github.com/Eras256/memoless/blob/main/spec/README.md), examples to check against, and a second implementation in Python with no libraries. It is a draft of ours, not a Stellar standard, and no wallet uses it yet.
-- Not new: an address that comes from the payment's own terms and is paid before its contract exists (Kite, TieOut and Sendrun, also in this event, do it on Stellar too), a warning for an edited invoice (Waxbill), a check of who is behind an address (Drawee), one W... address per invoice (Protocol 30, CAP-84), and escrow. The README says how each one differs.
+- Not new: an address that comes from the payment's own terms and is paid before its contract exists (Kite, TieOut and Sendrun, also in this event, do it on Stellar too), a warning for an edited invoice (Waxbill), a check of who is behind an address (Drawee), one W... address per invoice (Protocol 30, CAP-84), and escrow. [How each one differs](https://github.com/Eras256/memoless/blob/main/docs/comparison.md).
 
 ## What the business gets
 
@@ -58,7 +58,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - Freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
 - The problem: the FBI received reports of $3,046,598,558 lost to business email compromise in 2025, in every form, not only invoices ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26).
 - Why now: since 9 October 2025, banks in the euro area must offer to check that the name matches the account before a payment ([European Central Bank](https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html)). A Stellar transfer has no such step of its own.
-- Users: none yet. Two people who know us tried the pages: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector. [Their answers, good and bad](https://github.com/Eras256/memoless#what-testers-told-us), are in the README.
+- Users: none yet. Two people who know us tried the pages: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector. [Their answers, good and bad](https://github.com/Eras256/memoless/blob/main/docs/testers.md) are in the repo.
 - Who would pay: the business, for keeping invoices and customers in one place. This is a plan: it isn't built or tested with any business.
 
 ## Code
@@ -73,6 +73,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [contracts/advance](https://github.com/Eras256/memoless/blob/main/contracts/advance/src/lib.rs): shares out the money of an invoice that was paid early. [src/advance.ts](https://github.com/Eras256/memoless/blob/main/src/advance.ts) checks it before anyone pays.
 - [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoices the page reads, checked against the spec by a test.
 - [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests, opens the built pages in Chrome, and checks that this code builds to the same bytes as the contracts on testnet.
+- [JUDGES.md](https://github.com/Eras256/memoless/blob/main/JUDGES.md): each claim next to its proof.
 - [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
 
 ## What it doesn't do
@@ -88,7 +89,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 ## Optional
 
-- [llms-full.txt](https://eras256.github.io/memoless/llms-full.txt): the whole README, with every transaction.
+- [llms-full.txt](https://eras256.github.io/memoless/llms-full.txt): the README and the pages it links to, with every transaction.
 - [Make an invoice](https://eras256.github.io/memoless/invoice/)
 - [Sitemap](https://eras256.github.io/memoless/sitemap.xml)
 - [Dashboard](https://eras256.github.io/memoless/dashboard/): the invoices made on your device.

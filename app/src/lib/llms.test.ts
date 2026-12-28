@@ -5,11 +5,12 @@ import { test } from "node:test";
 const root = new URL("../../../", import.meta.url);
 const llms = readFileSync(new URL("app/public/llms.txt", root), "utf8");
 const readme = readFileSync(new URL("README.md", root), "utf8");
+const docs = readme + ["JUDGES.md", "docs/how-it-works.md", "docs/evidence.md"].map((f) => readFileSync(new URL(f, root), "utf8")).join("\n");
 
-test("llms.txt only cites transactions, contracts and invoices the README has", () => {
+test("llms.txt only cites transactions, contracts and invoices the README and its pages have", () => {
   const cited = [...llms.matchAll(/explorer\/(?:testnet|public)\/(?:tx|contract)\/(\w+)|#i=([\w-]+)/g)].map((m) => m[1] ?? m[2]!);
   assert.ok(cited.length >= 8);
-  for (const c of cited) assert.ok(readme.includes(c), `${c.slice(0, 12)}… isn't in the README`);
+  for (const c of cited) assert.ok(docs.includes(c), `${c.slice(0, 12)}… isn't in the README or its pages`);
 });
 
 test("llms.txt only links to files the repo has", () => {

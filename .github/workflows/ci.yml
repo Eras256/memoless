@@ -43,14 +43,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # app/ arrives with the payment page PR; until then there is nothing to build.
       - uses: actions/setup-node@v4
-        if: ${{ hashFiles('app/package-lock.json') != '' }}
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - if: ${{ hashFiles('app/package-lock.json') != '' }}
-        working-directory: app
-        # The last one opens the built pages in the Chrome that comes with the runner.
+      # The last one opens the built pages in the Chrome that comes with the runner.
+      - working-directory: app
         run: npm ci && npm test && npm run build && npm run test:browser
