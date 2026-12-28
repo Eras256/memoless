@@ -41,6 +41,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 ## What the business gets
 
+- Up to 20 invoice links can be checked at once on the Pay page: each one says "Don't pay", "Check who it is" or "Matches", with the same check as its own page. Nothing is paid from the list.
 - The payment link goes by WhatsApp, email, the phone's share menu or a copy. The message never writes the account.
 - The dashboard says "Paid: collect it" while the money waits on the invoice, and "Paid and collected" after.
 - Right after paying, the customer can send the receipt's link to the business. Memoless sends nothing by itself.

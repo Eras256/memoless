@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { rpc } from "@stellar/stellar-sdk";
 import { TESTNET_FACTORY, paymentAddress, total } from "@memoless/address.ts";
+import { answerOf, websiteToAsk } from "@memoless/answer.ts";
 import { checkInvoice, type Check } from "@memoless/check.ts";
 import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
@@ -13,7 +14,7 @@ import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
-import { codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, type NetworkRead } from "@/lib/pay-state";
 import { paidText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -21,20 +22,13 @@ import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import AccountAge from "@/components/account-age";
 import AccountCheck from "@/components/account-check";
+import BatchCheck from "@/components/batch-check";
 import OldLinkNote from "@/components/old-link-note";
-import { VERDICT, VerdictIcon, type ICON } from "@/components/verdict";
+import { VerdictIcon, verdictText } from "@/components/verdict";
 import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
 import { askWebsite, type WebsiteCheck } from "@memoless/website.ts";
 
 type Phase = "idle" | "sign" | "send" | "paid";
-
-/** The invoice code from a full link (…/pay/#i=CODE), a bare #i=CODE, or the code itself. */
-function codeFrom(text: string): string {
-  const t = text.trim();
-  const at = t.indexOf("#i=");
-  if (at >= 0) return t.slice(at + 3);
-  return t.startsWith("i=") ? t.slice(2) : t;
-}
 
 const server = new rpc.Server(RPC_URL);
 
@@ -49,17 +43,6 @@ function Account({ value }: { value: string }) {
       ))}
     </span>
   );
-}
-
-/** On a first payment the headline follows what the business's website said. */
-function firstPayment(
-  verdict: { title: string; tone: string; icon: keyof typeof ICON },
-  { named, website, asking }: { named?: string; website: WebsiteCheck | null; asking: boolean },
-): typeof verdict {
-  if (asking) return { ...verdict, title: `First time you pay this business. Asking ${named} if this account is theirs...` };
-  if (website?.answer === "not_listed") return { title: `Don't pay. This account isn't one of those on ${website.host}.`, tone: "verdict-stop", icon: "stop" };
-  if (website?.answer === "listed") return { ...verdict, title: `First time you pay this business. Did you already know ${website.host}?` };
-  return verdict;
 }
 
 /** First-version links carried the payment address in ?to=. */
@@ -139,6 +122,7 @@ export default function PayForm() {
             </p>
           )}
         </form>
+        <BatchCheck />
         <AccountCheck />
       </>
     );
@@ -153,7 +137,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const [preparing, setPreparing] = useState(false);
   const [compared, setCompared] = useState(false);
   // On a first payment the page asks the website written on the invoice. The customer can also type one they know.
-  const named = check.verdict === "new_account" && invoice.payee.startsWith("G") ? invoice.website : undefined;
+  const named = websiteToAsk(invoice, check);
   const [namedSays, setNamedSays] = useState<WebsiteCheck | null>(null);
   const [typedSays, setTypedSays] = useState<WebsiteCheck | null>(null);
   const website = typedSays ?? namedSays;
@@ -207,9 +191,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   }, [named, invoice.payee]);
 
   const denied = website?.answer === "not_listed";
-  const verdict = firstPayment(VERDICT[check.verdict], { named, website, asking: askingNamed });
+  const verdict = verdictText(check, { named, website, asking: askingNamed });
   const plan = payPlan(invoice.parts.map(BigInt), network, token?.code ?? "");
-  const blocked = check.verdict === "changed" || check.verdict === "other_account" || denied || !token;
+  const blocked = answerOf(check, website) === "stop" || !token;
   const needsCompare = check.verdict === "new_account" && (!compared || askingNamed);
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;

@@ -81,6 +81,25 @@ export function codeFromHash(hash: string): string | null {
   return hash.startsWith("#i=") && hash.length > 3 ? hash.slice(3) : null;
 }
 
+/** The invoice code from a full link (…/pay/#i=CODE), a bare #i=CODE, or the code itself. */
+export function codeFrom(text: string): string {
+  const t = text.trim();
+  const at = t.indexOf("#i=");
+  if (at >= 0) return t.slice(at + 3);
+  return t.startsWith("i=") ? t.slice(2) : t;
+}
+
+/** Links checked at once on /pay. */
+export const MAX_LINKS = 20;
+
+/** One link per line, with the empty lines out. */
+export function linksIn(text: string): string[] {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) throw new Error("Paste one invoice link per line.");
+  if (lines.length > MAX_LINKS) throw new Error(`That's ${lines.length} links. Paste up to ${MAX_LINKS} at a time.`);
+  return lines;
+}
+
 /** What the whole invoice bills, in the token's smallest unit. */
 export function sumParts(parts: string[]): bigint {
   return parts.reduce((s, p) => s + BigInt(p), 0n);

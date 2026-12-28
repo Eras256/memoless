@@ -146,6 +146,47 @@ test("only an account, no link: the page asks the business's website", async (t)
   assert.equal(await page.getByText("lists other accounts").count(), 0);
 });
 
+test("a list of invoices gives the same answer as each invoice's own page", async (t) => {
+  const page = await open(t, "/pay/", 390, 844);
+  const words = { "verdict-stop": "Don't pay", "verdict-new": "Check who it is", "verdict-ok": "Matches" };
+  const compare = async (expected, summary) => {
+    await page.goto("about:blank");
+    await page.goto(`${base}/pay/`);
+    await button(page, "Try three examples").click();
+    await page.getByText(summary).waitFor();
+    // Nothing on the list pays: its only control opens the invoice's own page.
+    const rows = page.locator(".batch-list > li");
+    assert.equal(await rows.getByRole("button").count(), 0);
+    const list = await rows.evaluateAll((all) =>
+      all.map((li) => ({ word: li.querySelector(".batch-word").textContent.trim(), why: li.querySelector(".batch-why").textContent, href: li.querySelector("a").href })),
+    );
+    assert.deepEqual(list.map((r) => r.word), expected);
+    for (const { word, why, href } of list) {
+      await page.goto("about:blank");
+      await page.goto(href);
+      await verdict(page, why);
+      const tone = await page.locator("section.verdict").getAttribute("class");
+      assert.equal(words[tone.split(" ")[1]], word);
+      if (word === "Don't pay") await payIsOff(page);
+    }
+  };
+  // The real one, the edited one and the perfect forgery, for someone who never paid this studio.
+  await compare(["Check who it is", "Don't pay", "Don't pay"], "3 links: 2 not to pay, 1 to check, 0 that match.");
+  // And for someone who already did.
+  await page.evaluate((payee) => localStorage.setItem("memoless.paid.v1", JSON.stringify([{ name: "Estudio Nopal", payee }])), STUDIO);
+  await compare(["Matches", "Don't pay", "Don't pay"], "3 links: 2 not to pay, 0 to check, 1 that matches.");
+});
+
+test("a broken line on the list doesn't hide the others", async (t) => {
+  const page = await open(t, "/pay/");
+  const forged = await (await open(t, "/")).locator('a[href*="/pay/#i="]', { hasText: "Open a forged one" }).getAttribute("href");
+  await page.getByLabel("Paste the links, one per line").fill(`${base}${forged.slice(0, -40)}\n\n${base}${forged}`);
+  await button(page, "Check them all").click();
+  await page.getByText("2 links: 2 not to pay, 0 to check, 0 that match.").waitFor();
+  await page.getByText("Line 1: This link").waitFor();
+  await page.getByText("This account isn't one of those on eras256.github.io.").waitFor();
+});
+
 test("the mainnet page has nothing to pay with", async (t) => {
   const page = await open(t, "/mainnet/");
   assert.equal(await page.getByRole("button", { name: /pay|wallet|collect/i }).count(), 0);
