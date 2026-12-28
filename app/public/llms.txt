@@ -51,6 +51,8 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - The business can refund the whole payment, or only what was overpaid, from the dashboard. It's a normal payment that the business signs: [10 XLM paid](https://stellar.expert/explorer/testnet/tx/cf5e32fe8085b2ef67d973d50521aea2446cdf9618668d0b4e27f972e1ac3f56), [collected](https://stellar.expert/explorer/testnet/tx/139d6838a7c8a4c99e2482b53aebcdc43d12f34c4695043ef48291c952179ae8), [refunded](https://stellar.expert/explorer/testnet/tx/d72dc511c933334afaf58b17cb910f51d5881b4929a0a3873ac2ab07beea7392). The receipt, its PDF, the dashboard and the Excel list then say "Refunded".
 - If a customer pays too much, the dashboard shows who paid and the exact extra, and the business sends it back with a normal payment it signs: [12 paid on an invoice of 10](https://stellar.expert/explorer/testnet/tx/e9387aed239fc46ec07ee261f50db1aec0c401bc91e7b35a55080687d9a732c9), [collected](https://stellar.expert/explorer/testnet/tx/a9340781772c26ac977a51a343e0d6328897501ad2167402209b4f4c4a57f9f7), [2 sent back](https://stellar.expert/explorer/testnet/tx/7b2bcc430b840c694f7fd00c9b92facd36fec73264a3738ba52b7f3a318b2de8). It works while the network keeps the history (about 7 days) and when one ordinary account paid.
 
+- On testnet only, one person the business already knows can pay it early for an invoice, and gets paid first when the customer pays: [9 XLM paid early](https://stellar.expert/explorer/testnet/tx/2859c98b82f1f890fd6c04b44a26b374e77963169225a0fb125aa02dd25a4a47), [the customer pays 10](https://stellar.expert/explorer/testnet/tx/4775c01a927355f05bde04b8391cf76b2194c3483653935cec8b283f6fe50000), [9.5 to that person and 0.5 to the business](https://stellar.expert/explorer/testnet/tx/7a754afae0474843ba42598a87557595c4ee09e1eee8389914370510397fb1d0). The customer pays the same address that comes out of the invoice. There is no list of invoices, and Memoless holds none of that money and charges nothing. Lockbox, also in this event, does this with more tools and on mainnet.
+
 ## Who it is for
 
 - Freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
@@ -68,6 +70,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [src/website.ts](https://github.com/Eras256/memoless/blob/main/src/website.ts): asks the business's website for its accounts (SEP-1).
 - [src/send-back.ts](https://github.com/Eras256/memoless/blob/main/src/send-back.ts): who sent the extra, whether it went back already, and the payment the business signs.
 - [contracts/factory](https://github.com/Eras256/memoless/blob/main/contracts/factory/src/lib.rs) and [contracts/invoice](https://github.com/Eras256/memoless/blob/main/contracts/invoice/src/lib.rs)
+- [contracts/advance](https://github.com/Eras256/memoless/blob/main/contracts/advance/src/lib.rs): shares out the money of an invoice that was paid early. [src/advance.ts](https://github.com/Eras256/memoless/blob/main/src/advance.ts) checks it before anyone pays.
 - [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoices the page reads, checked against the spec by a test.
 - [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests, opens the built pages in Chrome, and checks that this code builds to the same bytes as the contracts on testnet.
 - [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
@@ -78,6 +81,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - The website check needs the business to publish its account, one line in a file. Few small businesses do today; without it, the customer has to call.
 - It can't warn about a copy of this site, and it doesn't cover someone who pays an account copied from an email without checking it.
 - Nothing is refunded on its own: the business decides, and the customer can't force it. The refund button needs the payment's history (about 7 days) and one ordinary account that paid.
+- Whoever pays a business early loses that money if the customer never pays, or pays some other way. It has to be chosen when the invoice is made, and a tiny payment by a stranger to the invoice can block it.
 - The receipt only sees refunds made from the dashboard in about the last 7 days, and says so.
 - Classic payments can't reach an invoice's address. You can't pay on mainnet from the pages.
 - It isn't audited. [We reviewed it ourselves and wrote down what we found](https://github.com/Eras256/memoless/blob/main/docs/self-review.md).

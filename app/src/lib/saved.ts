@@ -18,7 +18,7 @@ export interface SavedInvoice {
 }
 
 /** A page of this same site for one invoice. It goes after the #, which browsers don't send to the server. */
-function invoicePage(page: "pay" | "receipt", invoice: Invoice, address: string): string {
+function invoicePage(page: "pay" | "receipt" | "early", invoice: Invoice, address: string): string {
   // GitHub Pages serves the app under a prefix (NEXT_PUBLIC_BASE_PATH); empty locally.
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return `${window.location.origin}${base}/${page}/#i=${encodeLink({ invoice, address })}`;
@@ -29,6 +29,9 @@ export const payLink = (invoice: Invoice, address: string) => invoicePage("pay",
 
 /** What the invoice received, for anyone who has the link. */
 export const receiptLink = (invoice: Invoice, address: string) => invoicePage("receipt", invoice, address);
+
+/** For the one person who can pay the business early. Same code: what they pay is read from the contract. */
+export const earlyLink = (invoice: Invoice, address: string) => invoicePage("early", invoice, address);
 
 /** The dashboard with this invoice open. */
 export const dashboardLink = (address: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/dashboard/#a=${address}`;

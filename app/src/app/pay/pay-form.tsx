@@ -14,14 +14,15 @@ import SendLink from "@/components/send-link";
 import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
+import { WRONG_PAYEE, checkWith, payeeOf, withBusiness, type Payee } from "@/lib/early";
 import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
-import { REFUND_LIMIT, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, refundState, type NetworkRead } from "@/lib/pay-state";
+import { EARLY_REFUND_LIMIT, REFUND_LIMIT, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, refundState, type NetworkRead } from "@/lib/pay-state";
 import { sumRefunds } from "@/lib/papers";
 import { wasCollected } from "@/lib/receipt";
 import { paidText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
-import { testCustomerWith, testKeyFor } from "@/lib/test-wallet";
+import { testKeyFor, testWalletWith } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
 import AccountAge from "@/components/account-age";
 import AccountCheck from "@/components/account-check";
@@ -130,17 +131,64 @@ export default function PayForm() {
       </>
     );
   }
-  return <InvoicePay key={code} link={link} check={check} />;
+  return <PayeeGate key={code} link={link} check={check} />;
 }
 
-export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check }) {
+/** An invoice paid through a contract waits here until we know whose contract it is. The others go straight on. */
+function PayeeGate({ link, check }: { link: InvoiceLink; check: Check }) {
+  const direct = link.invoice.payee.startsWith("G") || check.verdict === "changed";
+  const [read, setRead] = useState<{ payee: Payee; check: Check } | "loading" | "failed">(direct ? { payee: { kind: "plain" }, check } : "loading");
+
+  async function ask() {
+    setRead("loading");
+    try {
+      const payee = await payeeOf(link.invoice, link.address);
+      setRead({ payee, check: checkWith(link.invoice, link.address, payee) });
+    } catch {
+      setRead("failed");
+    }
+  }
+
+  useEffect(() => {
+    if (!direct) void ask();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (read === "loading") return <p role="status">Checking who gets the money…</p>;
+  if (read === "failed") {
+    return (
+      <div className="net-note net-warn" role="alert">
+        <p>We couldn&apos;t check who gets the money on this invoice. Don&apos;t pay it until this page can.</p>
+        <button type="button" className="btn-white" onClick={() => void ask()}>
+          Check again
+        </button>
+      </div>
+    );
+  }
+  if (read.payee.kind === "wrong") {
+    return (
+      <section className="verdict verdict-stop" aria-labelledby="verdict-title">
+        <p className="verdict-title" id="verdict-title">
+          <VerdictIcon icon="stop" /> {WRONG_PAYEE}
+        </p>
+        <p>Ask the business for a new invoice.</p>
+      </section>
+    );
+  }
+  return <InvoicePay link={link} check={read.check} payee={read.payee} />;
+}
+
+function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; payee: Payee }) {
   const { invoice } = link;
+  // The account the person compares, and the one the website is asked about: the business's own.
+  const shown = withBusiness(invoice, payee);
+  const deal = payee.kind === "early" ? payee.deal : null;
   const token = tokenByContract(invoice.token);
   const [wallet, setWallet] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [compared, setCompared] = useState(false);
   // On a first payment the page asks the website written on the invoice. The customer can also type one they know.
-  const named = websiteToAsk(invoice, check);
+  const named = websiteToAsk(shown, check);
   const [namedSays, setNamedSays] = useState<WebsiteCheck | null>(null);
   const [typedSays, setTypedSays] = useState<WebsiteCheck | null>(null);
   const website = typedSays ?? namedSays;
@@ -185,7 +233,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   useEffect(() => {
     if (!named) return;
     let current = true;
-    void askWebsite(named, invoice.payee).then((answer) => {
+    void askWebsite(named, shown.payee).then((answer) => {
       if (!current) return;
       setNamedSays(answer);
       setCompared(false);
@@ -193,7 +241,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     return () => {
       current = false;
     };
-  }, [named, invoice.payee]);
+  }, [named, shown.payee]);
 
   const denied = website?.answer === "not_listed";
   const verdict = verdictText(check, { named, website, asking: askingNamed });
@@ -236,7 +284,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
     setError(null);
     setPreparing(true);
     try {
-      setWallet(await testCustomerWith(token, total(invoice)));
+      setWallet(await testWalletWith("customer", token, total(invoice)));
     } catch (e) {
       setError(errorMessage(e, "The test wallet wasn't made. Try again in a minute."));
     } finally {
@@ -267,7 +315,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
       const hash = await submitSigned(xdr);
       setHashes((h) => setAt(h, i, hash));
       setPhase((p) => setAt(p, i, "paid"));
-      rememberPayee({ name: invoice.from, payee: invoice.payee });
+      rememberPayee({ name: invoice.from, payee: shown.payee });
       void refresh();
     } catch (e) {
       const message = errorMessage(e, "The payment did not go through.");
@@ -337,7 +385,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           </div>
           <p className="hint">
             Read from the network. The address matches, so the invoice wasn&apos;t edited.
-            {network.kind === "read" && network.refunded !== undefined && ` ${REFUND_LIMIT}`}
+            {network.kind === "read" && network.refunded !== undefined && ` ${deal ? EARLY_REFUND_LIMIT : REFUND_LIMIT}`}
           </p>
         </section>
       ) : (
@@ -351,18 +399,18 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           <div aria-live="polite">
             {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
           </div>
-          {check.verdict === "new_account" && !denied && invoice.payee.startsWith("G") && <AccountAge account={invoice.payee} />}
+          {check.verdict === "new_account" && !denied && shown.payee.startsWith("G") && <AccountAge account={shown.payee} />}
           {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
             <div className="accounts">
               <div>
                 <p className="hint">Read the whole account to them, group by group</p>
-                <Account value={invoice.payee} />
+                <Account value={shown.payee} />
               </div>
             </div>
           )}
-          {check.verdict === "new_account" && invoice.payee.startsWith("G") && !askingNamed && (
+          {check.verdict === "new_account" && shown.payee.startsWith("G") && !askingNamed && (
             <WebsiteCheckForm
-              account={invoice.payee}
+              account={shown.payee}
               label={named ? "Know them by another website? Ask it" : "Or ask their website"}
               onAnswer={(answer) => {
                 setTypedSays(answer);
@@ -379,7 +427,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               </div>
               <div>
                 <p className="hint">This invoice asks you to pay</p>
-                <Account value={invoice.payee} />
+                <Account value={shown.payee} />
               </div>
             </div>
           )}
@@ -447,8 +495,14 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
             )}
           </dl>
           <p>
-            Paid to <Account value={invoice.payee} />
+            Paid to <Account value={shown.payee} />
           </p>
+          {deal?.state === "funded" && (
+            <p>
+              <strong>Part of this payment goes first to the account that paid this business early.</strong> You pay the
+              same amount, once.
+            </p>
+          )}
           <details className="details">
             <summary>Details</summary>
             <p>
@@ -458,6 +512,13 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
               Worked out on this page from the account, the amount, the date and the text above. Each payment goes to
               its own W… address on it{split ? ": 1 for the deposit, 2 for the balance" : ""}.
             </p>
+            {deal && (
+              <p>
+                The business made a contract for this invoice, so it could be paid early:{" "}
+                <span className="mono">{invoice.payee}</span>. This page checked its code and that it is for this
+                invoice. It gives {deal.state === "funded" ? "the first part to the account that paid early and the rest to the business" : "all the money to the business"}.
+              </p>
+            )}
           </details>
         </div>
       </section>

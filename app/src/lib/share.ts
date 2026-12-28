@@ -25,6 +25,15 @@ export function receiptText(invoice: Invoice, received: string, refund: string |
   );
 }
 
+/** For the one person who can pay early. The amounts aren't here: their page reads them from the contract. */
+export function earlyText(invoice: Invoice): string {
+  return (
+    `${shareTitle(invoice)}, due ${dueDay(invoice.due)}: you can pay me early for it. ` +
+    "This page shows what you pay now and what you get first when my customer pays. If they never pay, you lose it. " +
+    "Practice money (Stellar testnet)."
+  );
+}
+
 /** What the customer sends the business after paying. `what` is "the deposit of " or "". */
 export function paidText(invoice: Invoice, what: string, amount: string): string {
   return (

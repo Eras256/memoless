@@ -1,6 +1,6 @@
 # Self-review, 23 December 2026
 
-We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. You can only pay on testnet. On 24 December we also ran [one invoice of our own on mainnet](../README.md#one-invoice-on-mainnet), for 1 XLM, with the same contracts. A page reads that invoice; it has no wallet and no pay button.
+We went through our own contracts and the payment page looking for ways to lose money. This is not an audit: the people who wrote the code reviewed it, with Claude Code. You can only pay on testnet. On 24 December we also ran [one invoice of our own on mainnet](../README.md#seven-invoices-on-mainnet), for 1 XLM, with the same contracts. A page reads that invoice, and the six that came after it; it has no wallet and no pay button.
 
 ## Found and fixed
 
@@ -28,6 +28,20 @@ We went through our own contracts and the payment page looking for ways to lose 
 - The age of an account is read from one public server, Horizon. If it lies or fails, the page shows a wrong hint or none; it never decides whether you can pay.
 - The website on an invoice is written by whoever made it. A lookalike website that lists the thief's account gets a question, "did you already know it?", not a "Don't pay". A customer who says yes without looking can still be fooled.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
-- The test wallet (added 24 December) keeps two secret keys in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
+- The test wallet (added 24 December) keeps its secret keys (two, and a third since 28 December) in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
 - If a business you paid gets a new account, invoices with the old account still say "same account you paid before".
 - If a deposit is older than about 7 days, the network no longer says which payment it was. The page warns and tells the customer to ask the business before paying again.
+
+## The early payment, 28 December 2026
+
+`contracts/advance` is newer than the rest and only runs on testnet. The same people who wrote it reviewed it.
+
+| What could happen | What stops it |
+| --- | --- |
+| Whoever pays early waits for the customer to pay first, then takes the difference with no risk. | `fund` is refused once the invoice received anything, or after the due date. |
+| Someone calls the way out for a wrong token with the invoice's own token, and the person who paid early gets nothing. | That way out refuses the invoice's token. |
+| Someone collects the invoice before it is shared out. | `settle` shares out the balance, not what `collect` says. |
+| One of the two accounts can't receive. | The other one still gets its part, and the rest waits for the next call. We did it on testnet: [the business gets 0.5 USDC](https://stellar.expert/explorer/testnet/tx/57b546b9e5e567ed163f3a5145f03b80a6ed514155b2a1c8a188c6a3b44f8fba) while the other account has no trustline, and [the 9.5 later](https://stellar.expert/explorer/testnet/tx/44fa55e3ce856e1ed3a7dbcedd83ee4f7d3b25e8a8283f7abe26976bf2c0e3ea). |
+| A thief makes the contract in the business's name, or with a factory of their own. | The business has to sign it, and both pages compare the code, the factory and the invoice before anyone can pay. |
+
+Known and left as it is: a stranger can send a tiny amount to the invoice and block the early payment. They lose what they send, and the business has to make another invoice.

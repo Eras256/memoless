@@ -12,6 +12,7 @@ import { askWebsite, type WebsiteCheck } from "@memoless/website.ts";
 import { VerdictIcon, verdictText } from "@/components/verdict";
 import { EDITED_INVOICE_CODE, FORGED_INVOICE_CODE, STUDIO_INVOICE_CODE } from "@/lib/example";
 import { MAX_LINKS, codeFrom, linksIn } from "@/lib/pay-state";
+import { WRONG_PAYEE, checkWith, payeeOf, withBusiness } from "@/lib/early";
 import { knownPayees, payLink } from "@/lib/saved";
 import { NETWORK_PASSPHRASE } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -19,20 +20,20 @@ import { errorMessage } from "@/lib/wallet";
 
 type Row =
   | { kind: "broken"; message: string }
-  | { kind: "invoice"; link: InvoiceLink; check: Check; named?: string; website: WebsiteCheck | null };
+  | { kind: "invoice"; link: InvoiceLink; check: Check; named?: string; website: WebsiteCheck | null; payeeUnread?: boolean };
 
 const WORD: Record<Answer, string> = { stop: "Don't pay", ask: "Check who it is", ok: "Matches" };
 const TONE: Record<Answer, string> = { stop: "verdict-stop", ask: "verdict-new", ok: "verdict-ok" };
 const EXAMPLE = [STUDIO_INVOICE_CODE, EDITED_INVOICE_CODE, FORGED_INVOICE_CODE];
 
-const waiting = (r: Row) => r.kind === "invoice" && Boolean(r.named) && !r.website;
+const waiting = (r: Row) => r.kind === "invoice" && (Boolean(r.payeeUnread) || (Boolean(r.named) && !r.website));
 const answer = (r: Row): Answer => (r.kind === "broken" ? "stop" : answerOf(r.check, r.website));
 
 function read(line: string): Row {
   try {
     const link = decodeLink(codeFrom(line));
     const check = checkInvoice(link.invoice, link.address, knownPayees(), TESTNET_FACTORY, NETWORK_PASSPHRASE);
-    return { kind: "invoice", link, check, named: websiteToAsk(link.invoice, check), website: null };
+    return { kind: "invoice", link, check, named: websiteToAsk(link.invoice, check), website: null, payeeUnread: link.invoice.payee.startsWith("C") && check.verdict !== "changed" };
   } catch (e) {
     return { kind: "broken", message: errorMessage(e, "This link is cut or damaged. Ask for it again.") };
   }
@@ -52,11 +53,27 @@ export default function BatchCheck() {
     try {
       const list = linksIn(value).map(read);
       setRows(list);
+      const put = (i: number, row: Row) => {
+        if (run.current === mine) setRows((now) => now.map((r, j) => (j === i ? row : r)));
+      };
       list.forEach((row, i) => {
-        if (row.kind !== "invoice" || !row.named) return;
-        void askWebsite(row.named, row.link.invoice.payee).then((website) => {
-          if (run.current === mine) setRows((now) => now.map((r, j) => (j === i && r.kind === "invoice" ? { ...r, website } : r)));
-        });
+        if (row.kind !== "invoice") return;
+        const ask = (r: Extract<Row, { kind: "invoice" }>, account: string) => {
+          if (r.named) void askWebsite(r.named, account).then((website) => put(i, { ...r, website }));
+        };
+        if (!row.payeeUnread) return ask(row, row.link.invoice.payee);
+        const { invoice, address } = row.link;
+        void payeeOf(invoice, address).then(
+          (payee) => {
+            if (payee.kind === "wrong") return put(i, { kind: "broken", message: WRONG_PAYEE });
+            const shown = withBusiness(invoice, payee);
+            const check = checkWith(invoice, address, payee);
+            const next = { ...row, check, named: websiteToAsk(shown, check), payeeUnread: false };
+            put(i, next);
+            ask(next, shown.payee);
+          },
+          () => put(i, { kind: "broken", message: "We couldn't check who gets the money. Don't pay it until its own page can." }),
+        );
       });
     } catch (e) {
       setError(errorMessage(e, "Paste one invoice link per line."));
@@ -133,7 +150,7 @@ export default function BatchCheck() {
                 {count("ok")} that {count("ok") === 1 ? "matches" : "match"}.
               </strong>
             ) : (
-              "Asking the websites on the invoices..."
+              "Asking the network and the websites on the invoices..."
             )}
           </p>
           <ol className="batch-list">
@@ -166,7 +183,7 @@ function BatchRow({ row, line }: { row: Row; line: number }) {
   }
   const { invoice, address } = row.link;
   const asking = waiting(row);
-  const { title } = verdictText(row.check, { named: row.named, website: row.website, asking });
+  const title = row.payeeUnread ? "Checking who gets the money..." : verdictText(row.check, { named: row.named, website: row.website, asking }).title;
   return (
     <li className={`verdict ${TONE[a]}`}>
       <p className="batch-word">

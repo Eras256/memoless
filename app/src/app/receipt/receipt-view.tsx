@@ -13,6 +13,7 @@ import { download } from "@/lib/download";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
 import { receiptOf, type RefundCheck } from "@/lib/papers";
 import { codeFromHash } from "@/lib/pay-state";
+import { payeeOf } from "@/lib/early";
 import { paymentsOf, refundsOf, statusOf, wasCollected } from "@/lib/receipt";
 import { payLink, receiptLink } from "@/lib/saved";
 import { fileName, receiptText } from "@/lib/share";
@@ -72,6 +73,8 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
   const [payments, setPayments] = useState<Payment[] | null | undefined>(undefined);
   // undefined when nothing was collected yet, so nothing could go back.
   const [refund, setRefund] = useState<RefundCheck | undefined>("loading");
+  /** The account behind an invoice that could be paid early. */
+  const [business, setBusiness] = useState<string | undefined>(undefined);
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,12 +87,13 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
     setRefund("loading");
     void (async () => {
       try {
-        const status = await statusOf(invoice);
+        const [status, payee] = await Promise.all([statusOf(invoice), payeeOf(invoice, address)]);
         if (!current) return;
+        setBusiness(payee.kind === "early" ? payee.deal.business : undefined);
         setRead({ status, at: new Date() });
         if (status.received === "0") return;
         // The refunds come first: "paid" on its own would mislead.
-        const back = wasCollected(status) ? await refundsOf(invoice, status) : undefined;
+        const back = wasCollected(status) && payee.kind === "plain" ? await refundsOf(invoice, status) : undefined;
         if (current) setRefund(back);
         const found = await paymentsOf(invoice, status);
         if (current) setPayments(found);
@@ -100,7 +104,7 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
     return () => {
       current = false;
     };
-  }, [invoice, tries]);
+  }, [invoice, address, tries]);
 
   if (read === "loading") return <p role="status">Asking the network what this invoice received…</p>;
   if (read === "failed") {
@@ -124,7 +128,7 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
     );
   }
 
-  const receipt = receiptOf(invoice, read.status, code, payments ?? null, read.at, refund);
+  const receipt = receiptOf(invoice, read.status, code, payments ?? null, read.at, refund, business);
   const wentBack = receipt.refunds.length > 0;
   const link = receiptLink(invoice, address);
 

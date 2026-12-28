@@ -15,15 +15,18 @@ import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { download } from "@/lib/download";
 import { LIST_COLUMNS, businessWord, listRow, refundOf, sumRefunds, totals, type RefundCheck, type RefundSeen } from "@/lib/papers";
-import { REFUND_LIMIT, dueDay, groupsOf4, isOverdue, units } from "@/lib/pay-state";
+import { EARLY_REFUND_LIMIT, REFUND_LIMIT, dueDay, groupsOf4, isOverdue, units } from "@/lib/pay-state";
 import { refundsOf, wasCollected } from "@/lib/receipt";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
-import { payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
+import { earlyLink, payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
-import { testAccount } from "@/lib/test-wallet";
+import { testAccount, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit, signWithWallet } from "@/lib/wallet";
+import { callAdvance, type Deal } from "@memoless/advance.ts";
+import { payeeOf, sendAdvance, waitingIn } from "@/lib/early";
+import { earlyText } from "@/lib/share";
 import Memo from "@/components/memo";
 
 const server = new rpc.Server(RPC_URL);
@@ -66,6 +69,8 @@ export default function InvoicesView() {
   const [reads, setReads] = useState<Record<string, Read>>({});
   // Only for invoices that were collected: until then nothing can go back.
   const [refunds, setRefunds] = useState<Record<string, RefundCheck>>({});
+  /** Only for invoices that can be paid early, or were. */
+  const [deals, setDeals] = useState<Record<string, Deal>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
@@ -83,8 +88,16 @@ export default function InvoicesView() {
   async function readOne(entry: SavedInvoice) {
     setReads((r) => ({ ...r, [entry.address]: { kind: "loading" } }));
     try {
-      const status = await readStatus(server, entry.invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
-      const collected = wasCollected(status);
+      const [status, payee] = await Promise.all([
+        readStatus(server, entry.invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE),
+        payeeOf(entry.invoice, entry.address),
+      ]);
+      if (payee.kind === "early") {
+        // Someone may have collected the invoice into the contract already: that money still has to be shared out.
+        status.toCollect = (BigInt(status.toCollect) + (await waitingIn(payee.deal))).toString();
+        setDeals((d) => ({ ...d, [entry.address]: payee.deal }));
+      }
+      const collected = payee.kind !== "early" && wasCollected(status);
       if (collected) setRefunds((r) => ({ ...r, [entry.address]: "loading" }));
       setReads((r) => ({ ...r, [entry.address]: { kind: "read", status } }));
       if (collected) {
@@ -238,6 +251,7 @@ export default function InvoicesView() {
             isExample={picked === example}
             read={reads[picked.address] ?? { kind: "loading" }}
             refund={refunds[picked.address]}
+            deal={deals[picked.address]}
             onSentBack={(sent) => sentBack(picked.address, sent)}
             onRefresh={() => void readOne(picked)}
           />
@@ -341,6 +355,7 @@ export function Detail({
   entry,
   read,
   refund,
+  deal,
   onRefresh,
   onSentBack,
   isExample = false,
@@ -348,6 +363,7 @@ export function Detail({
   entry: SavedInvoice;
   read: Read;
   refund?: RefundCheck;
+  deal?: Deal;
   onRefresh: () => void;
   onSentBack: (sent: RefundSeen) => void;
   /** The README's testnet example: shown, never saved, and no Collect button. */
@@ -360,6 +376,7 @@ export function Detail({
   const [phase, setPhase] = useState<"idle" | "prepare" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
   const [refunding, setRefunding] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // The split per payment only shows while RPC keeps the history (about 7 days).
@@ -393,7 +410,7 @@ export function Detail({
         fee: "1000000",
         networkPassphrase: NETWORK_PASSPHRASE,
       })
-        .addOperation(collectOperation(invoice, TESTNET_FACTORY))
+        .addOperation(deal ? callAdvance(invoice.payee, "settle") : collectOperation(invoice, TESTNET_FACTORY))
         .setTimeout(120)
         .build();
       const prepared = await whenBusy(() => server.prepareTransaction(tx));
@@ -413,6 +430,23 @@ export function Detail({
       );
     } finally {
       setPhase("idle");
+    }
+  }
+
+  /** The business takes the offer back, while nobody has paid early. */
+  async function cancel() {
+    if (!deal) return;
+    setError(null);
+    setCancelling(true);
+    try {
+      const signer = testKeyFor(deal.business) ? deal.business : await connectWallet();
+      if (signer !== deal.business) throw new Error("That wallet has another account. Connect the one where you get paid.");
+      await sendAdvance(signer, invoice.payee, "cancel");
+      onRefresh();
+    } catch (e) {
+      setError(errorMessage(e, "The offer wasn't taken back. Try again."));
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -514,20 +548,49 @@ export function Detail({
       {s && BigInt(s.extra) > 0n && (
         <p className="net-note net-warn">
           {units(BigInt(s.extra))} {code} more than the invoice arrived.
-          {toCollect > 0n && " Collect first. Then this page looks for who sent it, so you can send the extra back."}
+          {toCollect > 0n && !deal && " Collect first. Then this page looks for who sent it, so you can send the extra back."}
         </p>
       )}
 
       <p>
         Money goes to{" "}
         <span className="mono account">
-          {groupsOf4(invoice.payee).map((g, i) => (
+          {groupsOf4(deal?.business ?? invoice.payee).map((g, i) => (
             <span key={i} className="account-group">
               {g}
             </span>
           ))}
         </span>
       </p>
+
+      {deal && (
+        <div className="send-again">
+          <h4>
+            {deal.state === "funded" ? "Someone you know paid you early" : deal.state === "open" ? "Nobody has paid you early yet" : "You took the early payment back"}
+          </h4>
+          {deal.state === "funded" && (
+            <p>
+              You got {units(deal.price)} {code} from them. When {invoice.to} pays, they get {units(deal.funderGets)} {code} first
+              and you get the rest. So far they got {units(deal.funderGot)} {code}.
+            </p>
+          )}
+          {deal.state === "cancelled" && <p>All the money of this invoice goes to you.</p>}
+          {deal.state === "open" && s && BigInt(s.received) === 0n && !isOverdue(invoice.due) && (
+            <>
+              <p>
+                They can pay you {units(deal.price)} {code} now, and get {units(deal.funderGets)} {code} first when {invoice.to} pays.
+                Send this link only to them.
+              </p>
+              <SendLink title={`Pay invoice ${invoice.number} early`} text={earlyText(invoice)} link={earlyLink(invoice, entry.address)} />
+              <button type="button" className="btn-white" onClick={() => void cancel()} disabled={cancelling}>
+                {cancelling ? "Taking it back..." : "Take the offer back"}
+              </button>
+            </>
+          )}
+          {deal.state === "open" && s && BigInt(s.received) > 0n && <p>The invoice already received money, so it all goes to you.</p>}
+          <p className="hint">{EARLY_REFUND_LIMIT} You can&apos;t send one from this page either.</p>
+        </div>
+      )}
 
       {!isExample && (
         <>
@@ -563,7 +626,8 @@ export function Detail({
           </div>
           {hash && (
             <p role="status">
-              <strong>Collected.</strong> The network confirmed it, and the money is in the account above.{" "}
+              <strong>Collected.</strong> The network confirmed it
+              {deal?.state === "funded" ? ". The person who paid early got their part first, and the rest is in the account above." : ", and the money is in the account above."}{" "}
               <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">
                 See the transaction
               </a>
@@ -577,14 +641,14 @@ export function Detail({
           {toCollect > 0n && (
             <p className="hint">
               The money waits on the invoice until you collect it. The wallet that signs pays the network fee. It can be
-              any testnet wallet, even a test one made here, because the money can only go to the account written in the
-              invoice.
+              any testnet wallet, even a test one made here, because the money can only go to{" "}
+              {deal?.state === "funded" ? "the person who paid you early, first, and then to you" : "the account written in the invoice"}.
             </p>
           )}
         </>
       )}
 
-      {!isExample && s && BigInt(s.extra) > 0n && toCollect <= 0n && !refunded && (
+      {!isExample && !deal && s && BigInt(s.extra) > 0n && toCollect <= 0n && !refunded && (
         <SendBackBox key={`extra-${s.received}`} invoice={invoice} contractId={s.contractId} onSent={onSentBack} />
       )}
 
@@ -596,7 +660,7 @@ export function Detail({
         </p>
       )}
 
-      {!isExample && s && BigInt(s.received) > 0n && back !== "all" && (
+      {!isExample && !deal && s && BigInt(s.received) > 0n && back !== "all" && (
         <details className="details" onToggle={(e) => setRefunding(e.currentTarget.open)}>
           <summary>Refund this invoice</summary>
           {!refunding ? null : toCollect > 0n ? (

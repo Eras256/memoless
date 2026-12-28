@@ -7,7 +7,8 @@ import { NETWORK_PASSPHRASE, submitSigned } from "@/lib/stellar";
 import { TOKENS, readAccount, type NetAccount, type Token } from "@/lib/tokens";
 import { units } from "@/lib/pay-state";
 
-export type Role = "business" | "customer";
+export type Role = "business" | "customer" | "funder";
+const ROLES: Role[] = ["business", "customer", "funder"];
 
 const STORE = "memoless.test-wallet.v1";
 const USDC = TOKENS.find((t) => t.code === "USDC")!;
@@ -20,7 +21,8 @@ const keys: Partial<Record<Role, string>> = {};
 function stored(role: Role): Keypair | null {
   try {
     const all = JSON.parse(window.localStorage.getItem(STORE) ?? "{}") as Partial<Record<Role, string>>;
-    if (typeof all[role] === "string") keys[role] = all[role];
+    // All of them, so writing one never drops the others.
+    for (const r of ROLES) if (typeof all[r] === "string") keys[r] = all[r];
   } catch {
     // Unreadable storage: what is in memory still counts.
   }
@@ -35,8 +37,6 @@ function keyOf(role: Role): Keypair {
   const old = stored(role);
   if (old) return old;
   const kp = Keypair.random();
-  // Reads the other role first, so writing one never drops the other.
-  stored(role === "business" ? "customer" : "business");
   keys[role] = kp.secret();
   try {
     window.localStorage.setItem(STORE, JSON.stringify(keys));
@@ -48,7 +48,7 @@ function keyOf(role: Role): Keypair {
 
 /** The test key for this account, or null when the account belongs to a real wallet. */
 export function testKeyFor(address: string): Keypair | null {
-  for (const role of ["business", "customer"] as const) {
+  for (const role of ROLES) {
     const kp = stored(role);
     if (kp?.publicKey() === address) return kp;
   }
@@ -107,9 +107,9 @@ export async function testAccount(role: Role): Promise<string> {
   return address;
 }
 
-/** The customer's test account, holding at least this much of the token. USDC is bought with test XLM. */
-export async function testCustomerWith(token: Token, amount: bigint): Promise<string> {
-  const address = await testAccount("customer");
+/** A test account holding at least this much of the token. USDC is bought with test XLM. */
+export async function testWalletWith(role: Role, token: Token, amount: bigint): Promise<string> {
+  const address = await testAccount(role);
   const account = await read(address);
   if (!account) throw new Error("The test account isn't ready yet. Try again in a few seconds.");
   const xlm = stroops(account.balances.find((b) => b.asset_type === "native")?.balance ?? "0.0000000") - KEEP_XLM;
@@ -120,7 +120,7 @@ export async function testCustomerWith(token: Token, amount: bigint): Promise<st
   const missing = amount - stroops(account.balances.find(isUsdc)?.balance ?? "0.0000000");
   if (missing <= 0n) return address;
   try {
-    await send(keyOf("customer"), account.sequence, [
+    await send(keyOf(role), account.sequence, [
       Operation.pathPaymentStrictReceive({
         sendAsset: Asset.native(),
         sendMax: units(xlm > 0n ? xlm : 1n),
