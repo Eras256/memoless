@@ -1,15 +1,17 @@
 "use client";
 
-// /mainnet: our one real invoice, read from the main network each time. There is no wallet and no pay button here.
+// /mainnet: our own seven invoices, read from the main network each time. There is no wallet and no pay button here.
 import { useEffect, useState } from "react";
 import { rpc } from "@stellar/stellar-sdk";
 import { invoiceContract, paymentAddress } from "@memoless/address.ts";
+import type { Invoice } from "@memoless/address.ts";
 import { readStatus, type InvoiceStatus } from "@memoless/status.ts";
 import { VerdictIcon } from "@/components/verdict";
 import Memo from "@/components/memo";
 import {
   MAINNET_FACTORY,
   MAINNET_INVOICE as invoice,
+  MAINNET_MORE,
   MAINNET_PASSPHRASE,
   MAINNET_RPCS,
   MAINNET_RUN,
@@ -24,7 +26,7 @@ const address = invoiceContract(invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE);
 type Read = { kind: "loading" } | { kind: "failed" } | { kind: "read"; status: InvoiceStatus };
 
 /** The first node that answers. A node that hangs counts as one that doesn't. */
-async function readMainnet(): Promise<InvoiceStatus> {
+async function readMainnet(invoice: Invoice): Promise<InvoiceStatus> {
   for (const url of MAINNET_RPCS) {
     try {
       return await Promise.race([
@@ -56,6 +58,32 @@ const RUN = [
   },
 ];
 
+const MORE = MAINNET_MORE.map((m) => ({ ...m, address: invoiceContract(m.invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE) }));
+
+/** What one of the six received, read now. Its transactions are there either way. */
+function Live({ invoice }: { invoice: Invoice }) {
+  const [text, setText] = useState("Asking the main network…");
+  useEffect(() => {
+    let current = true;
+    readMainnet(invoice).then(
+      (s) => {
+        if (!current) return;
+        const collected = BigInt(s.received) > 0n && BigInt(s.toCollect) === 0n;
+        setText(`${units(BigInt(s.received))} of ${units(BigInt(s.amount))} XLM paid${collected ? ", and collected" : ""}.`);
+      },
+      () => current && setText("We couldn’t read it right now."),
+    );
+    return () => {
+      current = false;
+    };
+  }, [invoice]);
+  return (
+    <p aria-live="polite">
+      <strong>{text}</strong>
+    </p>
+  );
+}
+
 export default function MainnetView() {
   const [read, setRead] = useState<Read>({ kind: "loading" });
   const [tries, setTries] = useState(0);
@@ -63,7 +91,7 @@ export default function MainnetView() {
   useEffect(() => {
     let current = true;
     setRead({ kind: "loading" });
-    readMainnet().then(
+    readMainnet(invoice).then(
       (status) => current && setRead({ kind: "read", status }),
       () => current && setRead({ kind: "failed" }),
     );
@@ -145,6 +173,36 @@ export default function MainnetView() {
               <a href={mainnetTx(r.hash)} target="_blank" rel="noreferrer">
                 See the transaction
               </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="more-title">
+        <h2 id="more-title">Six more, one for each case</h2>
+        <p>
+          On 28 December 2026 we ran six more, for 0.2 XLM each, between the same two accounts of ours. The names on
+          them are invented. They aren&rsquo;t sales or tax invoices.
+        </p>
+        <ul className="proof">
+          {MORE.map((m) => (
+            <li key={m.address}>
+              <h3>{m.title}</h3>
+              <Live invoice={m.invoice} />
+              <p>{m.text}</p>
+              <p>
+                <a href={mainnetContract(m.address)} target="_blank" rel="noreferrer">
+                  Invoice {m.invoice.number}
+                </a>
+                {m.run.map((r) => (
+                  <span key={r.hash}>
+                    {" · "}
+                    <a href={mainnetTx(r.hash)} target="_blank" rel="noreferrer">
+                      {r.label}
+                    </a>
+                  </span>
+                ))}
+              </p>
             </li>
           ))}
         </ul>

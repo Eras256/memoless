@@ -12,7 +12,7 @@ export default function SiteFooter() {
         <Link href="/pay">Pay an invoice</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/#how-it-works">How it works</Link>
-        <Link href="/mainnet">Our mainnet invoice</Link>
+        <Link href="/mainnet">Our mainnet invoices</Link>
         <a href={GITHUB_URL}>GitHub</a>
         <a href={`${GITHUB_URL}/blob/main/LICENSE`}>License (Apache-2.0)</a>
       </nav>

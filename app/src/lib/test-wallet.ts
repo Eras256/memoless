@@ -4,7 +4,7 @@
 // so they survive from one page to the next. They hold practice money.
 import { Account, Asset, Keypair, Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, submitSigned } from "@/lib/stellar";
-import { HORIZON, TOKENS, type Token } from "@/lib/tokens";
+import { TOKENS, readAccount, type NetAccount, type Token } from "@/lib/tokens";
 import { units } from "@/lib/pay-state";
 
 export type Role = "business" | "customer";
@@ -64,22 +64,16 @@ async function get(url: string): Promise<Response> {
   }
 }
 
-interface Balance {
-  asset_type: string;
-  asset_code?: string;
-  asset_issuer?: string;
-  balance: string;
-}
-
-async function read(address: string): Promise<{ sequence: string; balances: Balance[] } | null> {
-  const r = await get(`${HORIZON}/accounts/${address}`);
-  if (r.status === 404) return null;
-  if (!r.ok) throw new Error("The test network didn't answer. Try again in a minute.");
-  return (await r.json()) as { sequence: string; balances: Balance[] };
+async function read(address: string): Promise<NetAccount | null> {
+  try {
+    return await readAccount(address);
+  } catch {
+    throw new Error("The test network didn't answer. Try again in a minute.");
+  }
 }
 
 const stroops = (v: string) => BigInt(v.replace(".", ""));
-const isUsdc = (b: Balance) => b.asset_code === "USDC" && b.asset_issuer === USDC.asset.getIssuer();
+const isUsdc = (b: NetAccount["balances"][number]) => b.asset_code === "USDC" && b.asset_issuer === USDC.asset.getIssuer();
 
 async function send(kp: Keypair, sequence: string, operations: xdr.Operation[]) {
   const builder = new TransactionBuilder(new Account(kp.publicKey(), sequence), {
@@ -100,7 +94,11 @@ export async function testAccount(role: Role): Promise<string> {
   if (!account) {
     const r = await get(`https://friendbot.stellar.org/?addr=${encodeURIComponent(address)}`);
     if (!r.ok) throw new Error("Friendbot didn't send the test money. Try again in a minute.");
-    account = await read(address);
+    // The money is on the ledger, but the node can take a moment to show it.
+    for (let i = 0; i < 6 && !account; i++) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 1000));
+      account = await read(address);
+    }
     if (!account) throw new Error("The test account isn't ready yet. Try again in a few seconds.");
   }
   if (!account.balances.some(isUsdc)) {

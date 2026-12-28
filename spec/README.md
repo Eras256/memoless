@@ -48,7 +48,7 @@ The address Stellar gives to a contract that the factory creates with that salt:
 
 The factory on testnet is `CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`. Another factory gives other addresses, so a wallet must use one it knows, never one that came in a link.
 
-On mainnet we ran one invoice of our own, from the factory `CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`. It is in `vectors.json` under `mainnet`.
+On mainnet we ran seven invoices of our own, from the factory `CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`. They are in `vectors.json`, under `mainnet` and `mainnet_more`.
 
 ## 5. The number of each payment (Protocol 30)
 

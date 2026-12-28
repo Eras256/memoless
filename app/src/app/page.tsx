@@ -44,7 +44,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Do I need to know about crypto?",
     a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode. To just try it you need neither: the pages can make a test wallet for you.",
   },
-  { q: "Is this real money?", a: "No. Every page here uses practice money with no value. We tried it once with real money, on Stellar's main network: one invoice of our own, for 1 XLM. Pick Mainnet at the top to see it." },
+  { q: "Is this real money?", a: "No. Every page here uses practice money with no value. We also tried it with real money, on Stellar's main network: seven small invoices, between two accounts of ours. Pick Mainnet at the top to see them." },
   { q: "What does my customer type?", a: "Nothing. The link has the whole invoice, and their page checks it before they pay." },
   {
     q: "What if the invoice was changed?",
@@ -173,8 +173,8 @@ export default function Home() {
             It ran with <span className="tilt">real money</span> too.
           </h2>
           <p className="lead">
-            One invoice of our own on Stellar&rsquo;s main network: 1 XLM, paid before its contract existed and then
-            collected. We hold both accounts, so it isn&rsquo;t a customer.
+            Seven small invoices on Stellar&rsquo;s main network, each paid before its contract existed and then
+            collected. We hold both accounts, so they aren&rsquo;t customers.
           </p>
           <div className="actions">
             <Link href="/mainnet" className="btn btn-lime">

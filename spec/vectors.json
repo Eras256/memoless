@@ -133,6 +133,130 @@
       "WBIQCDUK3FPBLH67IAFFCXIQSBGOFPOU36J5DLEEEE4LNZEUUYMKMAAAAAAAAAAAAFW3C"
     ]
   },
+  "mainnet_more": [
+    {
+      "name": "our own mainnet run, 28 Dec 2026: a deposit and the balance",
+      "invoice": {
+        "number": "MAIN-2",
+        "from": "Invented Studio",
+        "to": "Invented Customer",
+        "concept": "TEST: deposit and balance",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1799082947,
+        "parts": [
+          "1000000",
+          "1000000"
+        ],
+        "secret": "644f8a3522d7b5a8ed0c6e61fddbcf0d"
+      },
+      "address": "CDO77HI2H2GJNV7NJYOMNBWKG7DJQXB6GGNUZJB4P6QGWNCZX7ZBIXFZ",
+      "payments": [
+        "WDO77HI2H2GJNV7NJYOMNBWKG7DJQXB6GGNUZJB4P6QGWNCZX7ZBIAAAAAAAAAAAAETN6",
+        "WDO77HI2H2GJNV7NJYOMNBWKG7DJQXB6GGNUZJB4P6QGWNCZX7ZBIAAAAAAAAAAAAJC66"
+      ]
+    },
+    {
+      "name": "our own mainnet run, 28 Dec 2026: paid too much, and the extra went back",
+      "invoice": {
+        "number": "MAIN-3",
+        "from": "Invented Studio",
+        "to": "Invented Customer",
+        "concept": "TEST: paid too much, the extra goes back",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1799082947,
+        "parts": [
+          "2000000"
+        ],
+        "secret": "31f6f8beac8a163e694158c72702a07d"
+      },
+      "address": "CAUQ337NBJ4CJU5XTJYPHT43NPDGXRRGKOYRLSLE2JRFK25BMNCYY5IM",
+      "payments": [
+        "WAUQ337NBJ4CJU5XTJYPHT43NPDGXRRGKOYRLSLE2JRFK25BMNCYYAAAAAAAAAAAAH7WS"
+      ]
+    },
+    {
+      "name": "our own mainnet run, 28 Dec 2026: paid, collected and refunded in full",
+      "invoice": {
+        "number": "MAIN-4",
+        "from": "Invented Studio",
+        "to": "Invented Customer",
+        "concept": "TEST: paid, collected and refunded in full",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1799082947,
+        "parts": [
+          "2000000"
+        ],
+        "secret": "292abd2afa8c03f7ca06ecac468223b8"
+      },
+      "address": "CDATN7WNSIUEQOWNYYMD6WFVXV2AOFZO4O6TVNZNSXLAM3JONQ3XB6SZ",
+      "payments": [
+        "WDATN7WNSIUEQOWNYYMD6WFVXV2AOFZO4O6TVNZNSXLAM3JONQ3XAAAAAAAAAAAAAE24W"
+      ]
+    },
+    {
+      "name": "our own mainnet run, 28 Dec 2026: collected by the business itself",
+      "invoice": {
+        "number": "MAIN-5",
+        "from": "Invented Studio",
+        "to": "Invented Customer",
+        "concept": "TEST: the business collects it itself",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1799082947,
+        "parts": [
+          "2000000"
+        ],
+        "secret": "c1d28b77237c902ee5d0a3fa9a4e1490"
+      },
+      "address": "CB5VEPYJM523VAL72TH3WHRDLPJEECLJM43QV2FSDV74OQ26GR4NLSU4",
+      "payments": [
+        "WB5VEPYJM523VAL72TH3WHRDLPJEECLJM43QV2FSDV74OQ26GR4NKAAAAAAAAAAAAFL5C"
+      ]
+    },
+    {
+      "name": "our own mainnet run, 28 Dec 2026: paid after its due date",
+      "invoice": {
+        "number": "MAIN-6",
+        "from": "Invented Studio",
+        "to": "Invented Customer",
+        "concept": "TEST: paid after its due date",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1796083200,
+        "parts": [
+          "2000000"
+        ],
+        "secret": "e19119a4538a536e280a97db3106c27a"
+      },
+      "address": "CARPPANIYF62V5NGXV75BFVHBN6OJ5G565WVLXONZZTWIJHJ64WOVR4J",
+      "payments": [
+        "WARPPANIYF62V5NGXV75BFVHBN6OJ5G565WVLXONZZTWIJHJ64WOUAAAAAAAAAAAAFLU4"
+      ]
+    },
+    {
+      "name": "our own mainnet run, 28 Dec 2026: accents and ñ in the text",
+      "invoice": {
+        "number": "MAIN-7",
+        "from": "Compañía Ñandú Inventada",
+        "to": "Cliente inventado número uno",
+        "concept": "TEST: diseño de menú, café, piñata y año nuevo",
+        "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "payee": "GAHINPAAYVKADY4NC27AOZ6WLMIGOCFHMKTA4DH5D2N734GGTDQSHVF3",
+        "due": 1799082947,
+        "parts": [
+          "2000000"
+        ],
+        "secret": "ddf2b4fa1ae7625e27b3ae1621f6aa0f"
+      },
+      "address": "CCFT7K36RV2BBLS66F26UPDJ3TX3DY5DLSVGC7C2RBSNI7PJBHLOEMFF",
+      "payments": [
+        "WCFT7K36RV2BBLS66F26UPDJ3TX3DY5DLSVGC7C2RBSNI7PJBHLOEAAAAAAAAAAAAFKBE"
+      ]
+    }
+  ],
   "edited": [
     {
       "name": "another account",
