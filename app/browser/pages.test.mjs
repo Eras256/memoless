@@ -100,10 +100,14 @@ test("make an invoice, open it as the customer, then edit it", async (t) => {
   const code = link.slice(link.indexOf("#i=") + 3);
   const edited = JSON.parse(Buffer.from(code, "base64url").toString());
   edited.invoice.payee = THIEF;
+  // The longest name a link may carry, in one word: the answer must still fit a small phone.
+  edited.invoice.from = "W".repeat(80);
+  await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("about:blank");
   await page.goto(`${base}/pay/#i=${Buffer.from(JSON.stringify(edited)).toString("base64url")}`);
   await verdict(page, "Don't pay. This invoice was edited after it was made.");
   await payIsOff(page);
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
 });
 
 test("the invoice shows up at once and in view, and pressing again doesn't make another one", async (t) => {

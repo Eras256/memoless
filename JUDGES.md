@@ -49,6 +49,8 @@ To see the attack again with new accounts, [run the demo](README.md#how-to-run).
 
 **What if your site goes down?** The invoice travels in its link, the format is [written down](spec/README.md) with a second checker in Python, and anyone can call `collect` on the factory with the invoice's terms.
 
+**What if testnet is reset while you judge?** A reset erases every contract and payment on testnet, so our testnet links and the demo would stop working. Our seven invoices on [mainnet](https://eras256.github.io/memoless/mainnet/) would still be there. Stellar [announces resets at least two weeks before](https://developers.stellar.org/docs/networks#testnet-and-futurenet-data-reset), and on 28 December 2026 none was announced.
+
 **Who is your first customer?** None yet. [Two people we know](docs/testers.md) tried it and said what stands in the way.
 
 **Is it audited?** No. [We reviewed it ourselves](docs/self-review.md), with Claude Code.
