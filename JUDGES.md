@@ -1,0 +1,75 @@
+# For judges
+
+Start with [the five steps in the README](README.md#for-judges-60-seconds): about a minute, no wallet and nothing to install. This page is for checking what we say.
+
+## By what you score
+
+| | Look here |
+| --- | --- |
+| Working product | [Five steps](README.md#for-judges-60-seconds) in the README, with no wallet. Or [one command](README.md#how-to-run) that pays, attacks and collects on testnet |
+| Innovation | [The address comes from the invoice](docs/comparison.md#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](docs/comparison.md), and who else does it |
+| Market fit | [Who it is for and why now](README.md#who-it-is-for). We have no users yet: [two people who know us](docs/testers.md#what-testers-told-us) tried it and said what stands in the way |
+| Code quality | 128 tests: 34 for the contracts, 43 for the checks, 40 for the pages' code and [11 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+
+## What we say, and where to check it
+
+| We say | Check it |
+| --- | --- |
+| You can pay an invoice before its contract exists | [50 XLM paid to an address with no contract yet](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) |
+| An edited invoice collects nothing | [A thief puts their own account in the invoice, collects and gets 0](https://stellar.expert/explorer/testnet/tx/16ccf503cb5029b3c6c3d1ad0e71b47391e97fbd57ae57b116bd8b6f48ce7071) |
+| The money can only go to the account in the invoice | [The thief sends the collect of the real invoice, and the 50 XLM go to the studio](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
+| A thief who writes the whole invoice again gets caught by the business's website | Step 3 in the README: the forgery names the website, and the website doesn't list the thief's account |
+| Any wallet can check an invoice without our code | [The format](spec/README.md), with examples. [`spec/check.py`](spec/check.py) does it in Python with no libraries: `python3 spec/check.py "<link>"`. No wallet has it yet |
+| Changing the payment number can't send the money elsewhere | The number is only the payment; the invoice is the contract ([test](src/spec.test.ts)) |
+| Nobody can take the website off an invoice, or change it | It is one of the terms, so the address would be another one ([test](src/address.test.ts)) |
+| Anyone can make, pay and collect an invoice with nothing installed | Step 4 in the README. Ours, after the website said yes: 100 testnet XLM [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41) |
+| The same contracts work on mainnet | Seven invoices of ours. The first one, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). [The whole run](docs/evidence.md#seven-invoices-on-mainnet), or [read live](https://eras256.github.io/memoless/mainnet/) |
+| It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
+| Nobody can change where an invoice pays, us included | No owner, admin or upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
+| The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
+| This repo started during the event | [First commit](https://github.com/Eras256/memoless/commit/e75cc07), 14 Dec 2026 |
+
+To see the attack again with new accounts, [run the demo](README.md#how-to-run). Every other run is in [the evidence](docs/evidence.md).
+
+## Questions you may have
+
+**Why not use a new account for each invoice?** Whoever edits the invoice also edits the account, and nothing shows it. Here the address comes from the invoice, so an edited one stops matching.
+
+**How do you know an invoice is real?** We don't. On a first payment the page asks the website written on it, and asks the customer whether they knew that website. With no website, it says to call.
+
+**Can you take the money, or change the contracts?** No. The contracts have no owner, admin or upgrade. The money can only go to the account on the invoice.
+
+**What if the customer never opens the link?** Then it doesn't help. Someone who pays an account copied from an email, without checking it, isn't covered.
+
+**What if your site goes down?** The invoice travels in its link, the format is [written down](spec/README.md) with a second checker in Python, and anyone can call `collect` on the factory with the invoice's terms.
+
+**Who is your first customer?** None yet. [Two people we know](docs/testers.md) tried it and said what stands in the way.
+
+[What it doesn't do](docs/limits.md) has the full list of limits.
+
+## What we built during the event
+
+All of it. The repo started on 14 December 2026.
+
+| When (UTC) | What | Where |
+| --- | --- | --- |
+| 14 Dec | First commit: pay a `W…` address and read the invoice number | [`e75cc07`](https://github.com/Eras256/memoless/commit/e75cc07) |
+| 23 Dec | We changed the idea. The first version numbered invoices and other projects did it too. Now the address comes from the invoice | [#16](https://github.com/Eras256/memoless/pull/16) |
+| 23 Dec | The page asks the business's website whose account it is | [#25](https://github.com/Eras256/memoless/pull/25) |
+| 24 Dec | A test wallet in the pages, the written format, and our first invoice on mainnet | [#39](https://github.com/Eras256/memoless/pull/39), [#43](https://github.com/Eras256/memoless/pull/43) |
+| 25 Dec | Fixes after a tester got lost | [#48](https://github.com/Eras256/memoless/pull/48) |
+| 28 Dec | Several invoices at once, refunds, six more on mainnet, and being paid early (testnet) | [#52](https://github.com/Eras256/memoless/pull/52), [#53](https://github.com/Eras256/memoless/pull/53), [#54](https://github.com/Eras256/memoless/pull/54), [#55](https://github.com/Eras256/memoless/pull/55) |
+
+One of us opened each pull request and the other approved it.
+
+## More pictures
+
+Steps 4 and 5, after paying:
+
+| The customer paid, and can tell the business | The business: the money waits to be collected | Our first invoice on mainnet |
+| --- | --- | --- |
+| ![The page says "Paid in full: 100 XLM to Example studio" and offers WhatsApp, email or a copy of the link to tell the business](docs/img/paid-in-full.png) | ![The dashboard says "Paid: collect it", with 100 XLM ready to collect](docs/img/dashboard-collect.png) | ![The mainnet page says "1 of 1 XLM paid, and collected", with the invoice's address](docs/img/mainnet-invoice.png) |
+
+And the thief from step 2:
+
+![The six steps of the test invoice: the thief gets 0 with their own account, and then sends the real collect and the studio gets the 10 XLM](docs/img/thief-run.png)
