@@ -153,6 +153,38 @@ npm run demo
 
 It creates three testnet accounts (a studio, its customer and a thief) and runs the whole story: an invoice paid before its contract exists, three forgeries, a theft attempt and the collection. Every hash goes to `demo-output/run.json`. `npm run demo:guard` runs step 5 the same way. [`AGENTS.md`](AGENTS.md) has the other commands.
 
+## Use it in your own app
+
+It installs from GitHub; it isn't on npm yet.
+
+```bash
+npm install github:Eras256/memoless
+```
+
+One call checks an invoice link before you pay it:
+
+```js
+// node examples/check-before-paying.mjs "https://…/pay/#i=…"
+import { checkBeforePaying } from 'memoless';
+
+const { answer, invoice, website, payTo } = await checkBeforePaying(process.argv[2], {
+  paidBefore: [], // { name, payee } of each business you already paid
+});
+
+if (answer === 'stop') {
+  console.log("Don't pay it.");
+} else if (answer === 'ask') {
+  const known = website?.answer === 'listed' ? `Did you already know ${website.host}?` : 'Call them on a number you had.';
+  console.log(`First payment to ${invoice.from}. ${known}`);
+} else {
+  console.log(`Send the first payment to ${payTo[0]}`);
+}
+```
+
+CI runs [that file](examples/check-before-paying.mjs). When the answer is `stop`, `payTo` is empty, so there is no address to pay by mistake. A website that says yes never makes it `ok`, because a thief can name a website of their own.
+
+[`src/index.ts`](src/index.ts) lists the rest: make an invoice link, compare the code of a call, or pay from an account that refuses fake invoices. For another language, follow [the format](spec/README.md); [the one in Python](spec/check.py) uses no libraries.
+
 ## Real or not
 
 | | |
