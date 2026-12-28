@@ -7,11 +7,12 @@ import { Networks, extractBaseAddress } from '@stellar/stellar-sdk';
 import { accountCreated, daysSince } from './account.ts';
 import { TESTNET_FACTORY, invoiceContract, paymentAddress, type Invoice } from './address.ts';
 import { randomEdit, randomInvoice, seeded } from './forge.ts';
+import { checkPhoneCode, phoneCode } from './phone-code.ts';
 
 interface Vectors {
   network: string;
   factory: string;
-  valid: { name: string; invoice: Invoice; address: string; payments: string[] }[];
+  valid: { name: string; invoice: Invoice; address: string; phone_code: string; payments: string[] }[];
   edited: { name: string; invoice: Invoice; address: string }[];
   mainnet: { network: string; factory: string; invoice: Invoice; address: string; payments: string[] };
   mainnet_more: { name: string; invoice: Invoice; address: string; payments: string[] }[];
@@ -25,8 +26,16 @@ test('every example in spec/vectors.json gives its address, and every edited one
   for (const v of vectors.valid) {
     assert.equal(addressOf(v.invoice), v.address, v.name);
     assert.deepEqual(v.invoice.parts.map((_, n) => paymentAddress(v.address, n + 1)), v.payments, v.name);
+    // Read over the phone: with any spacing, and never from half of it.
+    assert.equal(phoneCode(v.address), v.phone_code, v.name);
+    assert.equal(checkPhoneCode(v.phone_code.replaceAll(' ', '-'), v.address), 'match');
+    assert.equal(checkPhoneCode(v.phone_code.slice(0, -1), v.address), 'short');
   }
-  for (const v of vectors.edited) assert.notEqual(addressOf(v.invoice), v.address, v.name);
+  for (const v of vectors.edited) {
+    assert.notEqual(addressOf(v.invoice), v.address, v.name);
+    // A forger who works out the new address still can't show the business's code.
+    assert.equal(checkPhoneCode(phoneCode(v.address), addressOf(v.invoice)), 'other', v.name);
+  }
 });
 
 test('the invoice we paid on mainnet gives the address it was paid at', () => {
@@ -53,6 +62,7 @@ test('3,000 random edits of random invoices: none keeps the address', () => {
     const real = randomInvoice(r);
     const edited = randomEdit(r, real);
     assert.notEqual(addressOf(edited), addressOf(real), JSON.stringify([real, edited]));
+    assert.notEqual(phoneCode(addressOf(edited)), phoneCode(addressOf(real)));
   }
 });
 

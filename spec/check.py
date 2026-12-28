@@ -85,6 +85,13 @@ def payment_address(contract, payment):
     return strkey(MUXED_CONTRACT, unstrkey(contract)[1] + struct.pack(">Q", payment))
 
 
+def phone_code(address):
+    """Twenty digits to read over the phone. Another invoice has others."""
+    number = int.from_bytes(sha(b"memoless-phone-code-1" + address.encode())[:16], "big") % 10**20
+    digits = f"{number:020d}"
+    return " ".join(digits[i:i + 5] for i in range(0, 20, 5))
+
+
 def read_link(text):
     code = text.split("#i=")[-1].strip()
     link = json.loads(base64.urlsafe_b64decode(code + "=" * (-len(code) % 4)))
@@ -96,6 +103,7 @@ def check_vectors():
     for case in data["valid"]:
         got = invoice_address(case["invoice"], data["factory"], data["network"])
         assert got == case["address"], f"{case['name']}: {got}"
+        assert phone_code(got) == case["phone_code"], f"{case['name']}: {phone_code(got)}"
         for number, w in enumerate(case["payments"], 1):
             assert payment_address(got, number) == w, f"{case['name']}, payment {number}"
     for case in data["edited"]:
@@ -120,7 +128,7 @@ def main():
     print(f"Written in the link:    {written}\nWhat the invoice gives: {real}")
     if real != written:
         sys.exit("Don't pay. This invoice was edited after it was made.")
-    print(f"Not edited. It pays {invoice['payee']}.\nWhether that account is really theirs is a second question: compare it with the business.")
+    print(f"Not edited. It pays {invoice['payee']}.\nWhether that account is really theirs is a second question: call the business, on a number\nyou already had, and ask for the code of this invoice: {phone_code(real)}")
 
 
 if __name__ == "__main__":

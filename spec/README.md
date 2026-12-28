@@ -64,12 +64,22 @@ A wrong number can't send the money to another invoice, because the invoice is t
 
 1. Work out the address again. If it isn't the one in the link, the invoice was edited: don't pay.
 2. If it matches, it says who gets paid, not that they are who they say. Compare `payee` with the accounts this person paid before under that name.
-3. The first time, ask the `website` for its [`stellar.toml`](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md) and look for `payee` in `ACCOUNTS`. The website was written by whoever made the invoice, so ask the person whether they already knew it.
+3. The first time, ask the `website` for its [`stellar.toml`](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md) and look for `payee` in `ACCOUNTS`. The website was written by whoever made the invoice, so ask the person whether they already knew it. With no website, ask for the code of step 8.
 4. Pay with the token's `transfer` to the `W…` address. The contract doesn't need to exist yet.
+
+## 8. The code for a call
+
+Twenty digits that stand for one invoice, for a customer who calls the business before a first payment:
+
+1. SHA-256 of the text `memoless-phone-code-1` followed by the invoice's `C…` address.
+2. The first 16 bytes as a big-endian number, modulo 10^20, written with 20 digits (zeros on the left).
+3. Shown in four groups of five: `69071 38212 53287 78067`.
+
+The business's side shows it. The customer's side asks for it and never shows it.
 
 ## Check your own version
 
-- [`vectors.json`](vectors.json): 4 invoices with their addresses and 8 edited ones that must not match.
+- [`vectors.json`](vectors.json): 4 invoices with their addresses and codes, and 8 edited ones that must not match.
 - [`check.py`](check.py): the whole format in Python with no libraries. `python3 spec/check.py` runs those cases, and `python3 spec/check.py "<link>"` checks any invoice link.
 - The factory itself: `address(terms)` answers without sending a transaction. Another contract can call it too, before it pays an invoice.
 

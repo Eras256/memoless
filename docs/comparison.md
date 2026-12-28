@@ -1,6 +1,6 @@
 # What is new, and what isn't
 
-**What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. The business's website can be one of the terms, and on a first payment the page asks it for its accounts: if it lists others, the pay buttons stay off. The rest is kept small. The invoice travels in the link, not on a server of ours. The business deploys nothing and signs nothing to make one, unless it wants to be paid early. The money that reached the address says whether it's paid, so nobody has to report the payment, and no owner, admin or operator stands behind the contracts.
+**What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. The business's website can be one of the terms, and on a first payment the page asks it for its accounts: if it lists others, the pay buttons stay off. With no website, the customer calls and types [20 digits that stand for that invoice](how-it-works.md#the-code-for-a-call). The rest is kept small. The invoice travels in the link, not on a server of ours. The business deploys nothing and signs nothing to make one, unless it wants to be paid early. The money that reached the address says whether it's paid, so nobody has to report the payment, and no owner, admin or operator stands behind the contracts.
 
 ## Other ways to be paid
 
@@ -36,5 +36,6 @@ Any of these may fit you better than Memoless. We read them on 28 December 2026,
 
 - **An address that comes from the payment's own terms, paid before its contract exists.** Kite, TieOut and Sendrun do it on Stellar in this event too. The parts are older: Ethereum has [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
 - **A warning for an edited invoice.** Waxbill and Inlet have one.
-- **A check of who is behind an address.** Drawee has one. Memoless is for a freelancer or a studio with no number in that register: it asks their website, or says to call.
+- **A check of who is behind an address.** Drawee has one. Memoless is for a freelancer or a studio with no number in that register: it asks their website, or for the code they read on a call.
+- **Comparing digits on a call.** Messaging apps do it to check who is on the other side. What we add is that the digits come from the invoice's address, so they stand for its account, amount, date and text.
 - **One `W…` address per invoice.** [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too.

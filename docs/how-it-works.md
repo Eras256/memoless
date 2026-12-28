@@ -60,7 +60,7 @@ What the customer sees before paying (`src/check.ts`):
 | `ok` | The address matches and this account was paid before |
 | `changed` | The invoice was edited: its terms give another address |
 | `other_account` | The address matches, but this business was paid at another account before |
-| `new_account` | The address matches and this business was never paid before. The page asks their website; with no website, call them and compare the account |
+| `new_account` | The address matches and this business was never paid before. The page asks their website; with no website, the customer calls and types the code |
 
 The business can write its website on the invoice. On that first payment the page asks the site itself (`src/website.ts`), with nothing to type. It reads the `ACCOUNTS` list in the site's `stellar.toml`, the file [SEP-1](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md) defines for this, straight from the browser:
 
@@ -68,13 +68,23 @@ The business can write its website on the invoice. On that first payment the pag
 | --- | --- |
 | It lists this account | Did you already know this website? Paying stays off until the customer says yes |
 | It lists other accounts | Don't pay. The pay buttons are off |
-| No list, or it can't be read | Nothing good or bad: call them and compare the account |
+| No list, or it can't be read | Nothing good or bad: call them and type the code |
 
 Whoever makes an invoice chooses the website on it, so there are three things a forger can write there, and none of them helps:
 
 - **The real website:** it doesn't list their account, so the page says "Don't pay".
 - **One of their own:** it says yes, so the page doesn't take that as an answer. It shows the name and asks the customer whether they knew it. They can also type the website they do know, and that one decides.
-- **None:** the page asks the customer to type the business's website, or to call and compare the whole account.
+- **None:** the page asks the customer to type the business's website, or to call and type the code. A forged invoice has another one.
+
+### The code for a call
+
+Most small businesses can't publish that file. Before, the customer had to call and compare an account of 56 characters. Now every invoice has a code of 20 digits, worked out from its address (`src/phone-code.ts`):
+
+1. The business sees it on its dashboard, next to the invoice, and reads it out.
+2. The customer types what they hear. The page never shows them the code, so they can't just say "yes, that's it".
+3. If it matches, both have the same invoice: same account, amount, date and text. If it doesn't, the page says "Don't pay" and the pay buttons go off.
+
+The code isn't a secret. A thief who hears it still can't make an invoice that gives it. What matters is who the customer calls: a number they already had, not one from the invoice or the email. Comparing digits on a call isn't our idea, messaging apps do it with their keys. Here the digits stand for one invoice.
 
 Next to that answer the page says when the account was opened, read from the network's history (`src/account.ts`). An account from yesterday is odd for a business that says it has billed that way for years. It's a hint and never turns paying on or off: a thief can use an old account.
 

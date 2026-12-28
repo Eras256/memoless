@@ -7,6 +7,7 @@ import { advanceAddress, makeAdvance } from "@memoless/advance.ts";
 import { cleanText } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
+import { CodeForThePhone } from "@/components/phone-code";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { sendAs } from "@/lib/early";
@@ -39,7 +40,7 @@ const SITE_NOTE: Record<WebsiteAnswer, (host: string) => string> = {
   listed: (host) => `${host} lists this account, so your customer will see that it's yours.`,
   not_listed: (host) =>
     `${host} lists other accounts. Add this one before you send the invoice, or your customer's page will say "Don't pay".`,
-  no_list: (host) => `${host} doesn't list any account yet, so your customer will be asked to call you. The lines below fix it.`,
+  no_list: (host) => `${host} doesn't list any account yet, so your customer will be asked to call you for the code above. The lines below fix it.`,
   unreadable: (host) => `We couldn't read a list of accounts on ${host}, so your customer will be asked to call you. The lines below fix it.`,
 };
 
@@ -446,6 +447,7 @@ export default function InvoiceForm() {
               {warning}
             </p>
           )}
+          <CodeForThePhone address={result.address} />
           <p className="saved-line">
             {result.saved
               ? "Saved on this device only. Keep the link."
