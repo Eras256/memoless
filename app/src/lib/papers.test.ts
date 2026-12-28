@@ -5,7 +5,7 @@ import type { Invoice } from "../../../src/address.ts";
 import type { Payment } from "../../../src/chain.ts";
 import type { InvoiceStatus } from "../../../src/status.ts";
 import { LIST_COLUMNS, businessWord, amountCell, listRow, paidPercent, receiptOf, totals } from "./papers.ts";
-import { fileName, mailUrl, paidText, receiptText, shareText, whatsappUrl } from "./share.ts";
+import { earlyText, fileName, mailUrl, paidText, receiptText, shareText, whatsappUrl } from "./share.ts";
 import { makeXlsx } from "./xlsx.ts";
 
 const PAYEE = "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U";
@@ -118,4 +118,20 @@ test("totals never mix currencies, and leave out what the network didn't answer 
 test("the bar is full only when nothing is missing", () => {
   assert.deepEqual([0n, 1n, 500n, 9_999n, 10_000n, 20_000n].map((r) => paidPercent(r, 10_000n)), [0, 1, 5, 99, 100, 100]);
   assert.equal(paidPercent(0n, 0n), 0);
+});
+
+test("the receipt of an invoice paid early shows the business's own account, and what it can't see", () => {
+  const paid = status(1_000_000_000n, "paid");
+  const receipt = receiptOf({ ...invoice, payee: "CSHARES" }, paid, "XLM", [], NOW, undefined, PAYEE);
+  const value = (label: string) => receipt.rows.find((r) => r.label === label)?.value;
+  assert.equal(value("Business's account"), PAYEE);
+  assert.equal(value("Contract that shares it out"), "CSHARES");
+  assert.equal(value("Account on the invoice"), undefined);
+  assert.match(receipt.refundNote!, /can't see refunds/);
+});
+
+test("the message for the person who pays early says what they can lose, and no amounts or accounts", () => {
+  const text = earlyText(invoice);
+  assert.match(text, /If they never pay, you lose it\./);
+  assert.ok(!text.includes(PAYEE) && !/XLM|USDC/.test(text));
 });

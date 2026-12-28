@@ -3,7 +3,7 @@
 import type { Invoice } from "@memoless/address.ts";
 import type { Payment } from "@memoless/chain.ts";
 import type { InvoiceStatus } from "@memoless/status.ts";
-import { REFUND_LIMIT, dueDay, refundState, sumParts, units, type RefundState } from "./pay-state.ts";
+import { EARLY_REFUND_LIMIT, REFUND_LIMIT, dueDay, refundState, sumParts, units, type RefundState } from "./pay-state.ts";
 import type { Cell, Column } from "./xlsx.ts";
 
 export const STATE_WORD: Record<InvoiceStatus["state"], string> = {
@@ -76,8 +76,9 @@ export function utc(at: Date): string {
 /**
  * Only for an invoice that received something. `history` is null when the network no longer lists its
  * payments. `refund` is left out when nothing was collected yet, so nothing could go back.
+ * `business` is the account behind an invoice paid through its early-payment contract.
  */
-export function receiptOf(invoice: Invoice, status: InvoiceStatus, code: string, history: Payment[] | null, now: Date, refund?: RefundCheck): Receipt {
+export function receiptOf(invoice: Invoice, status: InvoiceStatus, code: string, history: Payment[] | null, now: Date, refund?: RefundCheck, business?: string): Receipt {
   const received = BigInt(status.received);
   if (received <= 0n) throw new Error("Nothing was paid on this invoice yet, so there is no receipt.");
   const amount = (v: string | bigint) => `${units(BigInt(v))} ${code}`;
@@ -116,7 +117,12 @@ export function receiptOf(invoice: Invoice, status: InvoiceStatus, code: string,
       { label: "For", value: invoice.concept },
       { label: "Invoice total", value: amount(sumParts(invoice.parts)) },
       { label: "Due", value: dueDay(invoice.due) },
-      { label: "Account on the invoice", value: invoice.payee, mono: true },
+      ...(business
+        ? [
+            { label: "Business's account", value: business, mono: true },
+            { label: "Contract that shares it out", value: invoice.payee, mono: true },
+          ]
+        : [{ label: "Account on the invoice", value: invoice.payee, mono: true }]),
       { label: "Invoice address", value: status.contractId, mono: true },
     ],
     payments: listed.map((p) => ({ text: `${utc(new Date(p.at))} · ${amount(p.amount)}${part(p)}`, tx: p.tx })),
@@ -127,8 +133,9 @@ export function receiptOf(invoice: Invoice, status: InvoiceStatus, code: string,
           ? `And ${history.length - listed.length} more. The total above includes them.`
           : null,
     refunds: back.slice(0, MAX_LISTED).map((r) => ({ text: `${utc(new Date(r.at))} · ${amount(r.amount)} · sent back`, tx: r.tx })),
-    refundNote:
-      refund === undefined || refund === "loading"
+    refundNote: business
+      ? EARLY_REFUND_LIMIT
+      : refund === undefined || refund === "loading"
         ? null
         : refund === "failed"
           ? "We couldn't check whether any of it was refunded. Try again before you rely on this receipt."

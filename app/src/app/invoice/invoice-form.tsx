@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
-import { TESTNET_FACTORY, invoiceContract, type Invoice } from "@memoless/address.ts";
+import { TESTNET_FACTORY, invoiceContract, termsOf, type Invoice } from "@memoless/address.ts";
+import { advanceAddress, makeAdvance } from "@memoless/advance.ts";
 import { cleanText } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
+import { sendAs } from "@/lib/early";
 import { EXAMPLE_STUDIO } from "@/lib/example";
 import { useLive } from "@/lib/live";
-import { payLink, saveInvoice } from "@/lib/saved";
-import { shareText, shareTitle } from "@/lib/share";
+import { earlyLink, payLink, saveInvoice } from "@/lib/saved";
+import { earlyText, shareText, shareTitle } from "@/lib/share";
 import { NETWORK_PASSPHRASE, xlmToStroops } from "@/lib/stellar";
 import { TOKENS, canReceive, tokenByContract, type Token } from "@/lib/tokens";
-import { testAccount } from "@/lib/test-wallet";
+import { testAccount, testKeyFor } from "@/lib/test-wallet";
 import { connectWallet, errorMessage, getKit } from "@/lib/wallet";
 import { askWebsite, websiteHost, type WebsiteAnswer, type WebsiteCheck } from "@memoless/website.ts";
 import { StrKey } from "@stellar/stellar-sdk";
@@ -60,10 +62,21 @@ interface Result {
   qr: string;
   saved: boolean;
   token: Token;
+  /** The account that gets paid, also when the invoice pays through its early-payment contract. */
+  business: string;
+  /** Only when someone can pay early: the link for them, and what was asked for, to not make it twice. */
+  early?: { link: string; asked: string };
+}
+
+/** What the business typed to get paid early by one person. */
+interface EarlyOffer {
+  funder: string;
+  price: bigint;
+  funderGets: bigint;
 }
 
 /** The invoice without its secret: two with the same terms are the same invoice. */
-const termsOf = ({ secret: _, ...terms }: Invoice) => JSON.stringify(terms);
+const sameTerms = ({ secret: _, ...terms }: Invoice) => JSON.stringify(terms);
 
 export default function InvoiceForm() {
   const [from, setFrom] = useState("");
@@ -82,6 +95,10 @@ export default function InvoiceForm() {
   /** Set when the account can't take this token yet. */
   const [warning, setWarning] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
+  const [wantsEarly, setWantsEarly] = useState(false);
+  const [funder, setFunder] = useState("");
+  const [price, setPrice] = useState("");
+  const [funderGets, setFunderGets] = useState("");
   const live = useLive();
   const ready = useRef<HTMLElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,9 +114,9 @@ export default function InvoiceForm() {
     if (!result) return;
     ready.current?.focus({ preventScroll: true });
     ready.current?.scrollIntoView();
-    const { invoice, token } = result;
+    const { invoice, token, business } = result;
     let current = true;
-    void canReceive(invoice.payee, token).then((can) => {
+    void canReceive(business, token).then((can) => {
       if (!current) return;
       if (can === "no_trustline") {
         setWarning(
@@ -110,7 +127,7 @@ export default function InvoiceForm() {
       }
     });
     if (invoice.website) {
-      void askWebsite(invoice.website, invoice.payee).then((answer) => {
+      void askWebsite(invoice.website, business).then((answer) => {
         if (current) setSiteSays(answer);
       });
     }
@@ -129,11 +146,13 @@ export default function InvoiceForm() {
   }
 
   /** A testnet account made in this browser, to try the whole thing with nothing installed. */
-  async function useTestAccount() {
+  async function useTestAccount(role: "business" | "funder" = "business") {
     setError(null);
     setPreparing(true);
     try {
-      setPayee(await testAccount("business"));
+      const address = await testAccount(role);
+      if (role === "funder") setFunder(address);
+      else setPayee(address);
     } catch (e) {
       setError(errorMessage(e, "The test account wasn't made. Try again in a minute."));
     } finally {
@@ -151,6 +170,31 @@ export default function InvoiceForm() {
     setPayee(EXAMPLE_STUDIO.account);
     setWebsite(EXAMPLE_STUDIO.website);
     setError(null);
+  }
+
+  /** Checked here so the person reads the reason, and again by the contract. */
+  function readEarly(account: string, amount: bigint): EarlyOffer {
+    const who = funder.trim();
+    if (!StrKey.isValidEd25519PublicKey(account)) throw new Error("To get paid early, where you get paid has to be an account that starts with G.");
+    if (account === EXAMPLE_STUDIO.account) throw new Error("The example pays our own studio, and only its owner can sign. Clear the account and the website, and use a test account.");
+    if (!StrKey.isValidEd25519PublicKey(who)) throw new Error("Paste the G… account of the person who pays you early.");
+    if (who === account) throw new Error("The person who pays you early has to use another account, not yours.");
+    const offer = { funder: who, price: BigInt(xlmToStroops(price)), funderGets: BigInt(xlmToStroops(funderGets)) };
+    if (offer.price > offer.funderGets) throw new Error("What you get now can't be more than what they get later.");
+    if (offer.funderGets > amount) throw new Error("What they get later can't be more than the invoice.");
+    return offer;
+  }
+
+  /** Makes the invoice's contract, signed by the business, and returns its address. */
+  async function makeContract(invoice: Invoice, offer: EarlyOffer): Promise<string> {
+    const business = invoice.payee;
+    const signer = testKeyFor(business) ? business : await connectWallet();
+    if (signer !== business) throw new Error("That wallet has another account. Connect the one where you get paid.");
+    const salt = crypto.getRandomValues(new Uint8Array(32));
+    const contract = advanceAddress(business, salt, NETWORK_PASSPHRASE);
+    const terms = termsOf({ ...invoice, payee: contract });
+    await sendAs(business, makeAdvance({ business, ...offer, factory: TESTNET_FACTORY }, terms, salt));
+    return contract;
   }
 
   async function make(event: FormEvent<HTMLFormElement>) {
@@ -186,12 +230,24 @@ export default function InvoiceForm() {
         ...(host ? { website: host } : {}),
       };
       // Pressed again with nothing changed: the same invoice, not a second one with another address.
-      if (result && termsOf(result.invoice) === termsOf(invoice)) invoice.secret = result.invoice.secret;
+      if (result && !result.early && sameTerms(result.invoice) === sameTerms(invoice)) invoice.secret = result.invoice.secret;
+      let early: Result["early"];
+      if (wantsEarly) {
+        const offer = readEarly(account, totalStroops);
+        const asked = [sameTerms(invoice), offer.funder, offer.price, offer.funderGets].join("|");
+        if (result?.early?.asked === asked) {
+          setResult({ ...result });
+          return;
+        }
+        invoice.payee = await makeContract(invoice, offer);
+        early = { asked, link: "" };
+      }
       const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
+      if (early) early.link = earlyLink(invoice, address);
       const link = payLink(invoice, address);
       const qr = await QRCode.toDataURL(link, { margin: 1, width: 320, errorCorrectionLevel: "L" });
       const saved = saveInvoice({ invoice, address, link, savedAt: new Date().toISOString() });
-      setResult({ invoice, address, link, qr, saved, token });
+      setResult({ invoice, address, link, qr, saved, token, business: account, early });
     } catch (e) {
       setError(errorMessage(e, "The invoice wasn't made. Check the fields and try again."));
     } finally {
@@ -300,10 +356,41 @@ export default function InvoiceForm() {
           />
         </Field>
 
+        <details className="details early-box" onToggle={(e) => setWantsEarly(e.currentTarget.open)}>
+          <summary>Get paid early by someone you know</summary>
+          <p>
+            One person pays you part of this invoice now. When your customer pays, that person gets paid first and you
+            get the rest. If your customer never pays, that person loses their money, so only ask someone who knows that.
+          </p>
+          {wantsEarly && (
+            <div className="form-grid">
+              <Field id="funder" label="Their account (G…)" hint="Ask them for it. Only this account can pay you early. Nobody else is shown this invoice.">
+                <input className="mono" value={funder} onChange={(e) => setFunder(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" required />
+              </Field>
+              {!funder && (
+                <button type="button" className="btn-white" onClick={() => void useTestAccount("funder")} disabled={preparing || !live}>
+                  {preparing ? "Making a test account..." : "Use a test account for them"}
+                </button>
+              )}
+              <Field id="price" label={`You get now (${tokenCode})`} hint="Goes straight from their account to yours. Agree on it with them: Memoless doesn't suggest an amount and charges nothing.">
+                <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" required />
+              </Field>
+              <Field id="funder-gets" label={`They get first when your customer pays (${tokenCode})`} hint="Up to the whole invoice. The rest is yours.">
+                <input value={funderGets} onChange={(e) => setFunderGets(e.target.value)} inputMode="decimal" required />
+              </Field>
+              <p className="hint">Close this box to make an ordinary invoice.</p>
+            </div>
+          )}
+        </details>
+
         <button type="submit" className="btn-orange" disabled={making || !live}>
           {making ? "Making the invoice..." : "Make the invoice"}
         </button>
-        <p className="hint">This signs nothing and costs nothing. Nothing is sent to the network.</p>
+        <p className="hint">
+          {wantsEarly
+            ? "This makes a contract on the test network, so your wallet signs once and pays a small fee. You can't add this later: it needs a new invoice."
+            : "This signs nothing and costs nothing. Nothing is sent to the network."}
+        </p>
       </form>
 
       <div aria-live="polite">
@@ -342,6 +429,18 @@ export default function InvoiceForm() {
               Open the payment page
             </a>
           </div>
+          {result.early && (
+            <div className="send-again">
+              <h3>Send this one to the person who pays you early</h3>
+              <p className="hint">Only to them. It isn&apos;t listed anywhere, and only their account can use it.</p>
+              <SendLink title={`Pay invoice ${result.invoice.number} early`} text={earlyText(result.invoice)} link={result.early.link} />
+              <div className="actions">
+                <a className="btn btn-white" href={result.early.link} target="_blank" rel="noreferrer">
+                  Open their page
+                </a>
+              </div>
+            </div>
+          )}
           {warning && (
             <p className="warn-line" role="note">
               {warning}
@@ -359,7 +458,7 @@ export default function InvoiceForm() {
               </p>
             )}
           </div>
-          {result.invoice.payee.startsWith("G") && siteSays?.answer !== "listed" && (
+          {result.business.startsWith("G") && siteSays?.answer !== "listed" && (
             <details className="details" open={Boolean(siteSays)}>
               <summary>Optional: list your account on your website</summary>
               <p>
@@ -367,7 +466,7 @@ export default function InvoiceForm() {
                 <span className="mono">.well-known</span> on your site. If you already have that file, add your account to
                 its list.
               </p>
-              <pre className="mono toml-line">{`ACCOUNTS = ["${result.invoice.payee}"]`}</pre>
+              <pre className="mono toml-line">{`ACCOUNTS = ["${result.business}"]`}</pre>
               <p>
                 A customer who never paid you then sees that this account is yours. Write your website on the invoice, and
                 their page asks it alone. Other pages must be allowed to read the file: your host has to send the header{" "}

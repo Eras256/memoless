@@ -26,6 +26,8 @@ export function refundState(amount: bigint, received: bigint, refunded: bigint):
 }
 
 export const REFUND_LIMIT = "We can only see refunds from about the last 7 days.";
+/** Those refunds leave the business's account by hand, with nothing that ties them to the invoice. */
+export const EARLY_REFUND_LIMIT = "This invoice could be paid early, and we can't see refunds on those.";
 
 export interface PayPlan {
   /** Every pay button is off. */

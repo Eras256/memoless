@@ -13,6 +13,9 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 // The example studio: the one account its website lists here.
 const STUDIO = "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U";
 const THIEF = "GDWUWVEKNQSMOBHPNDWXUMZXHICDZQ3ICQMDXVWVJ44MBBYW3L6FB56G";
+// An invoice of ours on testnet that was paid early: it pays to a contract.
+const EARLY =
+  "eyJpbnZvaWNlIjp7Im51bWJlciI6IkUtUEMiLCJmcm9tIjoiVGVzdCBzdHVkaW8iLCJ0byI6IlRlc3QgY3VzdG9tZXIiLCJjb25jZXB0IjoiRWFybHkgcGF5bWVudCB0ZXN0IiwidG9rZW4iOiJDRExaRkMzU1lKWURaVDdLNjdWWjc1SFBKVklFVVZOSVhGNDdaRzJGQjJSTVFRVlUySEhHQ1lTQyIsInBheWVlIjoiQ0M1SlE1S0pFTFJQWEQzSlBTNlY0UktSUURBU1pOV1BZNDY3QkNGS1VBRllUQzJKWlFRRENVN0UiLCJkdWUiOjE3OTk3MTE5OTksInBhcnRzIjpbIjEwMDAwMDAwMCJdLCJzZWNyZXQiOiI4OWZhZjEwODIwMDdiOGZiMWEwMmNiZGU4NmMyNjNlZCJ9LCJhZGRyZXNzIjoiQ0FWUEdUNlc3T0JSUjczWlk2RVNHMkhUUlBPWTNMVURRNVU2RFlKQjJHTENUSEtDUFhSWVdUUFoifQ";
 
 let server, browser, base;
 
@@ -185,6 +188,37 @@ test("a broken line on the list doesn't hide the others", async (t) => {
   await page.getByText("2 links: 2 not to pay, 0 to check, 0 that match.").waitFor();
   await page.getByText("Line 1: This link").waitFor();
   await page.getByText("This account isn't one of those on eras256.github.io.").waitFor();
+});
+
+test("an invoice paid through a contract can't be paid until the page knows whose contract it is", async (t) => {
+  // A contract we made on testnet. The network is cut, so nobody can say what it is.
+  const invoice = JSON.parse(Buffer.from(EARLY, "base64url").toString());
+  const page = await open(t, `/pay/#i=${EARLY}`);
+  await page.getByText("We couldn't check who gets the money on this invoice.").waitFor();
+  assert.equal(await page.getByRole("button", { name: /pay|wallet/i }).count(), 0);
+  // Edited, it says so without asking anyone.
+  invoice.invoice.parts = ["1"];
+  await page.goto("about:blank");
+  await page.goto(`${base}/pay/#i=${Buffer.from(JSON.stringify(invoice)).toString("base64url")}`);
+  await verdict(page, "Don't pay. This invoice was edited after it was made.");
+  await payIsOff(page);
+});
+
+test("paying early needs the link: no list, and nothing to sign without the network", async (t) => {
+  const page = await open(t, "/early/", 320, 700);
+  await page.getByText("There is no list of invoices here.").waitFor();
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await page.goto("about:blank");
+  await page.goto(`${base}/early/#i=${EARLY}`);
+  await page.getByText("there is nothing to sign yet").waitFor();
+  assert.equal(await page.getByRole("button", { name: /^Pay/ }).count(), 0);
+  // On the form it stays closed, and an ordinary invoice still signs nothing.
+  await page.goto(`${base}/invoice/`);
+  await page.getByText("This signs nothing and costs nothing.").waitFor();
+  assert.equal(await page.getByLabel("Their account").count(), 0);
+  await page.getByText("Get paid early by someone you know").click();
+  await page.getByLabel("Their account").waitFor();
+  assert.equal(await page.getByText("This signs nothing and costs nothing.").count(), 0);
 });
 
 test("the mainnet page has nothing to pay with", async (t) => {

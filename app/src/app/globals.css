@@ -1739,6 +1739,13 @@ textarea {
   flex: 0 0 auto;
 }
 
+/* The link for the person who pays early comes after the customer's own: keep them apart. */
+.result-box .send-again {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid;
+}
+
 .send-again h3,
 .send-again h4 {
   margin: 0;

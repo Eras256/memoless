@@ -13,4 +13,4 @@ How to install and run this repo.
   In `app/`: `npm test`, and after a build `npm run test:browser`, which opens those pages in Google Chrome with the network cut.
 - Optional environment for the demo: `RPC_URL` (default testnet RPC) and `MEMOLESS_FACTORY`.
 
-Paying is testnet only, in the pages and in the demo. `/mainnet` only reads the one invoice of ours in the README (`app/src/lib/mainnet.ts`), and there is no script here to repeat that run. No secrets in the repo: pass them as environment variables.
+Paying is testnet only, in the pages and in the demo. `/mainnet` only reads the seven invoices of ours in the README (`app/src/lib/mainnet.ts`), and there is no script here to repeat that run. No secrets in the repo: pass them as environment variables.
