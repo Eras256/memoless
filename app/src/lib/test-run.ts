@@ -24,8 +24,20 @@ async function friendbot(publicKey: string) {
   if (!r.ok) throw new Error("Friendbot didn't send the test money. Try again in a minute.");
 }
 
+/** The money is on the ledger, but the node can take a moment to show the account. */
+async function accountOf(kp: Keypair) {
+  for (let left = 5; ; left--) {
+    try {
+      return await server.getAccount(kp.publicKey());
+    } catch {
+      if (left <= 0) throw new Error("The test network didn't answer. Try again in a minute.");
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
 async function submit(signer: Keypair, build: (b: TransactionBuilder) => TransactionBuilder, prepare = false) {
-  const account = await server.getAccount(signer.publicKey());
+  const account = await accountOf(signer);
   let tx: Transaction = build(new TransactionBuilder(account, { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE }))
     .setTimeout(60)
     .build();

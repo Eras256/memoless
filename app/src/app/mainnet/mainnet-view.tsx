@@ -25,16 +25,24 @@ const address = invoiceContract(invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE);
 
 type Read = { kind: "loading" } | { kind: "failed" } | { kind: "read"; status: InvoiceStatus };
 
-/** The first node that answers. A node that hangs counts as one that doesn't. */
+const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/**
+ * The first node that answers. A node that hangs counts as one that doesn't. These public nodes turn away
+ * a visitor who reloads a few times in a row and ask to come back in 5 seconds, so it asks again.
+ */
 async function readMainnet(invoice: Invoice): Promise<InvoiceStatus> {
-  for (const url of MAINNET_RPCS) {
-    try {
-      return await Promise.race([
-        readStatus(new rpc.Server(url), invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE),
-        new Promise<never>((_, fail) => window.setTimeout(() => fail(new Error("no answer")), 8_000)),
-      ]);
-    } catch {
-      // The next node.
+  for (let round = 0; round < 4; round++) {
+    if (round > 0) await wait(6_000);
+    for (const url of MAINNET_RPCS) {
+      try {
+        return await Promise.race([
+          readStatus(new rpc.Server(url), invoice, MAINNET_FACTORY, MAINNET_PASSPHRASE),
+          wait(8_000).then(() => Promise.reject(new Error("no answer"))),
+        ]);
+      } catch {
+        // The next node.
+      }
     }
   }
   throw new Error("no node answered");

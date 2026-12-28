@@ -1009,7 +1009,22 @@ main.tool {
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   font-weight: 800;
+}
+
+/* Flex takes the browser's own arrow away, and without a mark the row reads as a plain title. */
+.details summary::before {
+  content: "+" / "";
+  flex: none;
+  width: 1.6rem;
+  line-height: 1.4rem;
+  text-align: center;
+  border: 2px solid currentColor;
+}
+
+.details[open] > summary::before {
+  content: "\2013" / "";
 }
 
 .details > p,
