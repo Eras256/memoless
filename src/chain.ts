@@ -56,31 +56,55 @@ async function allEvents(server: rpc.Server, filters: EventFilter[], startLedger
   return out;
 }
 
+const isTransfer = nativeToScVal('transfer', { type: 'symbol' }).toXDR('base64');
+const topicOf = (address: string) => Address.fromString(address).toScVal().toXDR('base64');
+
+/** What every token transfer says. `label` is the number in a W… address, or a classic payment's memo; null when there is none. */
+function transferOf(e: rpc.Api.EventResponse) {
+  const data: unknown = scValToNative(e.value);
+  const labelled = typeof data === 'object' && data !== null && 'to_muxed_id' in data;
+  const rec = data as Record<string, unknown>;
+  return { tx: e.txHash, ledger: e.ledger, at: e.ledgerClosedAt, amount: BigInt((labelled ? rec.amount : data) as bigint), label: labelled ? rec.to_muxed_id : null };
+}
+
 /** Transfers of each token whose `to` topic is the contract, up to (not including) endLedger. A payment to a W… address carries `to_muxed_id`. */
 export async function readPayments(server: rpc.Server, contractId: string, tokens: string[], startLedger: number, endLedger?: number): Promise<Payment[]> {
   if (tokens.length === 0) return [];
-  const transfer = nativeToScVal('transfer', { type: 'symbol' }).toXDR('base64');
-  const to = Address.fromString(contractId).toScVal().toXDR('base64');
+  const to = topicOf(contractId);
   const payments: Payment[] = [];
   // RPC accepts up to 5 filters per request.
   for (let i = 0; i < tokens.length; i += 5) {
-    const filters = tokens.slice(i, i + 5).map((t): EventFilter => ({ type: 'contract', contractIds: [t], topics: [[transfer, '*', to, '**']] }));
+    const filters = tokens.slice(i, i + 5).map((t): EventFilter => ({ type: 'contract', contractIds: [t], topics: [[isTransfer, '*', to, '**']] }));
     for (const e of await allEvents(server, filters, startLedger, endLedger)) {
-      const data: unknown = scValToNative(e.value);
-      const muxed = typeof data === 'object' && data !== null && 'to_muxed_id' in data;
-      const rec = data as Record<string, unknown>;
+      const { label, ...transfer } = transferOf(e);
       payments.push({
-        tx: e.txHash,
-        ledger: e.ledger,
-        at: e.ledgerClosedAt,
+        ...transfer,
         token: e.contractId?.toString() ?? '',
         from: String(scValToNative(e.topic[1]!)),
-        amount: BigInt((muxed ? rec.amount : data) as bigint),
-        muxedId: muxed ? BigInt(rec.to_muxed_id as bigint) : null,
+        muxedId: label === null ? null : BigInt(label as bigint),
       });
     }
   }
   return payments;
+}
+
+/** A payment from the business to the customer. */
+export interface Return {
+  tx: string;
+  ledger: number;
+  at: string;
+  amount: bigint;
+  /** Its memo when it is a text, or null. */
+  memo: string | null;
+}
+
+/** Transfers of the token straight from one account to the other, up to (not including) endLedger. */
+export async function readReturns(server: rpc.Server, token: string, from: string, to: string, startLedger: number, endLedger: number): Promise<Return[]> {
+  const filters: EventFilter[] = [{ type: 'contract', contractIds: [token], topics: [[isTransfer, topicOf(from), topicOf(to), '**']] }];
+  return (await allEvents(server, filters, startLedger, endLedger)).map((e) => {
+    const { label, ...transfer } = transferOf(e);
+    return { ...transfer, memo: typeof label === 'string' ? label : null };
+  });
 }
 
 /** The oldest ledger RPC still has events for; default start of a scan. */

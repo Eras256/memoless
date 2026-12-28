@@ -23,7 +23,7 @@ export interface InvoiceStatus {
   /** Still at the invoice's address, ready to collect. */
   toCollect: string;
   missing: string;
-  /** Received above the amount. The business sends it back with a normal payment. */
+  /** Received above the amount. The business can send it back with a normal payment (send-back.ts). */
   extra: string;
 }
 
@@ -107,8 +107,8 @@ export function paidPerPart(split: Awaited<ReturnType<typeof readParts>>, receiv
   return seen === received ? paid : null;
 }
 
-const WINDOW = 5_000;
-const AT_ONCE = 4;
+export const WINDOW = 5_000;
+export const AT_ONCE = 4;
 // The oldest ledger RPC keeps moves forward while we read towards it (one every ~5 s).
 const MARGIN = 60;
 
