@@ -32,6 +32,17 @@ We went through our own contracts and the payment page looking for ways to lose 
 - If a business you paid gets a new account, invoices with the old account still say "same account you paid before".
 - If a deposit is older than about 7 days, the network no longer says which payment it was. The page warns and tells the customer to ask the business before paying again.
 
+## The code for a call, 28 December 2026
+
+| What could happen | What stops it |
+| --- | --- |
+| A thief tries many invoices until one gives the business's 20 digits. | There are 10^20 codes, and each try means working out another address. At a billion tries a second, it takes about 3,000 years on average. |
+| The customer reads the code out and the business says "yes" without looking. | The customer's page doesn't show it. They have to type what they hear. |
+| Half a code, or one digit wrong. | Fewer than 20 digits is no answer. One wrong digit turns paying off until they type it again. |
+| The website lists other accounts, and someone types a code that matches. | The website's no comes first, and paying stays off. |
+
+Known and left as it is: we can't tell who picks up the phone. A thief who gets the customer to call them can read the code of their own invoice.
+
 ## The early payment, 28 December 2026
 
 `contracts/advance` is newer than the rest and only runs on testnet. The same people who wrote it reviewed it.

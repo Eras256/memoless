@@ -89,6 +89,8 @@ test("the Pay box always names what comes next, with no step missing", () => {
   const box = nextStep(start);
   assert.equal(box.press, "box");
   assert.match(box.text, /tick the box.* After that you need a wallet/);
+  // With no website to ask, the step is the call.
+  assert.match(nextStep({ ...start, call: true }).text, /call the business and type the code.* After that you need a wallet/);
   const wallet = nextStep({ ...start, box: false });
   assert.equal(wallet.press, "wallet");
   assert.match(wallet.text, /get a wallet.*"Use a test wallet"/);

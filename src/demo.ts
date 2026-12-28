@@ -3,6 +3,7 @@
 // Keys live only in memory for this run. Writes demo-output/run.json.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Asset, Contract, Keypair, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative, type xdr } from '@stellar/stellar-sdk';
+import { phoneCode } from './phone-code.ts';
 import { TESTNET_FACTORY, invoiceContract, paymentAddress, termsOf, termsToScVal, type Invoice } from './address.ts';
 import { TESTNET_RPC } from './chain.ts';
 import { checkInvoice, type KnownPayee } from './check.ts';
@@ -85,6 +86,8 @@ log(`   original invoice                                   -> ${checks.original}
 log(`   account edited, same address                       -> ${checks.accountEdited}`);
 log(`   account edited, address worked out again           -> ${checks.accountEditedAndAddressRedone}`);
 log(`   the same, but the customer never paid this studio  -> ${checks.sameButCustomerNeverPaidTheStudio} (it can only warn)`);
+
+log(`   on a call, the studio reads ${phoneCode(address)}; the forgery would need ${phoneCode(forged)}`);
 
 log('\n3. The customer pays the first half. The invoice contract does not exist yet.');
 const before = await show(invoice);

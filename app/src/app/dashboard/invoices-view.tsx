@@ -10,6 +10,7 @@ import { collectOperation, readPaidPerPart, readStatus, whenBusy, type InvoiceSt
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import PaidBar from "@/components/paid-bar";
+import { CodeForThePhone } from "@/components/phone-code";
 import SendBackBox from "@/components/send-back-box";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
@@ -551,6 +552,8 @@ export function Detail({
           {toCollect > 0n && !deal && " Collect first. Then this page looks for who sent it, so you can send the extra back."}
         </p>
       )}
+
+      <CodeForThePhone address={entry.address} />
 
       <p>
         Money goes to{" "}

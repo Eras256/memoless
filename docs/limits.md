@@ -2,8 +2,9 @@
 
 - **It can't tell a real website from a lookalike.** It says which website stands behind the account. Knowing that website is the customer's part, so the page asks before the first payment.
 - **It says who gets paid, not who typed the invoice.** Anyone can write an invoice that pays the studio, and the money still goes to the studio.
-- **The website check needs the business to publish the file.** Few small businesses do today, so without it a first payment still needs a call. If someone breaks into the website itself, it can list the thief's account.
-- **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine. The check only helps on the real site, so open it from your own bookmark and paste the link there.
+- **The website check needs the business to publish the file.** Few small businesses do today, so without it a first payment needs a call. If someone breaks into the website itself, it can list the thief's account.
+- **The code for a call only helps if the customer calls the right number.** One from the invoice or the email may be the thief's. The page asks for one they already had, and can't check it. Nobody outside our team has used the code yet.
+- **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine, whatever code is typed. The check only helps on the real site, so open it from your own bookmark and paste the link there.
 - **It doesn't catch every imitated name.** Swapped letters, accents and invisible characters in the name of a business you already paid are caught. A different spelling shows up as a business you never paid, and the page asks you to compare the account.
 - **It only covers payments to the address.** A customer who pays an account copied from an email isn't covered. If they stop to check, [the pay page](https://eras256.github.io/memoless/pay/) can ask the business's website about that account too.
 - **Classic payments can't reach it.** Many exchanges send those; a `C…` or `W…` address needs a token transfer.

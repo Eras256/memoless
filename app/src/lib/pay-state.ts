@@ -180,6 +180,8 @@ export function nextStep(s: {
   asking: boolean;
   /** There is a box to tick and it's empty. */
   box: boolean;
+  /** No website answered for the account, so the code from a call is the way to check it. */
+  call?: boolean;
   wallet: "none" | "test" | "own";
   code: string;
   /** What the open pay button says. */
@@ -195,7 +197,8 @@ export function nextStep(s: {
   if (s.asking) return wait("One moment: asking the business's website about this account.");
   if (s.box) {
     const then = s.wallet === "none" ? "After that you need a wallet, and this page can make one." : `Then press ${s.pay}.`;
-    return { press: "box", text: `Next: tick the box, only if it's true. ${then}` };
+    const text = s.call ? "Next: call the business and type the code they read you, above." : "Next: tick the box, only if it's true.";
+    return { press: "box", text: `${text} ${then}` };
   }
   if (s.wallet === "none") {
     return {

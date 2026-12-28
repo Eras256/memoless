@@ -35,8 +35,8 @@ const NAMED: Partial<Record<WebsiteAnswer, string>> = {
   listed: "Whoever makes an invoice writes the website on it, and a thief can write their own. So the question left is yours: did you know this website before?",
   not_listed:
     "The invoice says it comes from there, and that website says no. Someone may have written the invoice again with their own account. Ask the business, on a phone number you already had.",
-  no_list: "So it can't tell us whether this account is theirs. Call them and compare the whole account.",
-  unreadable: "So it can't tell us whether this account is theirs. Call them and compare the whole account.",
+  no_list: "So it can't tell us whether this account is theirs. Call them and ask for the code.",
+  unreadable: "So it can't tell us whether this account is theirs. Call them and ask for the code.",
 };
 
 /** What the website said. `named` when the website came written on the invoice, not typed by the customer. */

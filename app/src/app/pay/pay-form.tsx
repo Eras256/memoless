@@ -28,7 +28,8 @@ import AccountAge from "@/components/account-age";
 import AccountCheck from "@/components/account-check";
 import BatchCheck from "@/components/batch-check";
 import OldLinkNote from "@/components/old-link-note";
-import { VerdictIcon, verdictText } from "@/components/verdict";
+import PhoneCodeForm from "@/components/phone-code";
+import { VerdictIcon, verdictText, type Phoned } from "@/components/verdict";
 import WebsiteCheckForm, { WebsiteAnswerCard } from "@/components/website-check";
 import { askWebsite, type WebsiteCheck } from "@memoless/website.ts";
 
@@ -187,6 +188,7 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
   const [wallet, setWallet] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [compared, setCompared] = useState(false);
+  const [phoned, setPhoned] = useState<Phoned>(null);
   // On a first payment the page asks the website written on the invoice. The customer can also type one they know.
   const named = websiteToAsk(shown, check);
   const [namedSays, setNamedSays] = useState<WebsiteCheck | null>(null);
@@ -244,10 +246,10 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
   }, [named, shown.payee]);
 
   const denied = website?.answer === "not_listed";
-  const verdict = verdictText(check, { named, website, asking: askingNamed });
+  const verdict = verdictText(check, { named, website, asking: askingNamed, phoned });
   const plan = payPlan(invoice.parts.map(BigInt), network, token?.code ?? "");
-  const blocked = answerOf(check, website) === "stop" || !token;
-  const needsCompare = check.verdict === "new_account" && (!compared || askingNamed);
+  const blocked = answerOf(check, website) === "stop" || phoned === "other" || !token;
+  const needsCompare = check.verdict === "new_account" && ((!compared && phoned !== "match") || askingNamed);
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;
   const allPaid = phase.every((p) => p === "paid");
@@ -346,6 +348,7 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
     doing: preparing ? "wallet" : phase.includes("sign") ? "sign" : phase.includes("send") ? "send" : null,
     asking: askingNamed,
     box: needsCompare,
+    call: website?.answer !== "listed",
     wallet: !wallet ? "none" : testKeyFor(wallet) ? "test" : "own",
     code,
     pay: open.length === 1 ? `"${buttonText(open[0]!)}"` : "the payment you want to make",
@@ -394,19 +397,21 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
             <p className="verdict-title" id="verdict-title">
               <VerdictIcon icon={verdict.icon} /> {verdict.title}
             </p>
-            <Memo mood={denied ? "stops" : MOOD[check.verdict]} />
+            <Memo mood={denied || phoned === "other" ? "stops" : phoned === "match" ? MOOD.ok : MOOD[check.verdict]} />
           </div>
           <div aria-live="polite">
             {named && !typedSays && namedSays && <WebsiteAnswerCard result={namedSays} named />}
           </div>
           {check.verdict === "new_account" && !denied && shown.payee.startsWith("G") && <AccountAge account={shown.payee} />}
-          {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && (
-            <div className="accounts">
-              <div>
-                <p className="hint">Read the whole account to them, group by group</p>
-                <Account value={shown.payee} />
-              </div>
-            </div>
+          {check.verdict === "new_account" && !askingNamed && !denied && (
+            <PhoneCodeForm address={check.expected} from={invoice.from} number={invoice.number} onAnswer={setPhoned} folded={website?.answer === "listed"} />
+          )}
+          {check.verdict === "new_account" && !askingNamed && website?.answer !== "listed" && !denied && phoned !== "match" && (
+            <details className="details">
+              <summary>They can&apos;t find the code? Compare the whole account</summary>
+              <p>Read it to them, group by group. Then tick the box below.</p>
+              <Account value={shown.payee} />
+            </details>
           )}
           {check.verdict === "new_account" && shown.payee.startsWith("G") && !askingNamed && (
             <WebsiteCheckForm
@@ -437,7 +442,7 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
           <p className="hint">
             A matching address shows the invoice wasn&apos;t edited. Whether the account is really theirs is a second
             question: this page compares it with the ones you paid from this device and, the first time, asks the
-            business&apos;s website.
+            business&apos;s website or for the code they read you.
           </p>
         </section>
       )}
@@ -590,7 +595,7 @@ function InvoicePay({ link, check, payee }: { link: InvoiceLink; check: Check; p
           <p className={`next-line${step.press ? " is-now" : ""}`} role="status">
             {step.text}
           </p>
-          {check.verdict === "new_account" && !denied && !askingNamed && (
+          {check.verdict === "new_account" && !blocked && !askingNamed && phoned !== "match" && (
             <label className="choice-row">
               <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />
               {website?.answer === "listed"

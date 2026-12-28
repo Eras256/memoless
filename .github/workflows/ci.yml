@@ -39,6 +39,7 @@ jobs:
       # What this commit builds is what runs on testnet, byte for byte.
       - run: sha256sum -c contracts/testnet.sha256
       - run: cargo test
+      - run: rustup component add clippy && cargo clippy --workspace --lib -- -D warnings
   app:
     runs-on: ubuntu-latest
     steps:

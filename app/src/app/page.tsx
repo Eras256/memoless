@@ -320,7 +320,7 @@ export default function Home() {
             <li>
               It can&rsquo;t tell you that a website is the real one. The first time you pay a business, the page asks
               the website on the invoice whether the account is theirs. That you knew that website before is your part.
-              If they don&rsquo;t have one, call them and compare the account.
+              If they don&rsquo;t have one, call them and type the code they read you.
             </li>
             <li>It doesn&rsquo;t protect someone who pays an account copied from an email without opening the link.</li>
             <li>It runs on practice money with no value, and no outside expert has reviewed the code yet.</li>

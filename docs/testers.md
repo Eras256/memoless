@@ -16,7 +16,7 @@ What they found confusing, and what we did:
 | The perfect forgery matches its address, which can make people "think the filter failed" | The page says why it matches, and what to do on a first payment |
 | It isn't obvious "who pays the gas of the collect", or why anyone else would send it | The pages say that the wallet that signs pays the fee, usually the business's |
 | The filter "depends on checking the business's website or calling" the first time | The website goes on the invoice and the page asks it alone. The customer only says whether they knew it |
-| Setting up SEP-1 on their own domain is "a high barrier" for a small business or a freelancer | Still true: it is one line in a file, but it may need help. The page gives the line, checks that it works and says it's optional |
+| Setting up SEP-1 on their own domain is "a high barrier" for a small business or a freelancer | Still true: it is one line in a file, but it may need help. The page gives the line, checks that it works and says it's optional. Since 28 December there is a way with nothing to set up: [a code read on a call](how-it-works.md#the-code-for-a-call). They haven't tried it |
 
 <details>
 <summary>Their words, in Spanish</summary>

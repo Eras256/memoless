@@ -1377,6 +1377,22 @@ main.tool {
   overflow-wrap: anywhere;
 }
 
+/* The code a business reads to a customer who calls */
+.phone-code {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.phone-code > p:first-child {
+  font-weight: 800;
+}
+
+.phone-code-digits {
+  font-size: clamp(1.15rem, 5vw, 1.6rem);
+  font-weight: 700;
+  word-break: normal;
+}
+
 /* Several invoices at once, on /pay */
 textarea {
   width: 100%;

@@ -108,6 +108,24 @@ test("make an invoice, open it as the customer, then edit it", async (t) => {
   await verdict(page, "Don't pay. This invoice was edited after it was made.");
   await payIsOff(page);
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+
+  // With no website, the call decides. The business reads the code on its own page.
+  await page.goto(`${base}/invoice/`);
+  await button(page, "Fill in an example").click();
+  await page.getByLabel(/website/i).first().fill("");
+  await button(page, "Make the invoice").click();
+  const code20 = await page.locator(".phone-code-digits").textContent();
+  await page.getByRole("link", { name: "Open the payment page" }).click();
+  await verdict(page, "First time you pay this business. Call them and ask for this invoice's code before paying.");
+  // The customer's page never shows it.
+  assert.equal((await page.locator("body").textContent()).includes(code20), false);
+  const heard = page.getByLabel(/type the code they read you/);
+  await heard.fill(code20.replace(/^./, (d) => String((Number(d) + 1) % 10)));
+  await verdict(page, "Don't pay. The code they read you is from another invoice.");
+  await payIsOff(page);
+  await heard.fill(code20);
+  await verdict(page, "The code matches. This is the invoice they made.");
+  assert.equal(await button(page, /^Connect/).isDisabled(), false);
 });
 
 test("the invoice shows up at once and in view, and pressing again doesn't make another one", async (t) => {
