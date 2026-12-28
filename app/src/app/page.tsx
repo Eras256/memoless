@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DemoVideo from "@/components/demo-video";
 import ForgeryToy from "@/components/forgery-toy";
+import GuardRun from "@/components/guard-run";
 import Reveal from "@/components/reveal";
 import RobIt from "@/components/rob-it";
 import ShareButton from "@/components/share-button";
@@ -231,6 +232,20 @@ export default function Home() {
             sent.
           </p>
           <RobIt />
+        </div>
+      </section>
+
+      <section className="block block-white" id="fooled" aria-labelledby="fooled-title">
+        <div className="block-inner">
+          <h2 id="fooled-title">
+            Now fool <span className="tilt">the customer.</span>
+          </h2>
+          <p className="lead">
+            Say they believe the thief and sign, or someone steals the key they pay with. Their account can still say no:
+            they approve a business once, and it only pays that business&rsquo;s invoices.
+          </p>
+          <GuardRun />
+          <p className="hint">Only here and on testnet, with keys this page makes. No wallet has it yet.</p>
         </div>
       </section>
 

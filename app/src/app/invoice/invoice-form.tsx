@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
-import { TESTNET_FACTORY, invoiceContract, termsOf, type Invoice } from "@memoless/address.ts";
-import { advanceAddress, makeAdvance } from "@memoless/advance.ts";
+import { TESTNET_FACTORY, contractAddress, invoiceContract, termsOf, type Invoice } from "@memoless/address.ts";
+import { makeAdvance } from "@memoless/advance.ts";
 import { cleanText } from "@memoless/link.ts";
 import Field from "@/components/field";
 import { Mailbox } from "@/components/mailbox";
@@ -192,7 +192,7 @@ export default function InvoiceForm() {
     const signer = testKeyFor(business) ? business : await connectWallet();
     if (signer !== business) throw new Error("That wallet has another account. Connect the one where you get paid.");
     const salt = crypto.getRandomValues(new Uint8Array(32));
-    const contract = advanceAddress(business, salt, NETWORK_PASSPHRASE);
+    const contract = contractAddress(business, salt, NETWORK_PASSPHRASE);
     const terms = termsOf({ ...invoice, payee: contract });
     await sendAs(business, makeAdvance({ business, ...offer, factory: TESTNET_FACTORY }, terms, salt));
     return contract;

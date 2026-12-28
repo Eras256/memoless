@@ -68,18 +68,22 @@ export function termsToScVal(t: Terms): xdr.ScVal {
   ]);
 }
 
-/** The `C…` address a factory gives to these terms. */
-export function addressOfTerms(terms: Terms, factory: string, networkPassphrase: string): string {
-  const salt = hash(termsToScVal(terms).toXdr());
+/** The `C…` address of the contract that `maker` makes with this salt. Known before it exists. */
+export function contractAddress(maker: string, salt: Uint8Array, networkPassphrase: string): string {
   const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
     new xdr.HashIdPreimageContractId({
       networkId: hash(utf8(networkPassphrase)),
       contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
-        new xdr.ContractIdPreimageFromAddress({ address: Address.fromString(factory).toScAddress(), salt }),
+        new xdr.ContractIdPreimageFromAddress({ address: Address.fromString(maker).toScAddress(), salt }),
       ),
     }),
   );
   return StrKey.encodeContract(hash(preimage.toXdr()));
+}
+
+/** The `C…` address a factory gives to these terms. */
+export function addressOfTerms(terms: Terms, factory: string, networkPassphrase: string): string {
+  return contractAddress(factory, hash(termsToScVal(terms).toXdr()), networkPassphrase);
 }
 
 export function invoiceContract(invoice: Invoice, factory: string, networkPassphrase: string): string {

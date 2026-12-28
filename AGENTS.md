@@ -5,7 +5,8 @@ How to install and run this repo.
 - Node 22.12 or newer. `npm install`.
 - Full demo on testnet, one command, no keys needed, under a minute: `npm run demo`.
   It pays an invoice before its contract exists, has a thief try to take it, and collects. Hashes go to `demo-output/run.json`.
-- Tests: `npm test` (43), and for the contracts `stellar contract build` first, then `cargo test` (34; the factory tests load the invoice wasm).
+- `npm run demo:guard`, about 25 seconds: an account on testnet that pays two real invoices and refuses a fake one its owner signed (`contracts/guard`).
+- Tests: `npm test` (47), and for the contracts `stellar contract build` first, then `cargo test` (41; the tests load the built wasm).
 - The address format: `spec/README.md`. `python3 spec/check.py` checks its examples with no libraries, and `python3 spec/check.py "<invoice link>"` checks one invoice.
 - Build the contracts: `stellar contract build` (stellar-cli 30+; Rust is pinned in `rust-toolchain.toml`). `sha256sum -c contracts/testnet.sha256` compares them with the ones on testnet.
 - Payment page (testnet): `cd app && npm install && npm run dev`, then open http://localhost:3000.

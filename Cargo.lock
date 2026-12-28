@@ -1187,6 +1187,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "memoless-guard"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "memoless-terms",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "memoless-invoice"
 version = "0.1.0"
 dependencies = [

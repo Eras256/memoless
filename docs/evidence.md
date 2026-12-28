@@ -4,6 +4,7 @@ Every run we did, with its transactions, and what was real in each one. [`JUDGES
 
 - [A run on testnet](#a-run-on-testnet), and [the same with USDC](#the-same-with-usdc)
 - [Seven invoices on mainnet](#seven-invoices-on-mainnet)
+- [An account that refuses fake invoices](#an-account-that-refuses-fake-invoices)
 - [Contracts](#contracts)
 - [Real or not](#real-or-not)
 
@@ -31,6 +32,21 @@ Every run we did, with its transactions, and what was real in each one. [`JUDGES
 | The studio collects | [`e9935f3d…`](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) | 10 USDC in its account |
 | The customer pays the other 10 | [`9fc69403…`](https://stellar.expert/explorer/testnet/tx/9fc694033725959776b65d3a58cd5b9e81614dda62dad717480492e8fd65b7d2) | 20 of 20, `paid` |
 | The studio collects | [`769a9b3d…`](https://stellar.expert/explorer/testnet/tx/769a9b3de201629d88d070db70d385f7328109c817efed612271d59a18655463) | 20 USDC in its account |
+
+## An account that refuses fake invoices
+
+28 Dec 2026, `npm run demo:guard`, on testnet. The customer's account is [`CDHKKYROYRJCGSHQ3JT2PL7IP5OWB6IBNP5W2RTHJCIBLZS4BOJ6CB6W`](https://stellar.expert/explorer/testnet/contract/CDHKKYROYRJCGSHQ3JT2PL7IP5OWB6IBNP5W2RTHJCIBLZS4BOJ6CB6W). It had 10,000 test XLM and ended with 9,980.
+
+| Step | Transaction | Result |
+| --- | --- | --- |
+| The customer makes the account | [`e7459922…`](https://stellar.expert/explorer/testnet/tx/e745992259dbb29b326df0eb1d30639e41e03cf5e1bdf5ac8ad3901123228e13) | It can only pay invoices |
+| The customer approves the studio, once | [`68f47cab…`](https://stellar.expert/explorer/testnet/tx/68f47cab4125872b197efe54b0df986db02b364f132d1755df3d0dd9eef3b4a4) | |
+| It pays the studio's first invoice | [`b715cd87…`](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151) | 10 XLM at the invoice's address |
+| It pays the second one, at another address | [`3785348f…`](https://stellar.expert/explorer/testnet/tx/3785348f35cad1e9b937535b7fdde6d248733545777533c81e48a86ce50208d4) | Nothing new to approve |
+| The customer signs that invoice with the thief's account on it | [`be207f15…`](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b) | **Failed.** The network's own notes say why: error 2, a business that wasn't approved |
+| A thief with the stolen key sends the money to themselves | [`e30d6e38…`](https://stellar.expert/explorer/testnet/tx/e30d6e3876d8f29398207201b64aa2e112c89232624bef72f210ab47bc48b4a4) | **Failed.** Error 3, that isn't the invoice's address |
+
+A wallet would stop before sending the last two, because the network already says no when asked. The demo sends them anyway, so anyone can open them.
 
 ## Seven invoices on mainnet
 
@@ -72,8 +88,9 @@ The 16 transactions of that day cost 0.67 XLM in fees, all together.
 | `contracts/factory`: gives each invoice its address, creates it, collects | [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK) | [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4) |
 | `contracts/invoice`: one per invoice | Created by the factory from wasm `730cc086…` | The same wasm, `730cc086…` |
 | `contracts/advance`: only for an invoice that can be paid early. It is that invoice's payee and shares the money out | Made by the business from wasm `161cd02d…`, like [this one](https://stellar.expert/explorer/testnet/contract/CBKZK6UIRVILYCZLYJ2FMO2JGV6MFDCNWX4NPU7LO53XNQDFSKL54FAJ) | Not there |
+| `contracts/guard`: a customer's account that refuses fake invoices | Made by the customer from wasm `ebb81ede…`, like [this one](https://stellar.expert/explorer/testnet/contract/CDHKKYROYRJCGSHQ3JT2PL7IP5OWB6IBNP5W2RTHJCIBLZS4BOJ6CB6W) | Not there |
 
-- **No owner, no admin, no upgrade.** Whoever could change the invoice code could take money already sent to an address.
+- **No owner, no admin, no upgrade** in the first three. The fourth is the customer's own account, and they are its owner. Whoever could change the invoice code could take money already sent to an address.
 - **No check can lock money.** Odd terms (a negative amount, a past date) still collect, and a payment in the wrong token does too.
 - **The total lives on the ledger** (`received`), so it doesn't depend on RPC's event history. Only the split between deposit and balance does (about 7 days).
 - **You can check what is running.** Rust is pinned, and CI fails if this code doesn't build to the same bytes as the contracts on testnet (`contracts/testnet.sha256`).

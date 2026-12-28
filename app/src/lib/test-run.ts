@@ -1,9 +1,12 @@
-// "Pay a test invoice": the whole story on testnet with no wallet. Three keys are
-// made in this tab's memory, funded by Friendbot, and dropped when the page
-// closes. They are never saved, logged or sent anywhere but to sign here.
-import { Asset, Keypair, TransactionBuilder, rpc, scValToNative, type Transaction } from "@stellar/stellar-sdk";
+// The two stories the home page runs on testnet with no wallet. The keys are made in this
+// tab's memory, funded by Friendbot, and dropped when the page closes. They are never
+// saved, logged or sent anywhere but to sign here.
+import { Asset, Keypair, TransactionBuilder, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { TESTNET_FACTORY, invoiceContract, paymentAddress, type Invoice } from "@memoless/address.ts";
-import { collectOperation, readStatus, whenBusy } from "@memoless/status.ts";
+import { runGuardStory } from "@memoless/guard-story.ts";
+import { collectOperation, readStatus } from "@memoless/status.ts";
+import { accountOf, call, friendbot, sendAndWait } from "@memoless/testnet.ts";
+import type { Step } from "@/components/story-run";
 import { NETWORK_PASSPHRASE, RPC_URL } from "@/lib/stellar";
 import { TOKENS } from "@/lib/tokens";
 
@@ -11,57 +14,32 @@ const server = new rpc.Server(RPC_URL);
 const XLM = TOKENS.find((t) => t.code === "XLM")!;
 const AMOUNT = "100000000"; // 10 test XLM
 
-export type StepKey = "fund" | "invoice" | "pay" | "check" | "steal" | "collect";
+/** An account that refuses fake invoices, when the customer signed one and when the key was stolen. */
+export const runTestGuard = (onStep: (step: Step) => void) => runGuardStory(server, TESTNET_FACTORY, NETWORK_PASSPHRASE, onStep);
 
-export interface Step {
-  key: StepKey;
-  text: string;
-  hash?: string;
-}
-
-async function friendbot(publicKey: string) {
-  const r = await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`);
-  if (!r.ok) throw new Error("Friendbot didn't send the test money. Try again in a minute.");
-}
-
-/** The money is on the ledger, but the node can take a moment to show the account. */
-async function accountOf(kp: Keypair) {
-  for (let left = 5; ; left--) {
-    try {
-      return await server.getAccount(kp.publicKey());
-    } catch {
-      if (left <= 0) throw new Error("The test network didn't answer. Try again in a minute.");
-    }
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-}
-
-async function submit(signer: Keypair, build: (b: TransactionBuilder) => TransactionBuilder, prepare = false) {
-  const account = await accountOf(signer);
-  let tx: Transaction = build(new TransactionBuilder(account, { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE }))
+/** A plain token transfer. The SDK works out what the network needs, so there is nothing to simulate. */
+async function pay(from: Keypair, to: string) {
+  const tx = new TransactionBuilder(await accountOf(server, from.publicKey()), { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE })
+    .addSacTransferOperation(to, Asset.native(), AMOUNT)
     .setTimeout(60)
     .build();
-  if (prepare) tx = (await whenBusy(() => server.prepareTransaction(tx as Transaction))) as Transaction;
-  tx.sign(signer);
-  const sent = await server.sendTransaction(tx);
-  if (sent.status !== "PENDING") throw new Error(`The network didn't take the transaction (${sent.status}). Try again.`);
-  const done = await server.pollTransaction(sent.hash, { attempts: 30 });
-  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    throw new Error(`Transaction ${sent.hash} ended as ${done.status}.`);
-  }
-  return { hash: sent.hash, value: done.returnValue };
+  const done = await sendAndWait(server, tx, from);
+  if (!done.ok) throw new Error(`Transaction ${done.hash} failed.`);
+  return done.hash;
 }
 
 /** Sends the collect for these terms and says how much it moved, as the contract reports it. */
 async function collect(signer: Keypair, invoice: Invoice) {
-  const { hash, value } = await submit(signer, (b) => b.addOperation(collectOperation(invoice, TESTNET_FACTORY)), true);
+  const { hash, value } = await call(server, NETWORK_PASSPHRASE, signer, collectOperation(invoice, TESTNET_FACTORY));
   if (!value) throw new Error(`Transaction ${hash} didn't say how much it moved.`);
   return { hash, moved: scValToNative(value) as bigint };
 }
 
 const balanceOf = async (kp: Keypair) => (await server.getAccountEntry(kp.publicKey())).balance;
 
-/** Runs the test and reports each step as it finishes. */
+const seeIt = (hash: string) => [{ text: "See it", hash }];
+
+/** Pays an invoice, has a thief try to take it, and reports each step as it finishes. */
 export async function runTestInvoice(onStep: (step: Step) => void): Promise<void> {
   const studio = Keypair.random();
   const customer = Keypair.random();
@@ -83,8 +61,8 @@ export async function runTestInvoice(onStep: (step: Step) => void): Promise<void
   const address = invoiceContract(invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
   onStep({ key: "invoice", text: "The studio made a 10 XLM invoice. No transaction: its address was worked out here." });
 
-  const paid = await submit(customer, (b) => b.addSacTransferOperation(paymentAddress(address, 1), Asset.native(), AMOUNT));
-  onStep({ key: "pay", text: "The customer paid the invoice's address. Its contract didn't exist yet.", hash: paid.hash });
+  const paid = await pay(customer, paymentAddress(address, 1));
+  onStep({ key: "pay", text: "The customer paid the invoice's address. Its contract didn't exist yet.", links: seeIt(paid) });
 
   const status = await readStatus(server, invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
   onStep({
@@ -98,7 +76,7 @@ export async function runTestInvoice(onStep: (step: Step) => void): Promise<void
   onStep({
     key: "steal",
     text: "The thief put their own account on the invoice and collected. They got 0: that's another address, and it's empty.",
-    hash: stolen.hash,
+    links: seeIt(stolen.hash),
   });
 
   // Second try: the real collect. Anyone can send it, and the money still goes to the studio.
@@ -108,6 +86,6 @@ export async function runTestInvoice(onStep: (step: Step) => void): Promise<void
   onStep({
     key: "collect",
     text: "So the thief sent the real collect. All 10 XLM went to the studio, and the thief paid the fee.",
-    hash: sent.hash,
+    links: seeIt(sent.hash),
   });
 }

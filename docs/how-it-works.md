@@ -90,6 +90,20 @@ Next to that answer the page says when the account was opened, read from the net
 
 The business finds out first: right after making the invoice, the page asks its website and says what the customer will see.
 
+### If everyone was fooled
+
+All of the above tells a person not to pay. On testnet there is one more step that doesn't need them to listen: the customer's own account can refuse (`contracts/guard`). The customer keeps the money for invoices in an account made for that, and approves each business once, by its Stellar account. From then on the network asks that account about every payment:
+
+1. The key that pays signs, and hands over the invoice's terms with the signature.
+2. The account works out the invoice's address from those terms, the same way the factory does.
+3. It says yes only if the money goes to that address, in the invoice's token, for no more than it bills, and the terms pay a business its owner approved.
+
+An ordinary list of approved addresses wouldn't work here, because every invoice has a new one. Approving the business once covers the invoices it hasn't made yet.
+
+It holds if the person was fooled, if the page was a copy of ours, or if someone stole the key that pays: that key can't do anything else. We ran it: [the account pays an invoice](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151), [it refuses the same business's invoice with a thief's account on it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), which the customer had signed, and [it refuses to send the money to whoever stole the key](https://stellar.expert/explorer/testnet/tx/e30d6e3876d8f29398207201b64aa2e112c89232624bef72f210ab47bc48b4a4). The last two are on the network as failed. `npm run demo:guard` does it again with new accounts, and so does a button on [the home page](https://eras256.github.io/memoless/#fooled).
+
+[What it doesn't do](limits.md) has its limits. The main one: it's a test, with keys the page makes. No wallet has it yet.
+
 ## What the business gets
 
 - **It can check a pile of invoices to pay.** On [the Pay page](https://eras256.github.io/memoless/pay/), paste up to 20 links and each one says "Don't pay", "Check who it is" or "Matches", with the same check as its own page. Nothing is paid from the list. "Try three examples" loads a real invoice, an edited one and a perfect forgery.

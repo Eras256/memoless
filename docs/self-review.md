@@ -43,6 +43,22 @@ We went through our own contracts and the payment page looking for ways to lose 
 
 Known and left as it is: we can't tell who picks up the phone. A thief who gets the customer to call them can read the code of their own invoice.
 
+## The account that refuses fake invoices, 28 December 2026
+
+`contracts/guard` is the newest contract and only runs on testnet. The same people who wrote it reviewed it.
+
+| What could happen | What stops it |
+| --- | --- |
+| A signature hides something else next to a good payment: an approval, a burn, a new contract. | Every call in the signature has to be a payment of that invoice, or the whole thing is refused. |
+| The same invoice is sent twice, or one signature pays it in several pieces. | The account keeps what it paid to each invoice, and refuses to go over what it bills. |
+| A thief brings a factory of their own, or another token with the same name. | The account uses the factory it was made with, and the token written on the invoice. |
+| Someone who isn't the owner approves a business, changes the key or takes the money out. | Those four need the owner's signature. The key that pays can't do them. |
+| The person was fooled, or a page lied to them. | The network asks the account, not the page. We sent two such payments anyway, and [both](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b) [failed](https://stellar.expert/explorer/testnet/tx/e30d6e3876d8f29398207201b64aa2e112c89232624bef72f210ab47bc48b4a4). |
+
+Then we took its rules out one at a time, in 13 ways, to see if a test noticed. Two went unnoticed: paying with another token, and making an account without its owner's signature. The contract refused both, but no test said so. We added the two checks, and now the tests catch all 13.
+
+Known and left as it is: the owner can approve a wrong account, and the key can pay an invoice that someone made up in the name of an approved business. That money goes to the business.
+
 ## The early payment, 28 December 2026
 
 `contracts/advance` is newer than the rest and only runs on testnet. The same people who wrote it reviewed it.
