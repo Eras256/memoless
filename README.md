@@ -53,7 +53,7 @@ And the thief from step 2:
 | Working product | Steps 1 to 5 above, with no wallet. Or [one command](#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice](#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](#what-is-new-and-what-isnt) is there too |
 | Market fit | Who it is for and why now are at the top. We have no users yet: [two people who know us](#what-testers-told-us) tried it and said what stands in the way |
-| Code quality | 83 tests: 13 for the contracts, 32 for the checks, 31 for the pages' code and [7 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 88 tests: 13 for the contracts, 34 for the checks, 32 for the pages' code and [9 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
 ## What we use from Stellar
 
@@ -93,7 +93,7 @@ To see the attack again with new accounts, run the demo below.
 
 **What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. The business's website can be one of the terms, and on a first payment the page asks it for its accounts: if it lists others, the pay buttons stay off. The rest is kept small. The invoice travels in the link, not on a server of ours. The business deploys nothing and signs nothing to make one. The money that reached the address says whether it's paid, so nobody has to report the payment, and no owner, admin or operator stands behind the contracts.
 
-[Sendrun's comparison](https://github.com/enzoblain/Sendrun/blob/4a17800cc7e831c5f108961db48c1a6c0e98236c/docs/comparison.md), written by another team in this event after reading our code, calls Memoless "the closest one we found". In their words, it "paid and collected an invoice on mainnet", "hashes the readable invoice so that an edited one is detected, and collects any token sent by mistake". They also say what we lack: a refund, and calling other contracts. The same page lists 16 entries whose contracts credit a plain transfer afterwards, each only through keys chosen in advance.
+[Sendrun's comparison](https://github.com/enzoblain/Sendrun/blob/4a17800cc7e831c5f108961db48c1a6c0e98236c/docs/comparison.md), written by another team in this event after reading our code, calls Memoless "the closest one we found". In their words, it "paid and collected an invoice on mainnet", "hashes the readable invoice so that an edited one is detected, and collects any token sent by mistake". They also say what we lack: a refund, and calling other contracts. Since they wrote it, our dashboard can send back an overpayment, as a normal payment the business signs. The same page lists 16 entries whose contracts credit a plain transfer afterwards, each only through keys chosen in advance.
 
 **Not new:**
 
@@ -120,6 +120,7 @@ To see the attack again with new accounts, run the demo below.
 
 ## What the business gets
 
+- **It can check a pile of invoices to pay.** On [the Pay page](https://eras256.github.io/memoless/pay/), paste up to 20 links and each one says "Don't pay", "Check who it is" or "Matches", with the same check as its own page. Nothing is paid from the list. "Try three examples" loads a real invoice, an edited one and a perfect forgery.
 - **Send it anywhere.** The link goes by WhatsApp, email, the phone's own share menu or a copy. The message above it never writes the account, because that is the part a thief edits.
 - **It knows what waits.** The dashboard says "Paid: collect it" while the money is on the invoice, "Paid and collected" after, and "overdue" when the day has passed.
 - **The customer can tell them.** Right after paying, the customer can send the receipt's link by the same ways. Memoless sends nothing by itself.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan } from "./pay-state.ts";
+import { MAX_LINKS, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, linksIn, nextStep, payPlan } from "./pay-state.ts";
 
 const parts = [500_000_000n, 500_000_000n];
 const read = (received: bigint, partsPaid: bigint[] | null = null) => ({ kind: "read" as const, amount: 1_000_000_000n, received, partsPaid });
@@ -123,4 +123,11 @@ test("the Pay box says what the page is doing, and asks for nothing meanwhile", 
     assert.equal(step.press, null);
     assert.match(step.text, text);
   }
+});
+
+test("a pasted list is one link per line, up to the limit, and says so when there are more", () => {
+  assert.deepEqual(linksIn("  https://x.test/pay/#i=aa \r\n\n#i=bb\n").map(codeFrom), ["aa", "bb"]);
+  assert.equal(linksIn("#i=a\n".repeat(MAX_LINKS)).length, MAX_LINKS);
+  assert.throws(() => linksIn("#i=a\n".repeat(MAX_LINKS + 1)), /That's 21 links. Paste up to 20/);
+  assert.throws(() => linksIn(" \n "), /one invoice link per line/);
 });

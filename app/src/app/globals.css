@@ -154,7 +154,8 @@ label {
   font-weight: 700;
 }
 
-input {
+input,
+textarea {
   font: inherit;
   min-height: 48px;
   padding: 0.6rem 0.8rem;
@@ -1350,6 +1351,39 @@ main.tool {
 .website-title {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Several invoices at once, on /pay */
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.batch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.batch-list > li {
+  gap: 0.4rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.batch-list .btn {
+  justify-self: start;
+  margin-top: 0.4rem;
+}
+
+.batch-word {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 900;
 }
 
 /* Memo, the mailbox with a face (components/memo.tsx) */

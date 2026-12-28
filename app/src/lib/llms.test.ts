@@ -19,6 +19,6 @@ test("llms.txt only links to files the repo has", () => {
 test("the README has the example invoices the pages open", () => {
   const example = readFileSync(new URL("app/src/lib/example.ts", root), "utf8");
   const codes = [...example.matchAll(/"(eyJ[\w-]+)"/g)].map((m) => m[1]!);
-  assert.equal(codes.length, 2);
+  assert.equal(codes.length, 4);
   for (const c of codes) assert.ok(readme.includes(`#i=${c})`), `${c.slice(-12)} isn't in the README`);
 });
