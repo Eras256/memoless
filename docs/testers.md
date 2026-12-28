@@ -42,7 +42,7 @@ On 24 Dec 2026 Aldo Hernández, from KINEOS, who works in the industrial sector,
 | --- | --- |
 | He had to press "Make the invoice" three times before he saw it | The invoice was there from the first press, off the screen on a phone. Now the page goes to it, and pressing again doesn't make another one |
 | He tried to pay before making the test wallet | One line at the top of the Pay box always says what comes next |
-| It has to work with the payment methods and invoicing systems his company already uses | Still true: Memoless doesn't connect to any of them |
+| It has to work with the payment methods and invoicing systems his company already uses | Half of it, since 28 December: the form [opens the XML](how-it-works.md#from-your-invoicing-system) that invoicing systems export in Mexico and in Europe. It still doesn't connect to any system, or to other ways of paying. He hasn't tried it |
 | Any business owner should be able to use it "without needing to understand blockchain or cryptocurrencies" | Still true: outside the test wallet, you need a Stellar wallet |
 
 <details>

@@ -149,6 +149,46 @@ test("the invoice shows up at once and in view, and pressing again doesn't make 
   assert.equal(await saved(), 2);
 });
 
+test("the XML of an invoicing system fills in the form, and the file goes nowhere", async (t) => {
+  const page = await open(t, "/invoice/", 390, 844);
+  const form = () => page.evaluate(() => ["from", "to", "number", "concept", "amount", "due"].map((id) => document.getElementById(id).value));
+  const file = page.locator('input[type="file"]');
+  const pick = (name, xml) => file.setInputFiles({ name, mimeType: "text/xml", buffer: Buffer.from(xml) });
+  const sample = readFileSync(join(OUT, "sample-cfdi.xml"), "utf8");
+  await button(page, "Try a sample").click();
+  await page.getByText("It says 1250.00 USD, so the amount is 1250.00 USDC.").waitFor();
+  const [due, today] = [(await form())[5], await page.evaluate(() => new Date().toISOString().slice(0, 10))];
+  assert.ok(due > today, "a CFDI has no due date, so the form keeps its own");
+  assert.deepEqual(await form(), ["ESTUDIO NOPAL", "ACME INC", "A-118", "Brand design, first round; Icon set", "1250.00", due]);
+
+  const sent = [];
+  page.on("request", (r) => sent.push(r.url()));
+  await file.setInputFiles(join(import.meta.dirname, "ubl-invoice.xml"));
+  await page.getByText("It says 1656.25 EUR, so write the amount you agreed on").waitFor();
+  assert.deepEqual(await form(), ["Atelier Lierre SRL", "Acme Europe", "2027-014", "Brand design, first round; Icon set", "", "2027-01-27"]);
+  // A credit note, a page, a cut file and an older CFDI: the form stays as it was.
+  for (const [xml, says] of [
+    [sample.replace('TipoDeComprobante="I"', 'TipoDeComprobante="E"'), "That CFDI isn't an invoice."],
+    ["<html><body>hello</body></html>", "We can't read that file."],
+    [sample.slice(0, -40), "We can't read that file."],
+    [sample.replace("sat.gob.mx/cfd/4", "sat.gob.mx/cfd/3"), "We can't read that file."],
+  ]) {
+    await pick("other.xml", xml);
+    await page.getByRole("alert").getByText(says).waitFor();
+    assert.equal((await form())[2], "2027-014");
+  }
+  assert.deepEqual(sent, []);
+
+  // With an account, it's an invoice like any other.
+  await pick("mine.xml", sample.replace("ACME INC", "Acme &lt;b&gt;Inc&lt;/b&gt;"));
+  await page.getByLabel("Where you get paid").fill(STUDIO);
+  await button(page, "Make the invoice").click();
+  await page.getByText("Send it to Acme <b>Inc</b>.").waitFor();
+  await page.getByRole("link", { name: "Open the payment page" }).click();
+  await verdict(page, "First time you pay this business. Call them and ask for this invoice's code before paying.");
+  await page.getByText("1250 USDC").first().waitFor();
+});
+
 test("only an account, no link: the page asks the business's website", async (t) => {
   const page = await open(t, "/pay/");
   const ask = async (account) => {

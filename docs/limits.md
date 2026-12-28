@@ -4,7 +4,8 @@
 - **It says who gets paid, not who typed the invoice.** Anyone can write an invoice that pays the studio, and the money still goes to the studio.
 - **The website check needs the business to publish the file.** Few small businesses do today, so without it a first payment needs a call. If someone breaks into the website itself, it can list the thief's account.
 - **The code for a call only helps if the customer calls the right number.** One from the invoice or the email may be the thief's. The page asks for one they already had, and can't check it. Nobody outside our team has used the code yet.
-- **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine, whatever code is typed. The check only helps on the real site, so open it from your own bookmark and paste the link there.
+- **It can't warn about a copy of this site.** A forger can send a link to a lookalike page that always says the invoice is fine, whatever code is typed. The check only helps on the real site, so open it from your own bookmark and paste the link there. Only the account in the next point would still refuse.
+- **The account that refuses fake invoices is a test.** It runs on testnet, with keys the page makes, and no wallet has it yet. If its owner approves a thief's account, it pays the thief: the first time, someone still has to check. Whoever has the key can pay an invoice they made up in the name of an approved business, and the money goes to that business. It can't pay an invoice that is paid early, because that one pays to a contract. Nobody outside our team has reviewed it.
 - **It doesn't catch every imitated name.** Swapped letters, accents and invisible characters in the name of a business you already paid are caught. A different spelling shows up as a business you never paid, and the page asks you to compare the account.
 - **It only covers payments to the address.** A customer who pays an account copied from an email isn't covered. If they stop to check, [the pay page](https://eras256.github.io/memoless/pay/) can ask the business's website about that account too.
 - **Classic payments can't reach it.** Many exchanges send those; a `C…` or `W…` address needs a token transfer.
@@ -14,6 +15,7 @@
 - **It only sees refunds from about the last 7 days.** After that, or if the business paid it back some other way, the receipt can't show the refund. It says so instead of saying there was none.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
 - **A receipt shows what arrived, not who sent it.** It doesn't prove who made the invoice either, and it isn't a tax invoice. Each payment is listed only while the network keeps its history (about 7 days); the total stays.
+- **It opens the file of an invoicing system, and doesn't connect to one.** It reads a CFDI 4.0 or a UBL invoice to fill in the form. It doesn't check that file's seal, and nothing goes back to that system.
 - **The businesses in the examples aren't real.** Estudio Nopal, Example studio and Acme are made-up names, and every payment listed here is a test, not a customer.
 - **You can't pay on mainnet from our pages.** They only show the seven invoices we ran there.
 - **It isn't audited.** We reviewed it ourselves and wrote down [what we found and fixed](self-review.md).

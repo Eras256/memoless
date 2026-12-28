@@ -1,7 +1,7 @@
 // Getting paid early by someone the business already knows (contracts/advance). One contract per
 // invoice: it is the invoice's payee, and when the customer pays it gives the funder their part
 // first and the business the rest. Testnet only.
-import { Address, Contract, Operation, StrKey, hash, nativeToScVal, scValToNative, xdr, type rpc } from '@stellar/stellar-sdk';
+import { Address, Contract, Operation, nativeToScVal, scValToNative, type rpc } from '@stellar/stellar-sdk';
 import { addressOfTerms, type Terms } from './address.ts';
 
 /** SHA-256 of the contract's code. Same bytes as contracts/testnet.sha256, checked by a test. */
@@ -28,19 +28,6 @@ export interface Deal extends Offer {
 }
 
 const STATES = ['open', 'funded', 'cancelled'] as const;
-
-/** The address the contract will have. Known before it is made, so the invoice can name it as its payee. */
-export function advanceAddress(business: string, salt: Uint8Array, networkPassphrase: string): string {
-  const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
-    new xdr.HashIdPreimageContractId({
-      networkId: hash(new TextEncoder().encode(networkPassphrase)),
-      contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
-        new xdr.ContractIdPreimageFromAddress({ address: Address.fromString(business).toScAddress(), salt }),
-      ),
-    }),
-  );
-  return StrKey.encodeContract(hash(preimage.toXdr()));
-}
 
 /** Makes the contract. The business signs it: the contract refuses any other signature. */
 export function makeAdvance(offer: Offer, terms: Terms, salt: Uint8Array) {

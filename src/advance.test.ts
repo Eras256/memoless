@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Networks, StrKey, xdr, type rpc } from '@stellar/stellar-sdk';
-import { TESTNET_FACTORY } from './address.ts';
-import { ADVANCE_WASM, advanceAddress, dealMatches, readDeal, type Deal } from './advance.ts';
+import { TESTNET_FACTORY, contractAddress } from './address.ts';
+import { ADVANCE_WASM, dealMatches, readDeal, type Deal } from './advance.ts';
 
 // A contract we made on testnet on 28 Dec 2026 (transaction 66c02864…), after its invoice was paid and shared out.
 const CONTRACT = 'CCYUGQSP7NKMQ4LNFMGI6HPGCG63WIX7ORGIO2VT3MMYZ7EMF37QQPUE';
@@ -24,8 +24,8 @@ test('the code we look for is the one this repo builds and testnet runs', () => 
 });
 
 test('the contract gets the address we worked out before making it', () => {
-  assert.equal(advanceAddress(BUSINESS, Buffer.from(SALT, 'hex'), Networks.TESTNET), CONTRACT);
-  assert.notEqual(advanceAddress(BUSINESS, Buffer.from(SALT, 'hex'), Networks.PUBLIC), CONTRACT);
+  assert.equal(contractAddress(BUSINESS, Buffer.from(SALT, 'hex'), Networks.TESTNET), CONTRACT);
+  assert.notEqual(contractAddress(BUSINESS, Buffer.from(SALT, 'hex'), Networks.PUBLIC), CONTRACT);
 });
 
 test('reads who pays early, how much and what they got from the ledger', async () => {
