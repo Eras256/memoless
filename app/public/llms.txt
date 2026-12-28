@@ -13,7 +13,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 - Code: https://github.com/Eras256/memoless, Apache-2.0. [The version we submitted](https://github.com/Eras256/memoless/releases/tag/full-orbit).
 - Started: 14 Dec 2026, during the event ([first commit](https://github.com/Eras256/memoless/commit/e75cc07)).
 - Team: Giovanny Amador (contracts, checks and demo) and Monserrat Mendoza (pages, design and the wallet test).
-- 139 tests: 41 for the contracts, 47 for the checks, 40 for the pages' code and 11 that open the built pages in Chrome.
+- 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and 12 that open the built pages in Chrome.
 - AI: written with Claude Code. Commits carry the model's name, and reviews say they were AI-assisted.
 
 ## Try it, no wallet and nothing to install
@@ -48,8 +48,10 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 - What we add: on a first payment, the customer's page asks the website written on the invoice whether the account is theirs, because a thief can write a perfect invoice of their own. With no website, the customer calls the business and types 20 digits worked out from the invoice's address; a forged invoice has others. Before that, the page works the address out again from the invoice's own terms (account, token, amount, date, website, text), with nobody in the middle. The contracts have no owner, admin or operator.
 - From Stellar we use: W... addresses, new in Protocol 30 (CAP-84), to number each payment of an invoice; contract addresses known before the contract exists; the token contracts of testnet XLM and USDC; and stellar.toml (SEP-1).
+- For another app: `npm install github:Eras256/memoless`, then `checkBeforePaying(link)` answers `stop`, `ask` or `ok`, with no address to pay when it is `stop`. [Example](https://github.com/Eras256/memoless/blob/main/examples/check-before-paying.mjs), run by CI.
 - The format is open: [how to work out the address](https://github.com/Eras256/memoless/blob/main/spec/README.md), examples to check against, and a second implementation in Python with no libraries. It is a draft of ours, not a Stellar standard, and no wallet uses it yet.
-- Not new: an address that comes from the payment's own terms and is paid before its contract exists, a warning for an edited invoice, a check of who is behind an address, one W... address per invoice (Protocol 30, CAP-84), and escrow. Other teams in this event work on close ideas, and each does something better than we do. [Who they are and what each does well](https://github.com/Eras256/memoless/blob/main/docs/comparison.md).
+- On testnet, as a test: a customer's own account that refuses a fake invoice they already signed. Its owner approves a business once, and the account works out each invoice's address from its terms. A list of addresses couldn't do it, because every invoice has a new one.
+- Not new: an address that comes from the payment's own terms and is paid before its contract exists, a warning for an edited invoice, a check of who is behind an address, one W... address per invoice (Protocol 30, CAP-84), accounts that only pay who is on a list, and escrow. Other teams in this event work on close ideas, and each does something better than we do. [Who they are and what each does well](https://github.com/Eras256/memoless/blob/main/docs/comparison.md).
 
 ## How it differs from other ways to be paid
 
@@ -60,6 +62,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 ## What the business gets
 
+- The form opens the XML that invoicing systems export and fills itself in: CFDI 4.0 (Mexico) or UBL, the format of Peppol. The file stays in the browser. It doesn't connect to any system.
 - Up to 20 invoice links can be checked at once on the Pay page: each one says "Don't pay", "Check who it is" or "Matches", with the same check as its own page. Nothing is paid from the list.
 - The payment link goes by WhatsApp, email, the phone's share menu or a copy. The message never writes the account.
 - The dashboard says "Paid: collect it" while the money waits on the invoice, and "Paid and collected" after.
@@ -73,11 +76,12 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 ## Who it is for
 
-- Freelancers and small studios that send invoices by email or chat and get paid in digital dollars by customers in other countries.
+- Who sends the invoice: freelancers and small studios that bill by email or chat and get paid in digital dollars by customers in other countries.
+- Who pays it: companies with several suppliers. They can check up to 20 links at once and, on testnet, approve each supplier once in an account that then pays only their invoices.
 - The problem: the FBI received reports of $3,046,598,558 lost to business email compromise in 2025, in every form, not only invoices ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26).
 - Why now: since 9 October 2025, banks in the euro area must offer to check that the name matches the account before a payment ([European Central Bank](https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html)). A Stellar transfer has no such step of its own.
 - Users: none yet. Two people who know us tried the pages: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector. [Their answers, good and bad](https://github.com/Eras256/memoless/blob/main/docs/testers.md) are in the repo.
-- Who would pay: the business, for keeping invoices and customers in one place. This is a plan: it isn't built or tested with any business.
+- Who would pay: companies that pay many suppliers, for accounts that refuse fake invoices and a record of who approved each supplier. This is a plan: we haven't tested it with any company.
 
 ## Code
 

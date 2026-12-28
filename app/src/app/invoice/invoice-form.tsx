@@ -6,12 +6,14 @@ import { TESTNET_FACTORY, contractAddress, invoiceContract, termsOf, type Invoic
 import { makeAdvance } from "@memoless/advance.ts";
 import { cleanText } from "@memoless/link.ts";
 import Field from "@/components/field";
+import InvoiceFile from "@/components/invoice-file";
 import { Mailbox } from "@/components/mailbox";
 import { CodeForThePhone } from "@/components/phone-code";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { sendAs } from "@/lib/early";
 import { EXAMPLE_STUDIO } from "@/lib/example";
+import type { FromFile } from "@/lib/invoice-file";
 import { useLive } from "@/lib/live";
 import { earlyLink, payLink, saveInvoice } from "@/lib/saved";
 import { earlyText, shareText, shareTitle } from "@/lib/share";
@@ -173,6 +175,18 @@ export default function InvoiceForm() {
     setError(null);
   }
 
+  /** What the file says. The account and the website aren't in it. */
+  function fillFromFile(file: FromFile) {
+    setFrom(file.from);
+    setTo(file.to);
+    setNumber(file.number);
+    setConcept(file.concept);
+    setTokenCode("USDC");
+    setAmount(file.currency === "USD" ? file.total : "");
+    if (file.due) setDue(file.due);
+    setError(null);
+  }
+
   /** Checked here so the person reads the reason, and again by the contract. */
   function readEarly(account: string, amount: bigint): EarlyOffer {
     const who = funder.trim();
@@ -268,6 +282,7 @@ export default function InvoiceForm() {
             Fill in an example
           </button>
         </div>
+        <InvoiceFile disabled={preparing || !live} onRead={fillFromFile} />
         <Field id="from" label="Your name or business" hint="How your customer knows you. It's printed on the invoice.">
           <input value={from} onChange={(e) => setFrom(e.target.value)} maxLength={80} autoComplete="organization" required />
         </Field>

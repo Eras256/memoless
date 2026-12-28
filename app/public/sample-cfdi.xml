@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up, to try the form. It has no seal and no stamp, so it isn't a real CFDI. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="A" Folio="118" Fecha="2026-12-28T10:00:00"
+  SubTotal="1250.00" Moneda="USD" TipoCambio="18.0000" Total="1250.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="06700">
+  <cfdi:Emisor Rfc="AAA010101AAA" Nombre="ESTUDIO NOPAL" RegimenFiscal="626"/>
+  <cfdi:Receptor Rfc="XEXX010101000" Nombre="ACME INC" DomicilioFiscalReceptor="06700" RegimenFiscalReceptor="616" UsoCFDI="S01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="82141504" Cantidad="1" ClaveUnidad="E48" Descripcion="Brand design, first round" ValorUnitario="1000.00" Importe="1000.00" ObjetoImp="01"/>
+    <cfdi:Concepto ClaveProdServ="82141504" Cantidad="1" ClaveUnidad="E48" Descripcion="Icon set" ValorUnitario="250.00" Importe="250.00" ObjetoImp="01"/>
+  </cfdi:Conceptos>
+</cfdi:Comprobante>

@@ -16,7 +16,7 @@ Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). The repo starte
 
 ## For judges, 60 seconds
 
-Nothing to install, and no wallet.
+Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 and 5 run on testnet and take about 25 seconds each.
 
 1. **[Open an edited invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).** Only the account was changed. The page says "Don't pay" and the pay buttons stay off. Here is [the same invoice untouched](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9), already paid, and [its receipt](https://eras256.github.io/memoless/receipt/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6ImFkMzBmMzMzY2E2NjdkOWNjODNhYzZiMTg3OGJkNTBlIn0sImFkZHJlc3MiOiJDRElNSkNIUkFMSjc2M0xKNjVOQTRSWldOVkxSTzc3VkpFU1YzSlNQNldGTUpESExKNE5PMzRXWSJ9).
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** One button on the home page pays an invoice on testnet. Then a thief tries to take the money twice: with their own account they get 0, and with the real invoice it goes to the studio. Further down, **Now try to rob it** lets you edit an invoice by hand or make 1,000 random edits.
@@ -26,15 +26,17 @@ Nothing to install, and no wallet.
 6. **[Do it all yourself](https://eras256.github.io/memoless/invoice/)**, in about a minute more. Press **Fill in an example** and make the invoice, open its payment page, tick that you knew the website, pay with **Use a test wallet**, press **Collect it**, and on the dashboard press **Collect with a test wallet**.
 7. **[Pick Mainnet at the top](https://eras256.github.io/memoless/mainnet/).** The page reads our seven invoices from Stellar's main network: our own money, paid and collected. You can look, not pay.
 
-| 1. An edited invoice | 3. A perfect forgery | 3. The studio's real invoice |
+| 1. An edited invoice | 3. A perfect forgery | 5. The customer signed a fake one |
 | --- | --- | --- |
-| ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "Don't pay. This account isn't one of those on eras256.github.io."](docs/img/website-lists-another.png) | ![The page says "eras256.github.io lists this account as its own" and asks whether you already knew that website](docs/img/website-lists-it.png) |
+| ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "Don't pay. This account isn't one of those on eras256.github.io."](docs/img/website-lists-another.png) | ![The page lists what happened: the account paid two real invoices, refused the fake one the customer had signed, and refused the thief who stole the key](docs/img/account-refuses.png) |
 
 **[`JUDGES.md`](JUDGES.md)** goes by what you score, with each claim next to its proof.
 
 ## Who it is for
 
 **Who sends the invoice:** freelancers and small studios that bill by email or chat and get paid in digital dollars by customers in other countries.
+
+**They don't type it twice:** the form opens the XML their invoicing system already exports, a CFDI 4.0 in Mexico or a UBL invoice in Europe. Between VAT-registered companies in Belgium that format [is mandatory since 1 January 2026](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing%2Bin%2BBelgium).
 
 **Who pays it:** companies with several suppliers. The person who pays checks up to 20 links at once. On testnet, the company can also approve each supplier once, and its account then pays only their invoices, whoever holds the key that day.
 
@@ -86,6 +88,7 @@ All that tells a person not to pay. The last piece doesn't need them to listen: 
 | --- | --- | --- | --- | --- |
 | **Someone edits the invoice** | The page says "Don't pay" | Nothing shows it | The number alone doesn't show it | Depends on the contract |
 | **A thief writes a new one** | The page asks the business's website, or for the code they read on a call | Nothing shows it | The number alone doesn't show it | Depends on the contract |
+| **The customer believes the thief and signs** | On testnet, their own account can refuse | The money goes | The money goes | Depends on the contract |
 | **To start, the business** | Only writes the invoice | Has an account | Has an account or a contract | Works through a contract |
 | **The customer pays with** | A normal transfer | A normal transfer | A normal transfer | A call to the contract |
 | **How you know which invoice was paid** | The money is at its own address | A memo, or asking | Someone reads the number | The contract writes it down |
@@ -99,6 +102,7 @@ On testnet, unless it says otherwise:
 | | See it |
 | --- | --- |
 | Make an invoice, in one payment or a deposit and a balance. No transaction | [Invoice](https://eras256.github.io/memoless/invoice/) |
+| Fill it in from the XML of your invoicing system: CFDI 4.0 (Mexico) or UBL (Peppol, in Europe) | [Try a sample](https://eras256.github.io/memoless/invoice/) |
 | Say "Don't pay" if the invoice was edited | [Step 1](#for-judges-60-seconds) |
 | Ask the business's website whose account it is | [Step 3](#for-judges-60-seconds) |
 | Check an invoice on a call: the business reads 20 digits, the customer types them | [Step 4](#for-judges-60-seconds) |
@@ -123,7 +127,7 @@ On testnet, unless it says otherwise:
 | The thief sends the real collect | [The studio gets the 50 XLM](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
 | The customer signs a fake invoice | [Their account refuses it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), and still [pays the real ones](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151) |
 | Our first invoice on mainnet, 1 XLM | [Paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) |
-| Tests | 139 tests: 41 for the contracts, 47 for the checks, 40 for the pages' code and 11 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
+| Tests | 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and 12 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
 
 [Every transaction](docs/evidence.md). No contract has an admin or an upgrade. Only the customer's own account has an owner: the customer. CI checks that this code builds to the same bytes that run on testnet.
 
@@ -173,11 +177,12 @@ const { answer, invoice, website, payTo } = await checkBeforePaying(process.argv
 
 if (answer === 'stop') {
   console.log("Don't pay it.");
-} else if (answer === 'ask') {
-  const known = website?.answer === 'listed' ? `Did you already know ${website.host}?` : 'Call them on a number you had.';
-  console.log(`First payment to ${invoice.from}. ${known}`);
-} else {
+} else if (answer === 'ok') {
   console.log(`Send the first payment to ${payTo[0]}`);
+} else if (website?.answer === 'listed') {
+  console.log(`First payment to ${invoice.from}. Did you already know ${website.host}?`);
+} else {
+  console.log(`First payment to ${invoice.from}. Call them on a number you already had.`);
 }
 ```
 
@@ -202,7 +207,7 @@ CI runs [that file](examples/check-before-paying.mjs). When the answer is `stop`
 Two people, both of whom we know. Neither is a customer.
 
 - **@edgadafi, a developer** who contributes code to another open source project of ours and uses it in their own product. Would they bill with it? "Yes, I would consider it for international USDC payments from recurring customers: removing the memo removes operating errors, and blocking account changes in email threads goes after a real risk." They also said that setting up the website check is "a high barrier" for a small business. The code for a call, added on 28 December, needs nothing set up. They haven't tried it.
-- **Aldo Hernández, from KINEOS**, who works in the industrial sector, made our example invoice and paid it: 100 testnet XLM, with the page's own test wallet. He is not a customer. He has previously contributed to security testing of another of our open-source projects, and we have discussed a potential joint experiment after this event. His feedback on Memoless is based on his hands-on experience using the application on testnet: "I would consider using a tool like this, especially for important payments, if it could be integrated with the payment methods and invoicing systems we normally use."
+- **Aldo Hernández, from KINEOS**, who works in the industrial sector, made our example invoice and paid it: 100 testnet XLM, with the page's own test wallet. He is not a customer. He has previously contributed to security testing of another of our open-source projects, and we have discussed a potential joint experiment after this event. His feedback on Memoless is based on his hands-on experience using the application on testnet: "I would consider using a tool like this, especially for important payments, if it could be integrated with the payment methods and invoicing systems we normally use." Since 28 December the form opens the XML that invoicing systems export. He hasn't tried it.
 
 Both wrote in Spanish and the translation is ours. [Their full answers, what stopped them and what we changed](docs/testers.md).
 

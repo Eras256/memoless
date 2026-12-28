@@ -15,6 +15,7 @@
 - **It only sees refunds from about the last 7 days.** After that, or if the business paid it back some other way, the receipt can't show the refund. It says so instead of saying there was none.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
 - **A receipt shows what arrived, not who sent it.** It doesn't prove who made the invoice either, and it isn't a tax invoice. Each payment is listed only while the network keeps its history (about 7 days); the total stays.
+- **It opens the file of an invoicing system, and doesn't connect to one.** It reads a CFDI 4.0 or a UBL invoice to fill in the form. It doesn't check that file's seal, and nothing goes back to that system.
 - **The businesses in the examples aren't real.** Estudio Nopal, Example studio and Acme are made-up names, and every payment listed here is a test, not a customer.
 - **You can't pay on mainnet from our pages.** They only show the seven invoices we ran there.
 - **It isn't audited.** We reviewed it ourselves and wrote down [what we found and fixed](self-review.md).

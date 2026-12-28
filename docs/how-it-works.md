@@ -104,6 +104,17 @@ It holds if the person was fooled, if the page was a copy of ours, or if someone
 
 [What it doesn't do](limits.md) has its limits. The main one: it's a test, with keys the page makes. No wallet has it yet.
 
+## From your invoicing system
+
+Most businesses already make the invoice somewhere else. [The form](https://eras256.github.io/memoless/invoice/) opens the XML that system exports and fills itself in with the names, the number, what it's for, the total and the due date. It reads two formats:
+
+- **CFDI 4.0**, the electronic invoice of Mexico.
+- **UBL**, the format of [Peppol](https://docs.peppol.eu/poacc/billing/3.0/), which VAT-registered companies in Belgium [have to use between them since 1 January 2026](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing%2Bin%2BBelgium).
+
+A total in US dollars becomes the same amount of USDC. In any other currency the amount stays empty, and the two of them agree on it. The file has no Stellar account, so the business adds where it gets paid.
+
+The browser reads the file and sends it nowhere. It doesn't check the file's seal, or ask the tax office about it.
+
 ## What the business gets
 
 - **It can check a pile of invoices to pay.** On [the Pay page](https://eras256.github.io/memoless/pay/), paste up to 20 links and each one says "Don't pay", "Check who it is" or "Matches", with the same check as its own page. Nothing is paid from the list. "Try three examples" loads a real invoice, an edited one and a perfect forgery.

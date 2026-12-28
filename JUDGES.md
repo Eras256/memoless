@@ -14,8 +14,8 @@ Start with [the steps in the README](README.md#for-judges-60-seconds): the first
 | --- | --- |
 | Working product | [Seven steps](README.md#for-judges-60-seconds) in the README, with no wallet. Or [one command](README.md#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice, and the page asks the business's website whose account it is](README.md#how-it-differs-from-other-ways-to-be-paid). With no website, [20 digits read on a call](docs/how-it-works.md#the-code-for-a-call) say whether it's the same invoice. If the customer is fooled anyway, [their own account refuses the payment](docs/how-it-works.md#if-everyone-was-fooled) (testnet): it approves businesses, not addresses, because every invoice has a new one. Protocol 30 numbers each payment. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new, and what close projects do better](docs/comparison.md) |
-| Market fit | [Who it is for and why now](README.md#who-it-is-for). We have no users yet: [two people who know us](docs/testers.md#what-testers-told-us) tried it and said what stands in the way |
-| Code quality | 139 tests: 41 for the contracts, 47 for the checks, 40 for the pages' code and [11 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
+| Market fit | [Who it is for and why now](README.md#who-it-is-for). The form [opens the XML of the invoicing system](docs/how-it-works.md#from-your-invoicing-system) a business already uses, in Mexico and in Europe. We have no users yet: [two people who know us](docs/testers.md#what-testers-told-us) tried it and said what stands in the way |
+| Code quality | 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and [12 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. Another developer [installs it and checks an invoice in one call](README.md#use-it-in-your-own-app). [Our own review](docs/self-review.md) lists what we found |
 
 ## What we say, and where to check it
 
@@ -75,17 +75,17 @@ All of it. The repo started on 14 December 2026.
 | 23 Dec | The page asks the business's website whose account it is | [#25](https://github.com/Eras256/memoless/pull/25) |
 | 24 Dec | A test wallet in the pages, the written format, and our first invoice on mainnet | [#39](https://github.com/Eras256/memoless/pull/39), [#43](https://github.com/Eras256/memoless/pull/43) |
 | 25 Dec | Fixes after a tester got lost | [#48](https://github.com/Eras256/memoless/pull/48) |
-| 28 Dec | Several invoices at once, refunds, six more on mainnet, being paid early (testnet), a code to check an invoice on a call, and an account that refuses fake invoices (testnet) | [#52](https://github.com/Eras256/memoless/pull/52), [#53](https://github.com/Eras256/memoless/pull/53), [#54](https://github.com/Eras256/memoless/pull/54), [#55](https://github.com/Eras256/memoless/pull/55), [#61](https://github.com/Eras256/memoless/pull/61), [#62](https://github.com/Eras256/memoless/pull/62) |
+| 28 Dec | Several invoices at once, refunds, six more on mainnet, being paid early (testnet), a code to check an invoice on a call, an account that refuses fake invoices (testnet), and invoices filled in from the XML of an invoicing system | [#52](https://github.com/Eras256/memoless/pull/52), [#53](https://github.com/Eras256/memoless/pull/53), [#54](https://github.com/Eras256/memoless/pull/54), [#55](https://github.com/Eras256/memoless/pull/55), [#61](https://github.com/Eras256/memoless/pull/61), [#62](https://github.com/Eras256/memoless/pull/62) |
 
 One of us opened each pull request and the other approved it.
 
 ## More pictures
 
-Steps 6 and 7, after paying:
+The studio's real invoice from step 3, and steps 6 and 7 after paying:
 
-| The customer paid, and can tell the business | The business: the money waits to be collected | Our first invoice on mainnet |
-| --- | --- | --- |
-| ![The page says "Paid in full: 100 XLM to Example studio" and offers WhatsApp, email or a copy of the link to tell the business](docs/img/paid-in-full.png) | ![The dashboard says "Paid: collect it", with 100 XLM ready to collect](docs/img/dashboard-collect.png) | ![The mainnet page says "1 of 1 XLM paid, and collected", with the invoice's address](docs/img/mainnet-invoice.png) |
+| The real invoice, on a first payment | The customer paid, and can tell the business | The business: the money waits to be collected | Our first invoice on mainnet |
+| --- | --- | --- | --- |
+| ![The page says "eras256.github.io lists this account as its own" and asks whether you already knew that website](docs/img/website-lists-it.png) | ![The page says "Paid in full: 100 XLM to Example studio" and offers WhatsApp, email or a copy of the link to tell the business](docs/img/paid-in-full.png) | ![The dashboard says "Paid: collect it", with 100 XLM ready to collect](docs/img/dashboard-collect.png) | ![The mainnet page says "1 of 1 XLM paid, and collected", with the invoice's address](docs/img/mainnet-invoice.png) |
 
 And the thief from step 2:
 

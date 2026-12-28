@@ -1513,7 +1513,7 @@ textarea {
   border: var(--bw) solid var(--ink);
 }
 
-.tool-step .actions button {
+.tool-step .actions :is(button, .file-button) {
   flex: 1 1 14rem;
 }
 
@@ -1939,6 +1939,24 @@ textarea {
 
 .try-box p {
   margin: 0;
+}
+
+/* The browser's own file control can't be styled, so its label is the button. */
+.file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file-button:has(:focus-visible) {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.file-button:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .do-it {

@@ -7,9 +7,10 @@ const { answer, invoice, website, payTo } = await checkBeforePaying(process.argv
 
 if (answer === 'stop') {
   console.log("Don't pay it.");
-} else if (answer === 'ask') {
-  const known = website?.answer === 'listed' ? `Did you already know ${website.host}?` : 'Call them on a number you had.';
-  console.log(`First payment to ${invoice.from}. ${known}`);
-} else {
+} else if (answer === 'ok') {
   console.log(`Send the first payment to ${payTo[0]}`);
+} else if (website?.answer === 'listed') {
+  console.log(`First payment to ${invoice.from}. Did you already know ${website.host}?`);
+} else {
+  console.log(`First payment to ${invoice.from}. Call them on a number you already had.`);
 }
