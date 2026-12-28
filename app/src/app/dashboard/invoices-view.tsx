@@ -10,6 +10,7 @@ import { collectOperation, readPaidPerPart, readStatus, whenBusy, type InvoiceSt
 import { TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { Mailbox, type MailboxState } from "@/components/mailbox";
 import PaidBar from "@/components/paid-bar";
+import SendBackBox from "@/components/send-back-box";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { download } from "@/lib/download";
@@ -429,7 +430,8 @@ export function Detail({
 
       {s && BigInt(s.extra) > 0n && (
         <p className="net-note net-warn">
-          {units(BigInt(s.extra))} {code} more than the invoice arrived. Send the extra back with a normal payment.
+          {units(BigInt(s.extra))} {code} more than the invoice arrived.
+          {toCollect > 0n && " Collect first. Then this page looks for who sent it, so you can send the extra back."}
         </p>
       )}
 
@@ -497,6 +499,10 @@ export function Detail({
             </p>
           )}
         </>
+      )}
+
+      {!isExample && s && BigInt(s.extra) > 0n && toCollect <= 0n && (
+        <SendBackBox key={s.received} invoice={invoice} contractId={s.contractId} />
       )}
 
       {s && BigInt(s.received) > 0n && (

@@ -74,7 +74,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ),
   },
-  { q: "What if they pay too much?", a: "You send the extra back with a normal payment. Memoless doesn't do refunds." },
+  { q: "What if they pay too much?", a: "After you collect, your dashboard shows who sent the extra and how much it was. You send it back with a normal payment that you sign. If it can't tell who paid, it says so." },
   {
     q: "How does it work underneath?",
     a: (
