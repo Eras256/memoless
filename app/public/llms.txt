@@ -34,10 +34,10 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 
 ## What is new, and what isn't
 
-- New here: the customer checks the invoice before paying, with nobody in the middle. Their page works the address out again from the invoice's own terms (account, token, amount, date, website, text). On a first payment it also asks the website on the invoice whether the account is theirs. The contracts have no owner, admin or operator.
+- What we add: on a first payment, the customer's page asks the website written on the invoice whether the account is theirs, because a thief can write a perfect invoice of their own. Before that, the page works the address out again from the invoice's own terms (account, token, amount, date, website, text), with nobody in the middle. The contracts have no owner, admin or operator.
 - From Stellar we use: W... addresses, new in Protocol 30 (CAP-84), to number each payment of an invoice; contract addresses known before the contract exists; the token contracts of testnet XLM and USDC; and stellar.toml (SEP-1).
 - The format is open: [how to work out the address](https://github.com/Eras256/memoless/blob/main/spec/README.md), examples to check against, and a second implementation in Python with no libraries. It is a draft of ours, not a Stellar standard, and no wallet uses it yet.
-- Not new: an address that comes from the payment's own terms and is paid before its contract exists (Kite, another project in this event, does it on Stellar for merchant checkouts), one W... address per invoice (Protocol 30, CAP-84), and escrow. The README says how each one differs.
+- Not new: an address that comes from the payment's own terms and is paid before its contract exists (Kite, TieOut and Sendrun, also in this event, do it on Stellar too), a warning for an edited invoice (Waxbill), a check of who is behind an address (Drawee), one W... address per invoice (Protocol 30, CAP-84), and escrow. The README says how each one differs.
 
 ## What the business gets
 
