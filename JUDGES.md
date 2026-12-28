@@ -2,12 +2,18 @@
 
 Start with [the five steps in the README](README.md#for-judges-60-seconds): about a minute, no wallet and nothing to install. This page is for checking what we say.
 
+- **Site:** https://eras256.github.io/memoless/
+- **Video, 70 seconds:** https://eras256.github.io/memoless/demo.mp4
+- **Factory on testnet:** [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK)
+- **Factory on mainnet, our own test:** [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4)
+- **The version we submitted:** [`full-orbit`](https://github.com/Eras256/memoless/releases/tag/full-orbit)
+
 ## By what you score
 
 | | Look here |
 | --- | --- |
 | Working product | [Five steps](README.md#for-judges-60-seconds) in the README, with no wallet. Or [one command](README.md#how-to-run) that pays, attacks and collects on testnet |
-| Innovation | [The address comes from the invoice](docs/comparison.md#one-w-address-per-invoice-or-an-address-that-is-the-invoice), and Protocol 30 numbers each payment to it. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new](docs/comparison.md), and who else does it |
+| Innovation | [The address comes from the invoice, and the page asks the business's website whose account it is](README.md#how-it-differs-from-other-ways-to-be-paid). Protocol 30 numbers each payment. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new, and what close projects do better](docs/comparison.md) |
 | Market fit | [Who it is for and why now](README.md#who-it-is-for). We have no users yet: [two people who know us](docs/testers.md#what-testers-told-us) tried it and said what stands in the way |
 | Code quality | 128 tests: 34 for the contracts, 43 for the checks, 40 for the pages' code and [11 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. [Our own review](docs/self-review.md) lists what we found |
 
@@ -44,6 +50,10 @@ To see the attack again with new accounts, [run the demo](README.md#how-to-run).
 **What if your site goes down?** The invoice travels in its link, the format is [written down](spec/README.md) with a second checker in Python, and anyone can call `collect` on the factory with the invoice's terms.
 
 **Who is your first customer?** None yet. [Two people we know](docs/testers.md) tried it and said what stands in the way.
+
+**Is it audited?** No. [We reviewed it ourselves](docs/self-review.md), with Claude Code.
+
+**Did you use AI?** Yes, Claude Code. [How we used it](README.md#how-we-used-ai).
 
 [What it doesn't do](docs/limits.md) has the full list of limits.
 

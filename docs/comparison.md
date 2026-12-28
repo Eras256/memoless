@@ -2,27 +2,39 @@
 
 **What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. The business's website can be one of the terms, and on a first payment the page asks it for its accounts: if it lists others, the pay buttons stay off. The rest is kept small. The invoice travels in the link, not on a server of ours. The business deploys nothing and signs nothing to make one, unless it wants to be paid early. The money that reached the address says whether it's paid, so nobody has to report the payment, and no owner, admin or operator stands behind the contracts.
 
-[Sendrun's comparison](https://github.com/enzoblain/Sendrun/blob/4a17800cc7e831c5f108961db48c1a6c0e98236c/docs/comparison.md), written by another team in this event after reading our code, calls Memoless "the closest one we found". In their words, it "paid and collected an invoice on mainnet", "hashes the readable invoice so that an edited one is detected, and collects any token sent by mistake". They also say what we lack: a refund, and calling other contracts. We still don't call other contracts. Since they wrote it, the business can refund the whole payment, or only what was overpaid, from the dashboard. It isn't built into the contract, as theirs is: it's a normal payment that the business decides and signs. The same page lists 16 entries whose contracts credit a plain transfer afterwards, each only through keys chosen in advance.
+## Other ways to be paid
 
-**Not new:**
+| | The address is the invoice | An account written in an email | One `W…` address per invoice | Paying by calling a contract |
+| --- | --- | --- | --- | --- |
+| What the address comes from | The invoice's own terms: account, token, amount, date, website and text | It is the business's account | The business's account or contract, and a number | It is the contract |
+| If someone edits the invoice | The address no longer matches, and the payment page says "Don't pay" | Nothing shows it | The number alone doesn't show it. The page can compare the text with a copy | The contract can reject it, if it was written to |
+| Where the money waits | Each invoice at its own address | In the business's account | In one account or contract, with the other invoices' money | In the contract, or it goes straight to the business |
+| How anyone knows which invoice was paid | The address's own balance | A memo, or asking | The number is in the token's event, which a contract can't read. Someone reads it and keeps the tally | The contract writes it down |
+| What it costs the business | One collect per invoice, and the first one creates its contract | Nothing | It can collect many invoices at once | Depends on the contract |
 
-- **An address that comes from the payment's own terms, paid before its contract exists.** At least three other projects in this event do it on Stellar too:
-  - [Kite](https://github.com/Kite-01/stellar-contracts) is for merchant checkouts. An operator settles each payment and an admin can upgrade the factory. It also swaps tokens and refunds, which our contracts don't do.
-  - [TieOut](https://github.com/Automationbot24x7/tieout) keeps a seller's books. Its pay page checks the invoice before showing the address, it handles refunds, and it is built to take payments from an exchange, which can't pay us. Each seller has a contract of their own and records every invoice in it. Whose contract it is, its README says, "only the seller can tell you". That is the question our page asks the website.
-  - [Sendrun](https://github.com/enzoblain/Sendrun) turns a contract call into an address: the money pays for the call, or can be refunded.
+**Escrow** is one of those contracts. It holds the money until something happens, and fits when the two sides don't trust each other yet. Memoless is for an invoice you already mean to pay, and the business can collect at any time.
 
-  The parts are older: Ethereum has [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
-- **A warning for an edited invoice.** [Waxbill](https://github.com/oopsitsfay/waxbill) signs each invoice with a post-quantum key, and its contract rejects one that was changed. The customer pays by calling that contract: [its docs](https://github.com/oopsitsfay/waxbill/blob/452816e10010b8363b03c73fb6243061d0a217b1/docs/developing.md#current-limits) say the pay page doesn't count a transfer sent straight to the invoice's address. In Memoless a normal transfer is the payment.
-- **A check of who is behind an address.** [Drawee](https://github.com/Yeypayeyy/Drawee) ties a company's LEI, its number in a public worldwide register, to one address, and pays only that one. Before it registers a company, its verifier can look at the `stellar.toml` of the company's site too. It is stronger for companies that have an LEI and a verifier to vouch for them. Memoless is for a freelancer or a studio that has neither: it asks their website, or says to call.
-- **One `W…` address per invoice.** It tells the business which invoice was paid. [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too. The table below says what changes.
-- **Escrow** holds the money until something happens, and the customer pays by calling its contract. It fits when the two sides don't trust each other yet. Memoless is for an invoice you already mean to pay: a normal transfer, and the business can collect at any time.
+## Close projects in this event, and what each does well
 
-### One `W…` address per invoice, or an address that is the invoice
+Any of these may fit you better than Memoless. We read them on 28 December 2026, at the commits linked here. They change fast: if something is wrong or unfair, please open an issue.
 
-| | One `W…` address per invoice | The address is the invoice |
-| --- | --- | --- |
-| What the address comes from | A number the business picks | The invoice's own terms: account, token, amount, date and text |
-| If someone edits the invoice | The number says nothing about it | The address no longer matches, and the payment page says "Don't pay" |
-| Where the money waits | In one account or contract, with the other invoices' money | Each invoice at its own address |
-| How anyone knows which invoice was paid | The number is only in the token's event, which a contract can't read. Someone has to read it and keep the tally | The address's own balance |
-| What it costs the business | It can collect many invoices at once | One collect per invoice, and the first one creates its contract |
+| | What it is | What it does better than Memoless | What we share |
+| --- | --- | --- | --- |
+| [TieOut](https://github.com/Automationbot24x7/tieout/blob/7a063a604d4292980477960de302948d05f32030/README.md) | A seller's books, kept by a contract | Part payments, refunds, statements for the accountant, and an address built for payments from an exchange, which can't pay us | An address that comes from the invoice's terms, paid with a normal transfer |
+| [Kite](https://github.com/Kite-01/stellar-contracts/blob/7e752305c5904a59ebf7e15f4437512ce891536d/README.md) | [A checkout](https://github.com/Kite-01/server/blob/e247c75872d5b630b7fc0c6cbc04a1d60f90e1ca/README.md) for people and agents that a merchant runs | Swaps tokens, pays out on other chains, takes payments from agents, refunds from its contract | An address that comes from the payment's terms, paid before its contract exists |
+| [Sendrun](https://github.com/enzoblain/Sendrun/blob/7d45fe89f36cfb71caf5b71265c8620fdf545786/README.md) | An address that stands for a contract call | Pays for almost any contract call, and refunds from its contract | An address that comes from the terms, no admin, and anyone can finish the payment |
+| [Waxbill](https://github.com/oopsitsfay/waxbill/blob/452816e10010b8363b03c73fb6243061d0a217b1/README.md) | Invoicing for merchants that collect from many payers | Signs each invoice with a post-quantum key, and the contract itself checks it | A customer is told when an invoice was changed |
+| [Inlet](https://github.com/nurettebayosa/inlet/blob/8ebe1e000577b430ebf30df5b549ba56c91e24dd/README.md) | Invoices for freelancers who bill abroad | Signing up with a passkey, with no fees, and refunds from its contract | The invoice travels in the link, and the page warns if its text was edited |
+| [Drawee](https://github.com/Yeypayeyy/Drawee/blob/b5b32acac2be9759c12ac39699348b5a8c425c38/README.md) | A public register of which company is behind an address | A stronger check, for companies that have an LEI, their number in a worldwide register | Asking who is behind an address before paying it. Its verifier can look at the company's `stellar.toml` too |
+| [Lockbox](https://github.com/linoxbt/Lockbox/blob/998750b511b02a9c33e9c5361a55423312db29e8/README.md) | An invoice paid early, with whoever paid it repaid from the customer's payment | More tools for it, and it runs on mainnet. Ours is on testnet only | The customer pays the invoice's own address, and whoever paid early gets their money first |
+
+## What another team says
+
+[Sendrun's comparison](https://github.com/enzoblain/Sendrun/blob/4a17800cc7e831c5f108961db48c1a6c0e98236c/docs/comparison.md), written by another team in this event after reading our code, calls Memoless "the closest one we found". In their words, it "paid and collected an invoice on mainnet", "hashes the readable invoice so that an edited one is detected, and collects any token sent by mistake". They also say what we lack: a refund, and calling other contracts. We still don't call other contracts. Since they wrote it, the business can refund the whole payment, or only what was overpaid, from the dashboard. It isn't built into the contract, as theirs is: it's a normal payment that the business decides and signs.
+
+## Not new
+
+- **An address that comes from the payment's own terms, paid before its contract exists.** Kite, TieOut and Sendrun do it on Stellar in this event too. The parts are older: Ethereum has [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
+- **A warning for an edited invoice.** Waxbill and Inlet have one.
+- **A check of who is behind an address.** Drawee has one. Memoless is for a freelancer or a studio with no number in that register: it asks their website, or says to call.
+- **One `W…` address per invoice.** [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too.
