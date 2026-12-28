@@ -409,6 +409,12 @@ main.wide {
   max-width: 64rem;
 }
 
+/* Keeps the footer off the first screen while a page fills in, so nothing jumps. */
+main {
+  min-height: calc(100svh - 72px);
+  align-content: start;
+}
+
 /* main is a grid: without this its children grow to the table's width on a phone. */
 main > * {
   min-width: 0;
@@ -569,6 +575,10 @@ main.landing {
   background: var(--paper);
 }
 
+.tilt-stop {
+  background: var(--orange);
+}
+
 .hero-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   align-items: center;
@@ -577,6 +587,13 @@ main.landing {
 .hero-copy {
   display: grid;
   gap: 1.5rem;
+}
+
+/* The smallest phones: a little closer, so the first button fits on the first screen. */
+@media (max-width: 22rem) {
+  .hero-copy {
+    gap: 1.1rem;
+  }
 }
 
 .hero-points {

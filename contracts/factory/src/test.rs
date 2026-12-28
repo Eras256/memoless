@@ -62,6 +62,24 @@ fn paid_before_the_contract_exists_then_collected_by_anyone() {
 }
 
 #[test]
+fn money_nobody_collects_for_a_year_is_still_there() {
+    // How many entries the collect brings back from disk, where the network keeps archived data.
+    let from_disk_after = |ledgers: u32| {
+        let s = setup();
+        let t = token::TokenClient::new(&s.env, &s.terms.token);
+        t.transfer(&s.payer, &s.factory.address(&s.terms), &1000);
+        s.env.set_auths(&[]);
+        s.env.ledger().with_mut(|l| l.sequence_number += ledgers);
+        assert_eq!(s.factory.collect(&s.terms), 1000);
+        let read = s.env.cost_estimate().resources().disk_read_entries;
+        assert_eq!(t.balance(&s.terms.payee), 1000);
+        read
+    };
+    let (now, a_year_later) = (from_disk_after(1), from_disk_after(365 * 17_280));
+    assert!(a_year_later > now, "nothing was archived: {a_year_later} against {now}");
+}
+
+#[test]
 fn a_thief_with_changed_terms_gets_nothing() {
     let s = setup();
     let thief = Address::generate(&s.env);

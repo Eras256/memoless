@@ -1,6 +1,6 @@
 # Evidence
 
-Every run we did, with its transactions, and what was real in each one. [`JUDGES.md`](../JUDGES.md) has the short list of claims.
+Every run we did, with its transactions, and what was real in each one. [`JUDGES.md`](../JUDGES.md) has the short list of claims. `npm run verify` looks up all the transactions on this page, and the code each contract runs.
 
 - [A run on testnet](#a-run-on-testnet), and [the same with USDC](#the-same-with-usdc)
 - [Seven invoices on mainnet](#seven-invoices-on-mainnet)

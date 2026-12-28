@@ -11,7 +11,8 @@ import { VERDICT, VerdictIcon } from "@/components/verdict";
 import { FORGED_INVOICE_CODE } from "@/lib/example";
 import { tamper, type Tamper } from "@/lib/toy";
 
-const BUTTONS: { kind: Exclude<Tamper, "none">; label: string }[] = [
+const BUTTONS: { kind: Tamper; label: string }[] = [
+  { kind: "none", label: "The real invoice" },
   { kind: "amount", label: "Change the amount" },
   { kind: "account", label: "Change the account" },
   { kind: "forgery", label: "Make a perfect forgery" },
@@ -26,7 +27,8 @@ const EXPLAIN: Record<Tamper, string> = {
 };
 
 export default function ForgeryToy() {
-  const [kind, setKind] = useState<Tamper>("none");
+  // It opens on the edited invoice, so the answer shows before anyone presses a thing.
+  const [kind, setKind] = useState<Tamper>("account");
   const r = tamper(kind);
   const v = VERDICT[r.check.verdict];
   const edited = (field: "amount" | "account") =>
@@ -52,20 +54,6 @@ export default function ForgeryToy() {
         </p>
       </div>
 
-      <div className="actions">
-        {BUTTONS.map((b) => (
-          <button
-            key={b.kind}
-            type="button"
-            className="btn-white"
-            aria-pressed={kind === b.kind}
-            onClick={() => setKind(kind === b.kind ? "none" : b.kind)}
-          >
-            {b.label}
-          </button>
-        ))}
-      </div>
-
       <div className={`verdict ${v.tone}`} aria-live="polite">
         <div className="verdict-head">
           <p className="verdict-title">
@@ -82,6 +70,20 @@ export default function ForgeryToy() {
             </>
           )}
         </p>
+      </div>
+
+      <div className="actions">
+        {BUTTONS.map((b) => (
+          <button
+            key={b.kind}
+            type="button"
+            className="btn-white"
+            aria-pressed={kind === b.kind}
+            onClick={() => setKind(b.kind)}
+          >
+            {b.label}
+          </button>
+        ))}
       </div>
       <p className="scene-note">Example. Nothing is sent. The mailbox is called Memo: the only memo here.</p>
     </div>

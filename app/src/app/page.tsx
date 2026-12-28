@@ -46,6 +46,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "No. To make an invoice you need your Stellar account. To pay, a free wallet app such as Varial, set to Testnet. That is practice mode. To just try it you need neither: the pages can make a test wallet for you.",
   },
   { q: "Is this real money?", a: "No. Every page here uses practice money with no value. We also tried it with real money, on Stellar's main network: seven small invoices, between two accounts of ours. Pick Mainnet at the top to see them." },
+  { q: "What does it cost?", a: "We charge nothing. The network charges its own fee: on Stellar's main network, paying our first invoice cost 0.04 XLM and collecting it 0.07. Together, a little over one US cent." },
   { q: "What does my customer type?", a: "Nothing. The link has the whole invoice, and their page checks it before they pay." },
   {
     q: "What if the invoice was changed?",
@@ -125,10 +126,11 @@ export default function Home() {
           <div className="hero-copy">
             <p className="badge">Practice mode. No real money.</p>
             <h1 id="hero-title">
-              The address is <span className="tilt">the invoice.</span>
+              Edited invoice? <span className="tilt tilt-stop">Don&rsquo;t pay.</span>
             </h1>
             <p className="lead">
-              If someone edits it, your customer&apos;s page says &ldquo;Don&apos;t pay&rdquo;. The money can only go to the account on it.
+              If someone changes your invoice, your customer&rsquo;s page says so before they pay. The address is the
+              invoice: the money can only go to the account on it.
             </p>
             <p>For freelancers and small studios that send invoices by email or chat.</p>
             <div className="actions">

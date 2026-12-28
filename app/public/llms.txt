@@ -13,7 +13,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 - Code: https://github.com/Eras256/memoless, Apache-2.0. [The version we submitted](https://github.com/Eras256/memoless/releases/tag/full-orbit).
 - Started: 14 Dec 2026, during the event ([first commit](https://github.com/Eras256/memoless/commit/e75cc07)).
 - Team: Giovanny Amador (contracts, checks and demo) and Monserrat Mendoza (pages, design and the wallet test).
-- 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and 12 that open the built pages in Chrome.
+- 145 tests: 42 for the contracts, 51 for the checks, 40 for the pages' code and 12 that open the built pages in Chrome.
 - AI: written with Claude Code. Commits carry the model's name, and reviews say they were AI-assisted.
 
 ## Try it, no wallet and nothing to install
@@ -29,7 +29,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 - [Only an account, with no link](https://eras256.github.io/memoless/pay/): paste it and type the business's website, and the page asks that website whether the account is theirs.
 - [Our seven invoices on mainnet](https://eras256.github.io/memoless/mainnet/): read live from Stellar's main network, paid and collected with our own money. Look only: no wallet and no pay button.
 
-The invoice travels after the # in the link, so a tool that doesn't run the page can't see the answer. From a terminal, `npm install && npm run demo` runs the same checks and the theft on testnet, and `npm run demo:guard` runs the account that refuses fake invoices (Node 22.12 or newer, no keys).
+The invoice travels after the # in the link, so a tool that doesn't run the page can't see the answer. From a terminal, `npm install && npm run demo` runs the same checks and the theft on testnet, `npm run demo:guard` runs the account that refuses fake invoices, and `npm run verify` looks up every transaction and contract cited in the repo (Node 22.12 or newer, no keys).
 
 ## What works, and the proof
 
