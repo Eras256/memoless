@@ -12,7 +12,7 @@ Someone gets into an email thread, changes the account on an invoice and sends i
 
 Memoless works out an invoice's Stellar address from the invoice itself: who gets paid, the token, the amount, the date and the text. Edit one of them and the address is another one, so the customer's side can say so before any money moves. If a thief writes the whole invoice again, the page asks the business's own website whose account it is.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). You make, pay and collect invoices on testnet. We also ran [seven small invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet).
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). The repo started on 14 December. You make, pay and collect invoices on testnet. We also ran [seven small invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet).
 
 ## For judges, 60 seconds
 
@@ -72,6 +72,20 @@ flowchart TB
 
 There is no server of ours in it. The business can also check up to 20 invoices at once, refund one, and get paid early by someone it knows (testnet only). [All the details](docs/how-it-works.md).
 
+## Contracts and proof
+
+| | Check it |
+| --- | --- |
+| Factory on testnet | [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK) |
+| Factory on mainnet, our own test | [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4) |
+| Paid before its contract exists | [50 testnet XLM](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) |
+| A thief collects with their own account | [They get 0](https://stellar.expert/explorer/testnet/tx/16ccf503cb5029b3c6c3d1ad0e71b47391e97fbd57ae57b116bd8b6f48ce7071) |
+| The thief sends the real collect | [The studio gets the 50 XLM](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
+| Our first invoice on mainnet, 1 XLM | [Paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) |
+| Tests | 128 tests: 34 for the contracts, 43 for the checks, 40 for the pages' code and 11 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
+
+[Every transaction](docs/evidence.md). The contracts have no owner, admin or upgrade, and CI checks that this code builds to the same bytes that run on testnet.
+
 ## What we use from Stellar
 
 | Piece | What it does here | Where |
@@ -84,7 +98,7 @@ There is no server of ours in it. The business can also check up to 20 invoices 
 
 `W…` addresses alone don't make this different: other projects use them too. What we add is that the address they number comes from the invoice.
 
-Built with `@stellar/stellar-sdk` 17.5.0, stellar-cli 30.0.1, Next.js 16.5.1 and Stellar Wallets Kit 2.8.0. The contracts have no owner, admin or upgrade, and CI checks that this code builds to the same bytes that run on testnet. [Addresses and hashes](docs/evidence.md#contracts).
+Built with `@stellar/stellar-sdk` 17.5.0, stellar-cli 30.0.1, Next.js 16.5.1 and Stellar Wallets Kit 2.8.0.
 
 ## What is new, and what isn't
 

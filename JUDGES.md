@@ -2,6 +2,12 @@
 
 Start with [the five steps in the README](README.md#for-judges-60-seconds): about a minute, no wallet and nothing to install. This page is for checking what we say.
 
+- **Site:** https://eras256.github.io/memoless/
+- **Video, 70 seconds:** https://eras256.github.io/memoless/demo.mp4
+- **Factory on testnet:** [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK)
+- **Factory on mainnet, our own test:** [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4)
+- **The version we submitted:** [`full-orbit`](https://github.com/Eras256/memoless/releases/tag/full-orbit)
+
 ## By what you score
 
 | | Look here |
@@ -44,6 +50,10 @@ To see the attack again with new accounts, [run the demo](README.md#how-to-run).
 **What if your site goes down?** The invoice travels in its link, the format is [written down](spec/README.md) with a second checker in Python, and anyone can call `collect` on the factory with the invoice's terms.
 
 **Who is your first customer?** None yet. [Two people we know](docs/testers.md) tried it and said what stands in the way.
+
+**Is it audited?** No. [We reviewed it ourselves](docs/self-review.md), with Claude Code.
+
+**Did you use AI?** Yes, Claude Code. [How we used it](README.md#how-we-used-ai).
 
 [What it doesn't do](docs/limits.md) has the full list of limits.
 
