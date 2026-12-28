@@ -2,7 +2,7 @@
 
 > The address is the invoice. A customer pays an invoice's Stellar address before its contract exists, and the money can only go to the account written on the invoice. If someone edits the invoice, it gets another address and the payment page says so.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). You make, pay and collect on Stellar testnet, with no real money. One invoice of our own ran on mainnet. No users yet, not audited. Apache-2.0.
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). You make, pay and collect on Stellar testnet, with no real money. Seven small invoices of our own ran on mainnet. No users yet, not audited. Apache-2.0.
 
 This file lists what the project does, what it doesn't do, and where to check each claim. Links to stellar.expert are real transactions, on testnet unless it says mainnet.
 
@@ -17,7 +17,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 - [The studio's real invoice](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQTNNV0g3R1NTUlVFQkVRTkdCRlRYWjQ3NVpRQUw2QUhLQVJHUFZHNzI0U0dSQ0tOREtGUTVDRyJ9): the same website lists the account, and the page asks whether you already knew that website.
 
 - [Only an account, with no link](https://eras256.github.io/memoless/pay/): paste it and type the business's website, and the page asks that website whether the account is theirs.
-- [Our one invoice on mainnet](https://eras256.github.io/memoless/mainnet/): read live from Stellar's main network, 1 of 1 XLM paid and collected. Look only: no wallet and no pay button.
+- [Our seven invoices on mainnet](https://eras256.github.io/memoless/mainnet/): read live from Stellar's main network, paid and collected with our own money. Look only: no wallet and no pay button.
 
 The invoice travels after the # in the link, so a tool that doesn't run the page can't see the answer. From a terminal, `npm install && npm run demo` runs the same checks and the theft on testnet (Node 22.12 or newer, no keys).
 
@@ -29,7 +29,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [Testnet USDC](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f): 10 USDC collected.
 - Paid by hand from these pages with a real wallet, Varial: 1 USDC [paid](https://stellar.expert/explorer/testnet/tx/7397fb7ccf7585992ce1d4ba40b120db003ebbfc009c3b27cb3a48098f6a2356) and [collected](https://stellar.expert/explorer/testnet/tx/d3db4df6070dda1f4503ef213a2beb16b317d9723640cddd74a42f0e803b65d4). Our own test, not a customer.
 - A first payment after the website on the invoice said yes, with the page's test wallet: [100 XLM paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41).
-- One invoice of our own on mainnet, 1 XLM between two accounts we hold: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) before its contract existed and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). Not a customer, not a launch.
+- Seven invoices of our own on mainnet, between two accounts we hold. The first one, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) before its contract existed and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). Not a customer, not a launch.
 - [The factory contract](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK): CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK. No owner, no admin, no upgrade.
 
 ## What is new, and what isn't
@@ -68,7 +68,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [src/website.ts](https://github.com/Eras256/memoless/blob/main/src/website.ts): asks the business's website for its accounts (SEP-1).
 - [src/send-back.ts](https://github.com/Eras256/memoless/blob/main/src/send-back.ts): who sent the extra, whether it went back already, and the payment the business signs.
 - [contracts/factory](https://github.com/Eras256/memoless/blob/main/contracts/factory/src/lib.rs) and [contracts/invoice](https://github.com/Eras256/memoless/blob/main/contracts/invoice/src/lib.rs)
-- [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoice the page reads, checked against the spec by a test.
+- [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoices the page reads, checked against the spec by a test.
 - [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests, opens the built pages in Chrome, and checks that this code builds to the same bytes as the contracts on testnet.
 - [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
 

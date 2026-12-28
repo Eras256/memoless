@@ -1799,7 +1799,7 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-/* /mainnet: the transactions of our one real invoice */
+/* /mainnet: the transactions of our own invoices */
 .proof {
   margin: 1rem 0 0;
   padding: 0;

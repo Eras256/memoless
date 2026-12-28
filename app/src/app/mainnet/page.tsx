@@ -4,8 +4,8 @@ import MainnetView from "./mainnet-view";
 
 export const metadata = pageMeta(
   "/mainnet/",
-  "One invoice on mainnet",
-  "Our own test with real money: one invoice for 1 XLM, paid and collected on Stellar's main network. Read live, with links to every transaction. You can look, not pay.",
+  "Seven invoices on mainnet",
+  "Our own test with real money: seven small invoices, paid and collected on Stellar's main network. Read live, with links to every transaction. You can look, not pay.",
 );
 
 export default function MainnetPage() {
@@ -15,11 +15,11 @@ export default function MainnetPage() {
         <div className="block-inner">
           <p className="badge">Mainnet. Look only, no paying.</p>
           <h1 id="page-title">
-            One <span className="tilt">real invoice.</span>
+            Seven invoices, <span className="tilt">real money.</span>
           </h1>
           <p className="lead">
-            On 24 December 2026 we paid and collected 1 XLM of our own on Stellar&rsquo;s main network, with the same
-            contracts as on testnet.
+            On 24 and 28 December 2026 we paid and collected seven small invoices on Stellar&rsquo;s main network, with
+            the same contracts as on testnet. It was our own money, between two accounts of ours.
           </p>
         </div>
       </section>

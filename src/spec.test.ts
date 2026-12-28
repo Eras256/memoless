@@ -14,6 +14,7 @@ interface Vectors {
   valid: { name: string; invoice: Invoice; address: string; payments: string[] }[];
   edited: { name: string; invoice: Invoice; address: string }[];
   mainnet: { network: string; factory: string; invoice: Invoice; address: string; payments: string[] };
+  mainnet_more: { name: string; invoice: Invoice; address: string; payments: string[] }[];
 }
 const vectors = JSON.parse(readFileSync(new URL('../spec/vectors.json', import.meta.url), 'utf8')) as Vectors;
 const addressOf = (i: Invoice) => invoiceContract(i, vectors.factory, vectors.network);
@@ -33,6 +34,17 @@ test('the invoice we paid on mainnet gives the address it was paid at', () => {
   assert.equal(network, Networks.PUBLIC);
   assert.equal(invoiceContract(invoice, factory, network), address);
   assert.deepEqual([paymentAddress(address, 1)], payments);
+});
+
+test('the six invoices of the second mainnet run give the addresses they were paid at', () => {
+  const { network, factory } = vectors.mainnet;
+  assert.equal(vectors.mainnet_more.length, 6);
+  for (const v of vectors.mainnet_more) {
+    assert.equal(invoiceContract(v.invoice, factory, network), v.address, v.name);
+    assert.deepEqual(v.invoice.parts.map((_, n) => paymentAddress(v.address, n + 1)), v.payments, v.name);
+    // The same invoice with another account is another address.
+    assert.notEqual(invoiceContract({ ...v.invoice, payee: v.address }, factory, network), v.address, v.name);
+  }
 });
 
 test('3,000 random edits of random invoices: none keeps the address', () => {
