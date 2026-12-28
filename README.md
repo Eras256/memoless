@@ -4,7 +4,7 @@
 
 If someone edits your invoice, your customer's page says "Don't pay". **The address is the invoice:** the money can only go to the account on it.
 
-[Try it](https://eras256.github.io/memoless/) · [Video, 70 seconds](https://eras256.github.io/memoless/demo.mp4) · [For judges](JUDGES.md) · [How it differs](#how-it-differs-from-other-ways-to-be-paid) · [Our mainnet invoices, read live](https://eras256.github.io/memoless/mainnet/) · [Every transaction](docs/evidence.md)
+[Try it](https://eras256.github.io/memoless/) · [Video, 78 seconds](https://eras256.github.io/memoless/demo.mp4) · [For judges](JUDGES.md) · [How it differs](#how-it-differs-from-other-ways-to-be-paid) · [Our mainnet invoices, read live](https://eras256.github.io/memoless/mainnet/) · [Every transaction](docs/evidence.md)
 
 ![The home page: an invoice with its account changed, and the answer "Don't pay. This invoice was edited after it was made."](docs/img/home.png)
 
