@@ -11,9 +11,9 @@ import PaidBar from "@/components/paid-bar";
 import SendLink from "@/components/send-link";
 import { download } from "@/lib/download";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
-import { receiptOf } from "@/lib/papers";
+import { receiptOf, type RefundCheck } from "@/lib/papers";
 import { codeFromHash } from "@/lib/pay-state";
-import { paymentsOf, statusOf } from "@/lib/receipt";
+import { paymentsOf, refundsOf, statusOf, wasCollected } from "@/lib/receipt";
 import { payLink, receiptLink } from "@/lib/saved";
 import { fileName, receiptText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, explorerTxUrl } from "@/lib/stellar";
@@ -70,6 +70,8 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
   const [read, setRead] = useState<"loading" | "failed" | { status: InvoiceStatus; at: Date }>("loading");
   // undefined while the payments are being looked for; null when they can't be listed.
   const [payments, setPayments] = useState<Payment[] | null | undefined>(undefined);
+  // undefined when nothing was collected yet, so nothing could go back.
+  const [refund, setRefund] = useState<RefundCheck | undefined>("loading");
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +81,16 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
     let current = true;
     setRead("loading");
     setPayments(undefined);
+    setRefund("loading");
     void (async () => {
       try {
         const status = await statusOf(invoice);
         if (!current) return;
         setRead({ status, at: new Date() });
         if (status.received === "0") return;
+        // The refunds come first: "paid" on its own would mislead.
+        const back = wasCollected(status) ? await refundsOf(invoice, status) : undefined;
+        if (current) setRefund(back);
         const found = await paymentsOf(invoice, status);
         if (current) setPayments(found);
       } catch {
@@ -118,7 +124,8 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
     );
   }
 
-  const receipt = receiptOf(invoice, read.status, code, payments ?? null, read.at);
+  const receipt = receiptOf(invoice, read.status, code, payments ?? null, read.at, refund);
+  const wentBack = receipt.refunds.length > 0;
   const link = receiptLink(invoice, address);
 
   async function savePdf() {
@@ -139,11 +146,12 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
       <article className="paper" aria-labelledby="receipt-title">
         <header className="paper-head">
           <h2 id="receipt-title">Invoice {invoice.number}</h2>
-          <p className="paper-amount">{receipt.received}</p>
-          <PaidBar received={read.status.received} amount={read.status.amount} />
-          <p>
+          <p className="paper-amount">{receipt.headline}</p>
+          {!wentBack && <PaidBar received={read.status.received} amount={read.status.amount} />}
+          <p role="status">
             <strong>{receipt.summary}</strong>
           </p>
+          {receipt.refundNote && <p>{receipt.refundNote}</p>}
         </header>
         <dl className="paper-rows">
           {receipt.rows.slice(1).map((row) => (
@@ -153,6 +161,21 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
             </div>
           ))}
         </dl>
+        {wentBack && (
+          <>
+            <h3>Sent back</h3>
+            <ul className="paper-payments">
+              {receipt.refunds.map((r) => (
+                <li key={r.tx}>
+                  {r.text}{" "}
+                  <a href={explorerTxUrl(r.tx)} target="_blank" rel="noreferrer">
+                    See the transaction
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <h3>Payments received</h3>
         <div aria-live="polite">
           {payments === undefined ? (
@@ -181,7 +204,7 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
 
       <div className="tool-step">
         <h2 className="tool-step-title">Keep it or send it</h2>
-        <button type="button" onClick={() => void savePdf()} disabled={busy || payments === undefined}>
+        <button type="button" onClick={() => void savePdf()} disabled={busy || payments === undefined || refund === "loading"}>
           {busy ? "Making the PDF..." : "Save as PDF"}
         </button>
         {error && (
@@ -189,7 +212,7 @@ function Paper({ invoice, address }: { invoice: Invoice; address: string }) {
             {error}
           </p>
         )}
-        <SendLink title={`Receipt for invoice ${invoice.number}`} text={receiptText(invoice, receipt.received)} link={link} />
+        <SendLink title={`Receipt for invoice ${invoice.number}`} text={receiptText(invoice, receipt.received, receipt.headline === receipt.received ? null : receipt.headline)} link={link} />
       </div>
     </>
   );

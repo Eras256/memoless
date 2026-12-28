@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Asset, Keypair, Networks, StrKey, nativeToScVal, type rpc } from '@stellar/stellar-sdk';
 import { TESTNET_FACTORY, invoiceContract, type Invoice } from './address.ts';
 import type { Payment, Return } from './chain.ts';
-import { planSendBack, readSendBack, returnMemo, sendBackTransaction } from './send-back.ts';
+import { planSendBack, readRefunds, readSendBack, returnMemo, sendBackTransaction } from './send-back.ts';
 
 const PASS = Networks.TESTNET;
 const XLM = Asset.native();
@@ -105,4 +105,44 @@ test('what the business signs is one normal payment of the extra, with the invoi
   assert.deepEqual([op.destination, op.amount, op.asset.isNative()], [customer, '2.0000001', true]);
   assert.ok(tx.memo.type === 'text');
   assert.equal(Buffer.from(tx.memo.value as Uint8Array | string).toString(), returnMemo(contractId));
+});
+
+test('the whole payment can go back, less what already went back', () => {
+  const whole = (received: bigint, returns: Return[] = [], s = {}) => plan({ extra: received, payments: [paid(customer, received)], returns, ...s });
+  for (const received of [100_000_000n, 120_000_000n, 40_000_000n]) assert.deepEqual(whole(received), { kind: 'ready', to: customer, amount: received }); // exact, too much, part
+  assert.deepEqual(whole(120_000_000n, [back(20_000_000n)]), { kind: 'ready', to: customer, amount: 100_000_000n });
+  assert.equal(whole(120_000_000n, [back(20_000_000n), back(100_000_000n, undefined, 601)]).kind, 'done');
+  assert.equal(whole(100_000_000n, [back(100_000_000n)]).kind, 'done');
+  assert.equal(whole(100_000_000n, [], { toCollect: 1n }).kind, 'collect_first');
+  assert.equal(why(whole(100_000_000n, [], { payments: null })), 'history');
+  assert.equal(why(whole(100_000_000n, [], { payments: [paid(customer, 1n), paid(other, 99_999_999n)] })), 'several');
+  assert.equal(why(whole(100_000_000n, [], { payments: [paid(elsewhere, 100_000_000n)] })), 'contract');
+});
+
+test('after the whole payment went back, the button for the extra has nothing left either', async () => {
+  const read = (returns: Return[], what: 'extra' | 'all') => readSendBack(fakeServer({ sequence: 41n, latest: 12_000, accountAt: 12_000, returns }).server, invoice, TESTNET_FACTORY, PASS, 0, what);
+  assert.deepEqual(await read([], 'all'), { kind: 'ready', to: customer, amount: 120_000_000n, sequence: '41' });
+  assert.deepEqual(await read([back(20_000_000n)], 'all'), { kind: 'ready', to: customer, amount: 100_000_000n, sequence: '41' });
+  for (const what of ['extra', 'all'] as const) assert.equal((await read([back(120_000_000n)], what)).kind, 'done');
+});
+
+test('refunds are found by their memo in the whole history, with the account they went to', async () => {
+  const asked: [number, number][] = [];
+  const sent = [[300, customer, returnMemo(contractId)], [6_000, other, returnMemo(elsewhere)], [11_990, customer, 'thanks'], [12_000, other, returnMemo(contractId)]] as const;
+  const server = {
+    getHealth: async () => ({ oldestLedger: 100 }),
+    getLatestLedger: async () => ({ sequence: 12_000 }),
+    getEvents: async (q: { startLedger: number; endLedger: number }) => {
+      asked.push([q.startLedger, q.endLedger]);
+      return { events: sent.filter(([l]) => l >= q.startLedger && l < q.endLedger).map(([ledger, to, memo]) => ({
+        ledger, ledgerClosedAt: '', txHash: `t${ledger}`,
+        topic: [nativeToScVal('transfer', { type: 'symbol' }), nativeToScVal(payee, { type: 'address' }), nativeToScVal(to, { type: 'address' })],
+        value: nativeToScVal({ amount: nativeToScVal(5n, { type: 'i128' }), to_muxed_id: memo }, { type: { amount: ['symbol'], to_muxed_id: ['symbol', 'string'] } }),
+      })) };
+    },
+  } as unknown as rpc.Server;
+  const found = await readRefunds(server, invoice, contractId);
+  assert.deepEqual(found.map((r) => [r.tx, r.to, r.amount]), [['t300', customer, 5n], ['t12000', other, 5n]]);
+  assert.equal(Math.max(...asked.map(([, to]) => to)), 12_001);
+  assert.deepEqual(await readRefunds(server, { ...invoice, payee: elsewhere }, contractId), []);
 });

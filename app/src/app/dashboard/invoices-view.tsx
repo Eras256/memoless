@@ -14,8 +14,9 @@ import SendBackBox from "@/components/send-back-box";
 import SendLink from "@/components/send-link";
 import { mailboxLabel } from "@/components/status";
 import { download } from "@/lib/download";
-import { LIST_COLUMNS, businessWord, listRow, totals } from "@/lib/papers";
-import { dueDay, groupsOf4, isOverdue, units } from "@/lib/pay-state";
+import { LIST_COLUMNS, businessWord, listRow, refundOf, sumRefunds, totals, type RefundCheck, type RefundSeen } from "@/lib/papers";
+import { REFUND_LIMIT, dueDay, groupsOf4, isOverdue, units } from "@/lib/pay-state";
+import { refundsOf, wasCollected } from "@/lib/receipt";
 import { EXAMPLE_INVOICE_CODE } from "@/lib/example";
 import { payLink, receiptLink, saveInvoice, savedInvoices, type SavedInvoice } from "@/lib/saved";
 import { shareText, shareTitle } from "@/lib/share";
@@ -36,7 +37,8 @@ const MAILBOX: Record<InvoiceStatus["state"], MailboxState> = {
   overpaid: "overpaid",
 };
 
-const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
+const ICON: Record<InvoiceStatus["state"] | "refunded" | "unknown", string> = {
+  refunded: "M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3",
   open: "M12 5a7 7 0 1 0 0.01 0",
   partial: "M4 12h16",
   paid: "M4 12l5 5 11-11",
@@ -44,10 +46,11 @@ const ICON: Record<InvoiceStatus["state"] | "unknown", string> = {
   unknown: "M8 8a4 4 0 1 1 6 3.5c-1.2.7-2 1.5-2 2.5M12 19v.5",
 };
 
-function State({ read }: { read: Read }) {
-  const key = read.kind === "read" ? read.status.state : "unknown";
+function State({ read, refund }: { read: Read; refund?: RefundCheck }) {
+  const back = read.kind === "read" ? refundOf(read.status, refund) : "none";
+  const key = read.kind !== "read" || refund === "loading" || refund === "failed" ? "unknown" : back === "all" || back === "part" ? "refunded" : read.status.state;
   const word =
-    read.kind === "read" ? businessWord(read.status) : read.kind === "loading" ? "Checking..." : "Couldn't check";
+    read.kind === "read" ? businessWord(read.status, refund) : read.kind === "loading" ? "Checking..." : "Couldn't check";
   return (
     <span className="status">
       <svg className="status-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -61,6 +64,8 @@ function State({ read }: { read: Read }) {
 export default function InvoicesView() {
   const [list, setList] = useState<SavedInvoice[]>([]);
   const [reads, setReads] = useState<Record<string, Read>>({});
+  // Only for invoices that were collected: until then nothing can go back.
+  const [refunds, setRefunds] = useState<Record<string, RefundCheck>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
@@ -79,10 +84,25 @@ export default function InvoicesView() {
     setReads((r) => ({ ...r, [entry.address]: { kind: "loading" } }));
     try {
       const status = await readStatus(server, entry.invoice, TESTNET_FACTORY, NETWORK_PASSPHRASE);
+      const collected = wasCollected(status);
+      if (collected) setRefunds((r) => ({ ...r, [entry.address]: "loading" }));
       setReads((r) => ({ ...r, [entry.address]: { kind: "read", status } }));
+      if (collected) {
+        const back = await refundsOf(entry.invoice, status);
+        setRefunds((r) => ({ ...r, [entry.address]: back }));
+      }
     } catch {
       setReads((r) => ({ ...r, [entry.address]: { kind: "failed" } }));
     }
+  }
+
+  /** Sent just now from this page: the network may take a moment to list it. */
+  function sentBack(address: string, sent: RefundSeen) {
+    setRefunds((r) => {
+      const before = r[address];
+      const list = Array.isArray(before) ? before : [];
+      return { ...r, [address]: [...list.filter((x) => x.tx !== sent.tx), sent] };
+    });
   }
 
   useEffect(() => {
@@ -125,14 +145,14 @@ export default function InvoicesView() {
   }
 
   const listed = list.length > 0 ? list : example ? [example] : [];
-  const reading = listed.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading");
+  const reading = listed.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading" || refunds[s.address] === "loading");
 
   async function saveList() {
     const { makeXlsx } = await import("@/lib/xlsx");
     const rows = listed.map((s) => {
       const r = reads[s.address];
       const code = tokenByContract(s.invoice.token)?.code ?? "?";
-      return listRow(s.invoice, s.address, code, r?.kind === "read" ? r.status : null, payLink(s.invoice, s.address));
+      return listRow(s.invoice, s.address, code, r?.kind === "read" ? r.status : null, payLink(s.invoice, s.address), refunds[s.address]);
     });
     const file = new Blob([makeXlsx("Invoices", LIST_COLUMNS, rows)], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -144,7 +164,7 @@ export default function InvoicesView() {
 
   return (
     <>
-      {list.length > 0 && <Totals list={list} reads={reads} />}
+      {list.length > 0 && <Totals list={list} reads={reads} refunds={refunds} />}
       {list.length === 0 ? (
         <div className="empty-wall">
           <Memo mood="sleeps" size={120} />
@@ -179,7 +199,7 @@ export default function InvoicesView() {
                     />
                     <span className="wall-name">Invoice {s.invoice.number}</span>
                     <span className="hint">{s.invoice.to}</span>
-                    <State read={r} />
+                    <State read={r} refund={refunds[s.address]} />
                     {r.kind === "read" && (
                       <>
                         <PaidBar received={r.status.received} amount={r.status.amount} />
@@ -195,10 +215,11 @@ export default function InvoicesView() {
               );
             })}
           </ul>
+          {Object.keys(refunds).length > 0 && <p className="hint">{REFUND_LIMIT}</p>}
         </section>
       )}
 
-      {list.length === 0 && example && <Totals list={listed} reads={reads} isExample />}
+      {list.length === 0 && example && <Totals list={listed} reads={reads} refunds={refunds} isExample />}
 
       {listed.length > 0 && (
         <div className="save-list">
@@ -216,6 +237,8 @@ export default function InvoicesView() {
             entry={picked}
             isExample={picked === example}
             read={reads[picked.address] ?? { kind: "loading" }}
+            refund={refunds[picked.address]}
+            onSentBack={(sent) => sentBack(picked.address, sent)}
             onRefresh={() => void readOne(picked)}
           />
         )}
@@ -251,12 +274,23 @@ export default function InvoicesView() {
 }
 
 /** What the invoices add up to, one line of boxes per currency. Dashes until every invoice was checked. */
-function Totals({ list, reads, isExample = false }: { list: SavedInvoice[]; reads: Record<string, Read>; isExample?: boolean }) {
-  const checking = list.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading");
+function Totals({
+  list,
+  reads,
+  refunds,
+  isExample = false,
+}: {
+  list: SavedInvoice[];
+  reads: Record<string, Read>;
+  refunds: Record<string, RefundCheck>;
+  isExample?: boolean;
+}) {
+  const checking = list.some((s) => (reads[s.address] ?? { kind: "loading" }).kind === "loading" || refunds[s.address] === "loading");
+  const refundsUnread = list.filter((s) => refunds[s.address] === "failed").length;
   const { currencies, unread } = totals(
     list.map((s) => {
       const r = reads[s.address];
-      return { code: tokenByContract(s.invoice.token)?.code ?? "?", status: r?.kind === "read" ? r.status : null };
+      return { code: tokenByContract(s.invoice.token)?.code ?? "?", status: r?.kind === "read" ? r.status : null, refund: refunds[s.address] };
     }),
   );
   return (
@@ -278,8 +312,21 @@ function Totals({ list, reads, isExample = false }: { list: SavedInvoice[]; read
             <dt>Still missing</dt>
             <dd>{t ? `${units(t.missing)} ${t.code}` : "—"}</dd>
           </div>
+          {t?.refunded !== undefined && (
+            <div>
+              <dt>Refunded</dt>
+              <dd>
+                {units(t.refunded)} {t.code}
+              </dd>
+            </div>
+          )}
         </dl>
       ))}
+      {!checking && refundsUnread > 0 && (
+        <p className="net-note net-warn">
+          We couldn&apos;t check for refunds on {refundsUnread === 1 ? "1 invoice" : `${refundsUnread} invoices`}.
+        </p>
+      )}
       {!checking && unread > 0 && (
         <p className="net-note net-warn">
           We couldn&apos;t read {unread === 1 ? "1 invoice" : `${unread} invoices`} from the network, so these totals
@@ -293,12 +340,16 @@ function Totals({ list, reads, isExample = false }: { list: SavedInvoice[]; read
 export function Detail({
   entry,
   read,
+  refund,
   onRefresh,
+  onSentBack,
   isExample = false,
 }: {
   entry: SavedInvoice;
   read: Read;
+  refund?: RefundCheck;
   onRefresh: () => void;
+  onSentBack: (sent: RefundSeen) => void;
   /** The README's testnet example: shown, never saved, and no Collect button. */
   isExample?: boolean;
 }) {
@@ -308,6 +359,7 @@ export function Detail({
   const [parts, setParts] = useState<bigint[] | "loading" | "gone">("loading");
   const [phase, setPhase] = useState<"idle" | "prepare" | "sign" | "send">("idle");
   const [hash, setHash] = useState<string | null>(null);
+  const [refunding, setRefunding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // The split per payment only shows while RPC keeps the history (about 7 days).
@@ -366,6 +418,9 @@ export function Detail({
 
   const s = read.kind === "read" ? read.status : null;
   const toCollect = s ? BigInt(s.toCollect) : 0n;
+  const wentBack = Array.isArray(refund) ? refund : [];
+  const back = s ? refundOf(s, refund) : "none";
+  const refunded = back === "all" || back === "part";
 
   return (
     <div className="panel wall-detail">
@@ -376,7 +431,7 @@ export function Detail({
         </p>
       )}
       <h3>Invoice {invoice.number}</h3>
-      <State read={read} />
+      <State read={read} refund={refund} />
       {read.kind === "failed" && (
         <div className="net-note net-warn">
           <p>We couldn&apos;t read this invoice from the network. It is not shown as unpaid.</p>
@@ -408,6 +463,14 @@ export function Detail({
           <dt>Ready to collect</dt>
           <dd>{s ? `${units(toCollect)} ${code}` : "—"}</dd>
         </div>
+        {wentBack.length > 0 && (
+          <div>
+            <dt>Sent back</dt>
+            <dd>
+              {units(sumRefunds(wentBack))} {code}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Due</dt>
           <dd>
@@ -416,7 +479,27 @@ export function Detail({
           </dd>
         </div>
       </dl>
-      {s && <PaidBar received={s.received} amount={s.amount} />}
+      {s && !refunded && <PaidBar received={s.received} amount={s.amount} />}
+      {refunded && (
+        <div className="net-note net-warn">
+          <p>{back === "all" ? "You sent back everything this invoice received." : "You sent back part of what this invoice received."} The receipt says so too.</p>
+          <p>
+            {wentBack.map((r, i) => (
+              <a key={r.tx} href={explorerTxUrl(r.tx)} target="_blank" rel="noreferrer">
+                {i > 0 && " "}See the refund of {units(r.amount)} {code}
+              </a>
+            ))}
+          </p>
+        </div>
+      )}
+      {refund === "failed" && (
+        <div className="net-note net-warn">
+          <p>We couldn&apos;t check whether any of it was refunded.</p>
+          <button type="button" className="btn-white" onClick={onRefresh}>
+            Check again
+          </button>
+        </div>
+      )}
 
       {invoice.parts.length === 2 && s && BigInt(s.received) > 0n && (
         <p className="hint">
@@ -501,8 +584,8 @@ export function Detail({
         </>
       )}
 
-      {!isExample && s && BigInt(s.extra) > 0n && toCollect <= 0n && (
-        <SendBackBox key={s.received} invoice={invoice} contractId={s.contractId} />
+      {!isExample && s && BigInt(s.extra) > 0n && toCollect <= 0n && !refunded && (
+        <SendBackBox key={`extra-${s.received}`} invoice={invoice} contractId={s.contractId} onSent={onSentBack} />
       )}
 
       {s && BigInt(s.received) > 0n && (
@@ -513,7 +596,18 @@ export function Detail({
         </p>
       )}
 
-      {!isExample && s && BigInt(s.missing) > 0n && (
+      {!isExample && s && BigInt(s.received) > 0n && back !== "all" && (
+        <details className="details" onToggle={(e) => setRefunding(e.currentTarget.open)}>
+          <summary>Refund this invoice</summary>
+          {!refunding ? null : toCollect > 0n ? (
+            <p>Collect it first. The money is still on the invoice, and a refund goes out of your own account.</p>
+          ) : (
+            <SendBackBox key={`all-${s.received}-${wentBack.length}`} invoice={invoice} contractId={s.contractId} onSent={onSentBack} whole />
+          )}
+        </details>
+      )}
+
+      {!isExample && s && BigInt(s.missing) > 0n && !refunded && (
         <div className="send-again">
           <h4>Send it to {invoice.to}</h4>
           <SendLink title={shareTitle(invoice)} text={shareText(invoice, code)} link={payLink(invoice, entry.address)} />

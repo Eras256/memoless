@@ -12,7 +12,20 @@ export type NetworkRead =
       received: bigint;
       /** Paid per payment (deposit, balance), when RPC still has the history (about 7 days). */
       partsPaid: bigint[] | null;
+      /** What the business sent back, as far as the network still shows it (about 7 days). */
+      refunded?: bigint;
     };
+
+/** What a refund did to an invoice. Sending back only what was overpaid leaves it paid in full. */
+export type RefundState = "none" | "extra" | "part" | "all";
+
+export function refundState(amount: bigint, received: bigint, refunded: bigint): RefundState {
+  if (refunded <= 0n) return "none";
+  if (refunded >= received) return "all";
+  return refunded <= received - amount ? "extra" : "part";
+}
+
+export const REFUND_LIMIT = "We can only see refunds from about the last 7 days.";
 
 export interface PayPlan {
   /** Every pay button is off. */
@@ -40,7 +53,21 @@ export function payPlan(parts: bigint[], read: NetworkRead, code: string): PayPl
       note: { tone: "warn", text: "We couldn't check whether this invoice was already paid. Paying stays off until we can. Try again." },
     };
   }
-  const { amount, received } = read;
+  const { amount } = read;
+  const back = read.refunded ?? 0n;
+  const refund = refundState(amount, read.received, back);
+  if (refund === "all" || refund === "part") {
+    return {
+      allOff: true,
+      partDone: none,
+      note: {
+        tone: "stop",
+        text: `${refund === "all" ? "The" : `${units(back)} of the`} ${units(read.received)} ${code} paid went back to the customer. If you still owe this business, ask for a new invoice.`,
+      },
+    };
+  }
+  // What was overpaid and went back no longer counts.
+  const received = read.received - back;
   if (received <= 0n) return { allOff: false, partDone: none, note: null };
   if (received >= amount) {
     return {
@@ -87,6 +114,25 @@ export function codeFrom(text: string): string {
   const at = t.indexOf("#i=");
   if (at >= 0) return t.slice(at + 3);
   return t.startsWith("i=") ? t.slice(2) : t;
+}
+
+/** What Horizon says about an account, only the fields used here. */
+export interface HorizonAccount {
+  subentry_count: number;
+  num_sponsoring?: number;
+  num_sponsored?: number;
+  balances: { asset_type: string; asset_code?: string; asset_issuer?: string; balance: string; selling_liabilities?: string }[];
+}
+
+const smallest = (v = "0") => BigInt(v.replace(".", ""));
+
+/** What the account can send of a token now. XLM keeps the network's reserve, and a little for the fee. `asset` is null for XLM. */
+export function spendable(account: HorizonAccount, asset: { code: string; issuer: string } | null): bigint {
+  const b = account.balances.find((x) => (asset ? x.asset_code === asset.code && x.asset_issuer === asset.issuer : x.asset_type === "native"));
+  if (!b) return 0n;
+  const reserve = asset ? 0n : BigInt(2 + account.subentry_count + (account.num_sponsoring ?? 0) - (account.num_sponsored ?? 0)) * 5_000_000n + 100_000n;
+  const left = smallest(b.balance) - smallest(b.selling_liabilities) - reserve;
+  return left > 0n ? left : 0n;
 }
 
 /** Links checked at once on /pay. */

@@ -98,12 +98,16 @@ export interface Return {
   memo: string | null;
 }
 
-/** Transfers of the token straight from one account to the other, up to (not including) endLedger. */
-export async function readReturns(server: rpc.Server, token: string, from: string, to: string, startLedger: number, endLedger: number): Promise<Return[]> {
-  const filters: EventFilter[] = [{ type: 'contract', contractIds: [token], topics: [[isTransfer, topicOf(from), topicOf(to), '**']] }];
+export interface Refund extends Return {
+  to: string;
+}
+
+/** Transfers of the token straight from one account to the other, or to anyone when `to` is null, up to (not including) endLedger. */
+export async function readReturns(server: rpc.Server, token: string, from: string, to: string | null, startLedger: number, endLedger: number): Promise<Refund[]> {
+  const filters: EventFilter[] = [{ type: 'contract', contractIds: [token], topics: [[isTransfer, topicOf(from), to === null ? '*' : topicOf(to), '**']] }];
   return (await allEvents(server, filters, startLedger, endLedger)).map((e) => {
     const { label, ...transfer } = transferOf(e);
-    return { ...transfer, memo: typeof label === 'string' ? label : null };
+    return { ...transfer, to: to ?? String(scValToNative(e.topic[2]!)), memo: typeof label === 'string' ? label : null };
   });
 }
 
