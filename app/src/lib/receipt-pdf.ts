@@ -60,8 +60,10 @@ export async function receiptPdf(r: Receipt, link: string): Promise<Blob> {
   put(doc, "Practice money with no value (Stellar testnet)", M + 60, 78, 300, { size: 10, bold: true });
 
   // What arrived.
-  put(doc, r.received, M, 152, W - 2 * M, { size: 30, bold: true });
-  let y = put(doc, r.summary, M, 176, W - 2 * M, { size: 12, bold: true }) + 10;
+  const below = put(doc, r.headline, M, 152, W - 2 * M, { size: 30, bold: true });
+  let y = put(doc, r.summary, M, below - 16.5, W - 2 * M, { size: 12, bold: true });
+  if (r.refundNote) y = put(doc, r.refundNote, M, y, W - 2 * M, { size: 9.5 });
+  y += 10;
 
   for (const row of r.rows) {
     doc.setDrawColor("#cccccc").setLineWidth(0.75).line(M, y - 12, W - M, y - 12);
@@ -69,13 +71,21 @@ export async function receiptPdf(r: Receipt, link: string): Promise<Blob> {
     y = put(doc, row.value, M + 140, y + 2, W - 2 * M - 140, { size: row.mono ? 9 : 10.5, mono: row.mono }) + 8;
   }
 
-  y = put(doc, "Payments received", M, y + 16, 300, { size: 13, bold: true }) + 2;
-  for (const p of r.payments) {
-    put(doc, p.text, M, y, W - 2 * M, { size: 9.5 });
-    doc.setFont("courier", "normal").setFontSize(8).setTextColor("#2b4bff");
-    doc.textWithLink(p.tx, M, y + 11, { url: explorerTxUrl(p.tx) });
-    y += 27;
-  }
+  const list = (title: string, items: Receipt["payments"]) => {
+    y = put(doc, title, M, y + 16, 300, { size: 13, bold: true }) + 2;
+    for (const p of items) {
+      if (y + 40 > H) {
+        doc.addPage();
+        y = M;
+      }
+      put(doc, p.text, M, y, W - 2 * M, { size: 9.5 });
+      doc.setFont("courier", "normal").setFontSize(8).setTextColor("#2b4bff");
+      doc.textWithLink(p.tx, M, y + 11, { url: explorerTxUrl(p.tx) });
+      y += 27;
+    }
+  };
+  if (r.refunds.length > 0) list("Sent back", r.refunds);
+  list("Payments received", r.payments);
   if (r.note) y = put(doc, r.note, M, y, W - 2 * M, { size: 9.5 });
 
   // How to check it. A PDF can be edited too, so the page that reads the network is what counts.

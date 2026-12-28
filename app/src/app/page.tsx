@@ -74,7 +74,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ),
   },
-  { q: "What if they pay too much?", a: "After you collect, your dashboard shows who sent the extra and how much it was. You send it back with a normal payment that you sign. If it can't tell who paid, it says so." },
+  {
+    q: "Can I give the money back?",
+    a: "Yes. After you collect, your dashboard can send back the whole payment, or only what they paid on top. It's a normal payment that you sign, and the receipt then says \u201cRefunded\u201d. If it can't tell who paid, it says so and you do it by hand.",
+  },
   {
     q: "How does it work underneath?",
     a: (

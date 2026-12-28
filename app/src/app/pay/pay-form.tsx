@@ -7,6 +7,7 @@ import { answerOf, websiteToAsk } from "@memoless/answer.ts";
 import { checkInvoice, type Check } from "@memoless/check.ts";
 import { units } from "@memoless/format.ts";
 import { decodeLink, type InvoiceLink } from "@memoless/link.ts";
+import { readRefunds } from "@memoless/send-back.ts";
 import { readPaidPerPart, readStatus } from "@memoless/status.ts";
 import { Mailbox } from "@/components/mailbox";
 import SendLink from "@/components/send-link";
@@ -14,7 +15,9 @@ import Memo, { MOOD } from "@/components/memo";
 import { mailboxLabel } from "@/components/status";
 import { StatusMark } from "@/components/try-it";
 import { dashboardLink, knownPayees, receiptLink, rememberPayee, savedInvoices } from "@/lib/saved";
-import { codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, type NetworkRead } from "@/lib/pay-state";
+import { REFUND_LIMIT, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, nextStep, payPlan, refundState, type NetworkRead } from "@/lib/pay-state";
+import { sumRefunds } from "@/lib/papers";
+import { wasCollected } from "@/lib/receipt";
 import { paidText } from "@/lib/share";
 import { NETWORK_PASSPHRASE, RPC_URL, buildPayment, explorerTxUrl, submitSigned } from "@/lib/stellar";
 import { tokenByContract } from "@/lib/tokens";
@@ -161,7 +164,9 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
           partsPaid = null;
         }
       }
-      return { kind: "read", amount: BigInt(status.amount), received, partsPaid };
+      // The contract keeps saying "paid" after a refund, so look for one.
+      const refunded = wasCollected(status) ? sumRefunds(await readRefunds(server, invoice, status.contractId)) : undefined;
+      return { kind: "read", amount: BigInt(status.amount), received, partsPaid, refunded };
     } catch {
       return { kind: "failed" };
     }
@@ -198,15 +203,18 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
   const busy = phase.some((p) => p === "sign" || p === "send");
   const split = invoice.parts.length === 2;
   const allPaid = phase.every((p) => p === "paid");
-  const overpaid = network.kind === "read" && network.received > network.amount;
+  const back = network.kind === "read" ? (network.refunded ?? 0n) : 0n;
+  const refund = network.kind === "read" ? refundState(network.amount, network.received, back) : "none";
+  const refunded = refund === "all" || refund === "part";
+  const overpaid = network.kind === "read" && network.received - back > network.amount;
   // Paid just now, on this page: "already paid" would read like an error next to "You paid".
   const settled = allPaid || (phase.includes("paid") && plan.partDone.every(Boolean));
-  const paidNow = phase.includes("paid");
-  const paidUp = !blocked && !overpaid && (settled || (network.kind === "read" && network.received >= network.amount));
+  const paidNow = phase.includes("paid") && !refunded;
+  const paidUp = !blocked && !refunded && !overpaid && (settled || (network.kind === "read" && network.received >= network.amount));
   const code = token?.code ?? "?";
   const amount = `${units(total(invoice).toString())} ${code}`;
   // The page's own words replace the network note once the customer has paid here.
-  const note = paidUp || (paidNow && !overpaid && network.kind === "read") ? null : plan.note;
+  const note = paidUp || (refunded && !blocked) || (paidNow && !overpaid && network.kind === "read") ? null : plan.note;
   const due = dueDay(invoice.due) + (!paidUp && isOverdue(invoice.due) ? " (overdue)" : "");
 
   const setAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === i ? v : x));
@@ -307,7 +315,14 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         </p>
       </div>
 
-      {paidUp || (paidNow && !blocked) ? (
+      {refunded && !blocked ? (
+        <section className="verdict verdict-stop" aria-labelledby="verdict-title">
+          <p className="verdict-title" id="verdict-title">
+            <VerdictIcon icon="stop" /> This invoice was {refund === "all" ? "" : "partly "}refunded. Don&apos;t pay it again.
+          </p>
+          <p>{plan.note?.text}</p>
+        </section>
+      ) : paidUp || (paidNow && !blocked) ? (
         <section className="verdict verdict-ok" aria-labelledby="verdict-title">
           <div className="verdict-head">
             <p className="verdict-title" id="verdict-title">
@@ -320,7 +335,10 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
             </p>
             <Memo mood="paid" />
           </div>
-          <p className="hint">Read from the network. The address matches, so the invoice wasn&apos;t edited.</p>
+          <p className="hint">
+            Read from the network. The address matches, so the invoice wasn&apos;t edited.
+            {network.kind === "read" && network.refunded !== undefined && ` ${REFUND_LIMIT}`}
+          </p>
         </section>
       ) : (
         <section className={`verdict ${verdict.tone}`} aria-labelledby="verdict-title">
@@ -501,7 +519,7 @@ export function InvoicePay({ link, check }: { link: InvoiceLink; check: Check })
         </div>
       )}
 
-      {paidUp ? null : !token ? (
+      {paidUp || (refunded && !blocked) ? null : !token ? (
         <p className="error">
           This invoice is billed in a token this page can&apos;t pay. Ask the business for USDC or XLM.
         </p>

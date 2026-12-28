@@ -1,6 +1,7 @@
 // The tokens an invoice can be billed in, on testnet. USDC comes first: it's
 // what most people invoice in. Both use 7 decimals.
 import { Asset } from "@stellar/stellar-sdk";
+import { spendable, type HorizonAccount } from "@/lib/pay-state";
 import { NETWORK_PASSPHRASE } from "@/lib/stellar";
 
 /** Circle's testnet USDC issuer. */
@@ -40,6 +41,18 @@ export async function canReceive(account: string, token: Token): Promise<"yes" |
     const body = (await r.json()) as { balances?: { asset_code?: string; asset_issuer?: string }[] };
     const has = body.balances?.some((b) => b.asset_code === token.asset.getCode() && b.asset_issuer === token.asset.getIssuer());
     return has ? "yes" : "no_trustline";
+  } catch {
+    return null;
+  }
+}
+
+/** What a G… account can send of this token now, or null when Horizon can't be reached. */
+export async function canSend(account: string, token: Token): Promise<bigint | null> {
+  try {
+    const r = await fetch(`${HORIZON}/accounts/${account}`);
+    if (!r.ok) return null;
+    const asset = token.asset.isNative() ? null : { code: token.asset.getCode(), issuer: token.asset.getIssuer()! };
+    return spendable((await r.json()) as HorizonAccount, asset);
   } catch {
     return null;
   }

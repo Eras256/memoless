@@ -16,10 +16,11 @@ export function shareText(invoice: Invoice, code: string): string {
   );
 }
 
-/** `received` already has its currency: "100 XLM". */
-export function receiptText(invoice: Invoice, received: string): string {
+/** `received` already has its currency: "100 XLM". `refund` is the receipt's headline when money went back. */
+export function receiptText(invoice: Invoice, received: string, refund: string | null = null): string {
   return (
     `Receipt for invoice ${invoice.number} from ${invoice.from}: ${received} received. ` +
+    (refund ? `${refund}. ` : "") +
     "The link reads it from the network again. Practice money (Stellar testnet)."
   );
 }

@@ -110,7 +110,7 @@ export function paidPerPart(split: Awaited<ReturnType<typeof readParts>>, receiv
 export const WINDOW = 5_000;
 export const AT_ONCE = 4;
 // The oldest ledger RPC keeps moves forward while we read towards it (one every ~5 s).
-const MARGIN = 60;
+export const MARGIN = 60;
 
 /**
  * The payments that add up to what the invoice received, oldest first, or null
