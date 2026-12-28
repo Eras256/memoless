@@ -4,7 +4,7 @@
 
 If someone edits your invoice, your customer's page says "Don't pay". **The address is the invoice:** the money can only go to the account on it.
 
-[Try it](https://eras256.github.io/memoless/) · [Video, 70 seconds](https://eras256.github.io/memoless/demo.mp4) · [For judges](JUDGES.md) · [Our mainnet invoices, read live](https://eras256.github.io/memoless/mainnet/) · [Every transaction](docs/evidence.md)
+[Try it](https://eras256.github.io/memoless/) · [Video, 70 seconds](https://eras256.github.io/memoless/demo.mp4) · [For judges](JUDGES.md) · [How it differs](#how-it-differs-from-other-ways-to-be-paid) · [Our mainnet invoices, read live](https://eras256.github.io/memoless/mainnet/) · [Every transaction](docs/evidence.md)
 
 ![The home page: an invoice with its account changed, and the answer "Don't pay. This invoice was edited after it was made."](docs/img/home.png)
 
@@ -70,7 +70,39 @@ flowchart TB
 3. **They pay with a normal token transfer.** The invoice's contract doesn't need to exist yet.
 4. **Anyone sends the `collect`.** It creates the contract if needed and moves the money, which can only go to the account in the invoice.
 
-There is no server of ours in it. The business can also check up to 20 invoices at once, refund one, and get paid early by someone it knows (testnet only). [All the details](docs/how-it-works.md).
+There is no server of ours in it. [All the details](docs/how-it-works.md).
+
+## How it differs from other ways to be paid
+
+**What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. On a first payment the page asks the website written on the invoice, and if it lists other accounts, the pay buttons stay off.
+
+| | **Memoless** | An account written in an email | A numbered address per invoice | Paying by calling a contract |
+| --- | --- | --- | --- | --- |
+| **Someone edits the invoice** | The page says "Don't pay" | Nothing shows it | The number alone doesn't show it | Depends on the contract |
+| **A thief writes a new one** | The page asks the business's website, or says to call | Nothing shows it | The number alone doesn't show it | Depends on the contract |
+| **To start, the business** | Only writes the invoice | Has an account | Has an account or a contract | Works through a contract |
+| **The customer pays with** | A normal transfer | A normal transfer | A normal transfer | A call to the contract |
+| **How you know which invoice was paid** | The money is at its own address | A memo, or asking | Someone reads the number | The contract writes it down |
+
+**Not new:** an address that comes from the payment's own terms, paid before its contract exists, and a warning for an edited invoice. Other teams in this event work on close ideas, and each does something better than we do: [TieOut](https://github.com/Automationbot24x7/tieout), [Kite](https://github.com/Kite-01/stellar-contracts), [Sendrun](https://github.com/enzoblain/Sendrun), [Waxbill](https://github.com/oopsitsfay/waxbill), [Inlet](https://github.com/nurettebayosa/inlet), [Drawee](https://github.com/Yeypayeyy/Drawee) and [Lockbox](https://github.com/linoxbt/Lockbox). [What each one does well](docs/comparison.md).
+
+## Everything it does
+
+On testnet, unless it says otherwise:
+
+| | See it |
+| --- | --- |
+| Make an invoice, in one payment or a deposit and a balance. No transaction | [Invoice](https://eras256.github.io/memoless/invoice/) |
+| Say "Don't pay" if the invoice was edited | [Step 1](#for-judges-60-seconds) |
+| Ask the business's website whose account it is | [Step 3](#for-judges-60-seconds) |
+| Check up to 20 invoices at once, or an account with no invoice | [Pay](https://eras256.github.io/memoless/pay/) |
+| Pay with a normal transfer, in XLM or USDC, before the contract exists. Also in our own test on mainnet | [Transactions](docs/evidence.md) |
+| Let anyone collect, always to the account on the invoice. Also in our own test on mainnet | [Transactions](docs/evidence.md) |
+| Give the customer a receipt, with a PDF | [How it works](docs/how-it-works.md#what-the-business-gets) |
+| Show the business what is paid, collected and overdue, with an Excel list | [Dashboard](https://eras256.github.io/memoless/dashboard/) |
+| Refund the whole payment, or only what was overpaid | [10 XLM refunded](https://stellar.expert/explorer/testnet/tx/d72dc511c933334afaf58b17cb910f51d5881b4929a0a3873ac2ab07beea7392) |
+| Get paid early by someone the business knows, on testnet only | [9.5 to them, 0.5 to the business](https://stellar.expert/explorer/testnet/tx/7a754afae0474843ba42598a87557595c4ee09e1eee8389914370510397fb1d0) |
+| Check an invoice without our code | [The format](spec/README.md) and a checker in Python |
 
 ## Contracts and proof
 
@@ -99,12 +131,6 @@ There is no server of ours in it. The business can also check up to 20 invoices 
 `W…` addresses alone don't make this different: other projects use them too. What we add is that the address they number comes from the invoice.
 
 Built with `@stellar/stellar-sdk` 17.5.0, stellar-cli 30.0.1, Next.js 16.5.1 and Stellar Wallets Kit 2.8.0.
-
-## What is new, and what isn't
-
-**What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. On a first payment the page asks the website written on the invoice, and if it lists other accounts, the pay buttons stay off.
-
-**Not new:** an address that comes from the payment's own terms, paid before its contract exists. [Kite](https://github.com/Kite-01/stellar-contracts), [TieOut](https://github.com/Automationbot24x7/tieout) and [Sendrun](https://github.com/enzoblain/Sendrun), also in this event, do it on Stellar too. [Waxbill](https://github.com/oopsitsfay/waxbill) warns about an edited invoice, and [Drawee](https://github.com/Yeypayeyy/Drawee) checks who is behind an address. [How each one differs, and where it is stronger](docs/comparison.md).
 
 ## How to run
 

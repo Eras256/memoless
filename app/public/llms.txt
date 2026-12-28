@@ -47,7 +47,14 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - What we add: on a first payment, the customer's page asks the website written on the invoice whether the account is theirs, because a thief can write a perfect invoice of their own. Before that, the page works the address out again from the invoice's own terms (account, token, amount, date, website, text), with nobody in the middle. The contracts have no owner, admin or operator.
 - From Stellar we use: W... addresses, new in Protocol 30 (CAP-84), to number each payment of an invoice; contract addresses known before the contract exists; the token contracts of testnet XLM and USDC; and stellar.toml (SEP-1).
 - The format is open: [how to work out the address](https://github.com/Eras256/memoless/blob/main/spec/README.md), examples to check against, and a second implementation in Python with no libraries. It is a draft of ours, not a Stellar standard, and no wallet uses it yet.
-- Not new: an address that comes from the payment's own terms and is paid before its contract exists (Kite, TieOut and Sendrun, also in this event, do it on Stellar too), a warning for an edited invoice (Waxbill), a check of who is behind an address (Drawee), one W... address per invoice (Protocol 30, CAP-84), and escrow. [How each one differs](https://github.com/Eras256/memoless/blob/main/docs/comparison.md).
+- Not new: an address that comes from the payment's own terms and is paid before its contract exists, a warning for an edited invoice, a check of who is behind an address, one W... address per invoice (Protocol 30, CAP-84), and escrow. Other teams in this event work on close ideas, and each does something better than we do. [Who they are and what each does well](https://github.com/Eras256/memoless/blob/main/docs/comparison.md).
+
+## How it differs from other ways to be paid
+
+- An account written in an email: nothing shows that someone changed it. Here the address comes from the invoice, so an edited invoice stops matching and the page says "Don't pay".
+- A numbered address per invoice (a memo, or a W... address): it says which invoice was paid, but the number alone doesn't show that the invoice was edited. Here the address does.
+- Paying by calling a contract (escrow, or a contract that takes invoices): the payment goes through that contract, and the customer has to call it. Here the business only writes the invoice and the customer makes a normal transfer.
+- In all of them, a thief can write a new invoice of their own. On a first payment, Memoless asks the website written on the invoice whose account it is. With no website, it says to call.
 
 ## What the business gets
 
