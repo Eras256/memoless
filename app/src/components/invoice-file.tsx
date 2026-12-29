@@ -36,7 +36,8 @@ export default function InvoiceFile({ disabled, onRead }: Props) {
     <div className="try-box">
       <p>
         <strong>Already in your invoicing system?</strong> Open the XML it exports and the form fills itself in. We read
-        CFDI 4.0 (Mexico) and UBL, the format of Peppol. The file stays in this browser.
+        CFDI 4.0 (Mexico) and UBL, the format of Peppol. The file stays in this browser. The names and what it&apos;s for
+        go inside the link you send: anyone who has it can read them.
       </p>
       <div className="actions">
         <label className="btn btn-white file-button">
