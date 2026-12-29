@@ -94,8 +94,10 @@ The 16 transactions of that day cost 0.67 XLM in fees, all together.
 - **No check can lock money.** Odd terms (a negative amount, a past date) still collect, and a payment in the wrong token does too.
 - **The total lives on the ledger** (`received`), so it doesn't depend on RPC's event history. Only the split between deposit and balance does (about 7 days).
 - **You can check what is running.** Rust is pinned, and CI fails if this code doesn't build to the same bytes as the contracts on testnet (`contracts/testnet.sha256`).
+- **Someone else checked it too.** On 28 December 2026, [Soroban Verifier](https://sv.blocksmith.co), a service by 57Blocks, rebuilt the four contracts from commit [`056f9b7`](https://github.com/Eras256/memoless/tree/056f9b712b981bb24ca81aec495cf57a1844e6c1) and got the same bytes: [invoice](https://sv.blocksmith.co/verify/jobs/dcdbf15d-1eb4-4ae8-8f59-856158e608d0), [factory](https://sv.blocksmith.co/verify/jobs/ab114b1d-d1e6-4c3f-a44b-8c2329a28613), [early payment](https://sv.blocksmith.co/verify/jobs/10aebd09-f47f-470b-b530-ed1e4d3dc17b) and [customer's account](https://sv.blocksmith.co/verify/jobs/7d78ae4e-83ab-4059-9eae-e7d07199f77c). The invoice and the factory on mainnet are those bytes too. It only compares bytes, so it isn't an audit. Its pages say "Source not public" because we didn't ask it to keep a copy. What it built is this repo, and the first command below gives the SHA-256 it shows.
 
 ```bash
+curl -sL https://github.com/Eras256/memoless/archive/056f9b712b981bb24ca81aec495cf57a1844e6c1.tar.gz | sha256sum   # e796073d…
 stellar contract build                    # stellar-cli 30+
 sha256sum -c contracts/testnet.sha256
 cargo test                                # after the build: the factory tests load the invoice wasm

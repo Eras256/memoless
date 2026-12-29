@@ -133,6 +133,7 @@ On testnet, unless it says otherwise:
 | The thief sends the real collect | [The studio gets the 50 XLM](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
 | The customer signs a fake invoice | [Their account refuses it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), and still [pays the real ones](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151) |
 | Our first invoice on mainnet, 1 XLM | [Paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) |
+| Someone else rebuilt our four contracts | [Soroban Verifier](docs/evidence.md#contracts), a service by 57Blocks, got the same bytes that run on testnet |
 | Tests | 145 tests: 42 for the contracts, 51 for the checks, 40 for the pages' code and 12 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
 
 [Every transaction](docs/evidence.md). No contract has an admin or an upgrade. Only the customer's own account has an owner: the customer. CI checks that this code builds to the same bytes that run on testnet.

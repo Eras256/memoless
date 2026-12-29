@@ -96,6 +96,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - [contracts/advance](https://github.com/Eras256/memoless/blob/main/contracts/advance/src/lib.rs): shares out the money of an invoice that was paid early. [src/advance.ts](https://github.com/Eras256/memoless/blob/main/src/advance.ts) checks it before anyone pays.
 - [app/src/lib/mainnet.ts](https://github.com/Eras256/memoless/blob/main/app/src/lib/mainnet.ts): the mainnet invoices the page reads, checked against the spec by a test.
 - [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml): runs the tests, opens the built pages in Chrome, and checks that this code builds to the same bytes as the contracts on testnet.
+- [Rebuilt by someone else](https://github.com/Eras256/memoless/blob/main/docs/evidence.md#contracts): on 28 Dec 2026, Soroban Verifier, a service by 57Blocks, rebuilt the four contracts from this repo and got the same bytes. That isn't an audit.
 - [JUDGES.md](https://github.com/Eras256/memoless/blob/main/JUDGES.md): each claim next to its proof.
 - [AGENTS.md](https://github.com/Eras256/memoless/blob/main/AGENTS.md): how to install, run and test.
 
