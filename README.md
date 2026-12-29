@@ -1,6 +1,6 @@
 # Memoless
 
-[![ci](https://github.com/Eras256/memoless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eras256/memoless/actions/workflows/ci.yml)
+[![ci](https://github.com/Eras256/memoless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eras256/memoless/actions/workflows/ci.yml) [![dependency security](https://github.com/Eras256/memoless/actions/workflows/dependencies.yml/badge.svg?branch=main)](https://github.com/Eras256/memoless/actions/workflows/dependencies.yml)
 
 If someone edits your invoice, your customer's page says "Don't pay". **The address is the invoice:** the money can only go to the account on it.
 
@@ -205,7 +205,7 @@ CI runs [that file](examples/check-before-paying.mjs). When the answer is `stop`
 | Studio, customer and thief | Made up. The demo makes their accounts |
 | Paying from a browser wallet | Done by hand with Varial on testnet, 23 Dec 2026. Refunds and being paid early weren't tried with one |
 | Users | None yet |
-| Audit | None. [We reviewed it ourselves](docs/self-review.md) |
+| Audit | None. [We reviewed it ourselves](docs/self-review.md). The "dependency security" badge only looks for known holes in the packages we use |
 
 [The full table, with every transaction](docs/evidence.md#real-or-not).
 

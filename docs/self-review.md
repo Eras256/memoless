@@ -26,6 +26,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 ## Known and left as it is
 
 - The wallet kit brings libraries with known problems. On 24 December we moved those to fixed versions (`overrides` in `app/package.json`): `npm audit` went from 33 open advisories, 13 of them high, to 14, all low. The 14 come from one library, `elliptic`, which has no fixed version yet. We tested our pages with the new versions, not every wallet in the kit.
+- Two Rust packages have open notices: `crypto-bigint` 0.5.5 ([RUSTSEC-2026-0387](https://rustsec.org/advisories/RUSTSEC-2026-0387)) and `curve25519-dalek` 4.1.3 ([RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620)). Both are in the simulator our tests run on, and Stellar's newest SDK (30.1.0) still brings them. Neither is in the contracts, and [CI checks it](../.github/workflows/dependencies.yml).
 - The age of an account is read from one public server, Horizon. If it lies or fails, the page shows a wrong hint or none; it never decides whether you can pay.
 - The website on an invoice is written by whoever made it. A lookalike website that lists the thief's account gets a question, "did you already know it?", not a "Don't pay". A customer who says yes without looking can still be fooled.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
