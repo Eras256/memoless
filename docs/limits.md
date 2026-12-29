@@ -13,6 +13,7 @@
 - **Being paid early is for people who already know each other.** Memoless has no list of invoices, introduces nobody, holds none of that money, charges nothing and suggests no price. It is on testnet only, and nobody outside our team has reviewed that contract. If the customer never pays, or pays the business some other way, whoever paid early loses their money.
 - **It has to be chosen when the invoice is made,** and for one person only. A tiny payment by a stranger to the invoice's address, before that person pays, blocks the early payment, and the business has to make another invoice. The dashboard can't send refunds on these invoices, and the receipt can't see them.
 - **It only sees refunds from about the last 7 days.** After that, or if the business paid it back some other way, the receipt can't show the refund. It says so instead of saying there was none.
+- **Anyone who has an invoice's link can read it.** The names and what it's for travel inside the link.
 - **Collecting makes the account and amount public,** like any transfer. Each invoice has its own contract, so one customer's address doesn't lead to another's.
 - **A receipt shows what arrived, not who sent it.** It doesn't prove who made the invoice either, and it isn't a tax invoice. Each payment is listed only while the network keeps its history (about 7 days); the total stays.
 - **It opens the file of an invoicing system, and doesn't connect to one.** It reads a CFDI 4.0 or a UBL invoice to fill in the form. It doesn't check that file's seal, and nothing goes back to that system.
