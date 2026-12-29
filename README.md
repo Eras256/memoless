@@ -30,6 +30,8 @@ Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 
 | --- | --- | --- |
 | ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "Don't pay. This account isn't one of those on eras256.github.io."](docs/img/website-lists-another.png) | ![The page lists what happened: the account paid two real invoices, refused the fake one the customer had signed, and refused the thief who stole the key](docs/img/account-refuses.png) |
 
+**To check our proof all at once,** `npm install && npm run verify` looks up the 81 transactions and 6 contracts this repo cites. No keys, about 10 seconds.
+
 **[`JUDGES.md`](JUDGES.md)** goes by what you score, with each claim next to its proof.
 
 ## Who it is for
@@ -37,6 +39,8 @@ Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 
 **Who sends the invoice:** freelancers and small studios that bill by email or chat and get paid in digital dollars by customers in other countries.
 
 **They don't type it twice:** the form opens the XML their invoicing system already exports, a CFDI 4.0 in Mexico or a UBL invoice in Europe. Between VAT-registered companies in Belgium that format [is mandatory since 1 January 2026](https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing%2Bin%2BBelgium).
+
+**Where we'd start:** Mexico, where we live. Businesses there [have to issue their invoices as digital files](https://www.diputados.gob.mx/LeyesBiblio/pdf/CFF.pdf) (Código Fiscal, article 29), so the XML that fills in our form already exists.
 
 **Who pays it:** companies with several suppliers. The person who pays checks up to 20 links at once. On testnet, the company can also approve each supplier once, and its account then pays only their invoices, whoever holds the key that day.
 
@@ -77,6 +81,8 @@ flowchart TB
 4. **Anyone sends the `collect`.** It creates the contract if needed and moves the money, which can only go to the account in the invoice.
 
 There is no server of ours in it. [All the details](docs/how-it-works.md).
+
+**What it costs:** we charge nothing. On mainnet, [paying our first invoice](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) cost 0.04 XLM in network fees and [collecting it](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) 0.07. Together that was a little over one US cent, at the price of 28 December 2026.
 
 ## How it differs from other ways to be paid
 
@@ -127,7 +133,8 @@ On testnet, unless it says otherwise:
 | The thief sends the real collect | [The studio gets the 50 XLM](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
 | The customer signs a fake invoice | [Their account refuses it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), and still [pays the real ones](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151) |
 | Our first invoice on mainnet, 1 XLM | [Paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) |
-| Tests | 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and 12 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
+| Someone else rebuilt our four contracts | [Soroban Verifier](docs/evidence.md#contracts), a service by 57Blocks, got the same bytes that run on testnet |
+| Tests | 145 tests: 42 for the contracts, 51 for the checks, 40 for the pages' code and 12 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
 
 [Every transaction](docs/evidence.md). No contract has an admin or an upgrade. Only the customer's own account has an owner: the customer. CI checks that this code builds to the same bytes that run on testnet.
 
@@ -155,7 +162,7 @@ npm install
 npm run demo
 ```
 
-It creates three testnet accounts (a studio, its customer and a thief) and runs the whole story: an invoice paid before its contract exists, three forgeries, a theft attempt and the collection. Every hash goes to `demo-output/run.json`. `npm run demo:guard` runs step 5 the same way. [`AGENTS.md`](AGENTS.md) has the other commands.
+It creates three testnet accounts (a studio, its customer and a thief) and runs the whole story: an invoice paid before its contract exists, three forgeries, a theft attempt and the collection. Every hash goes to `demo-output/run.json`. `npm run demo:guard` runs step 5 the same way, and `npm run verify` looks up every transaction and contract we cite. [`AGENTS.md`](AGENTS.md) has the other commands.
 
 ## Use it in your own app
 
@@ -214,6 +221,7 @@ Both wrote in Spanish and the translation is ours. [Their full answers, what sto
 ## What it doesn't do
 
 - **It can't tell a real website from a lookalike.** It says which website stands behind the account, and asks the customer whether they already knew it.
+- **It can't warn about a copy of this site.** A thief's copy can say that every invoice is fine. Open ours from your own bookmark and paste the link there.
 - **The website check needs the business to publish a file.** Few small businesses do today, so without it a first payment needs a call. The code makes that call short, and it only helps if the customer dials a number they already had.
 - **It only covers payments to the address.** Someone who pays an account copied from an email, without checking it, isn't covered.
 - **The account that refuses fake invoices is a test.** It uses keys the page makes, and no wallet has it yet.
@@ -228,7 +236,7 @@ Both wrote in Spanish and the translation is ours. [Their full answers, what sto
 | Path | What is there |
 | --- | --- |
 | [`JUDGES.md`](JUDGES.md) | By what you score, and each claim with its proof |
-| [`contracts/`](contracts) | The factory, the invoice, the early payment, the account that refuses fake invoices and their shared terms, in Rust, with 41 tests |
+| [`contracts/`](contracts) | The factory, the invoice, the early payment, the account that refuses fake invoices and their shared terms, in Rust, with 42 tests |
 | [`src/`](src) | The address, the check before paying, the website check and reading an invoice's state, in TypeScript |
 | [`app/`](app) | The pages, in Next.js, exported as static files to GitHub Pages |
 | [`spec/`](spec/README.md) | The address format, examples, and a second implementation in Python |

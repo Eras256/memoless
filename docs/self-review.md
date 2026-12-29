@@ -19,6 +19,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 - **Random thefts.** 200 invoices with random terms, each attacked with a changed copy and with the real one: the thief got nothing (`contracts/factory/src/test.rs`).
 - **Damaged links.** 200,000 links with random characters changed: none opened as a different, valid invoice.
 - **A token that lies** about its balance can't lock other money in the invoice. A payee that can't receive a token yet leaves the money waiting. Both are now contract tests.
+- **Money that nobody collects stays.** The network archives a balance that nobody touches, and the next collect brings it back. A test moves the clock a year ahead and collects a paid invoice (28 December, `contracts/factory/src/test.rs`); we didn't wait for a real one.
 - **A collected invoice doesn't go back to unpaid** when the network archives its contract. We read this in the RPC's code; we didn't wait for a real one to be archived.
 - **No secret keys** in the repo's history, searched by pattern.
 

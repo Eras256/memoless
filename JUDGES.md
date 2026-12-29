@@ -1,6 +1,6 @@
 # For judges
 
-Start with [the steps in the README](README.md#for-judges-60-seconds): the first five need no wallet and nothing to install. This page is for checking what we say.
+Start with [the steps in the README](README.md#for-judges-60-seconds): the first five need no wallet and nothing to install. This page is for checking what we say. To check it all at once, `npm install && npm run verify` looks up the 81 transactions and 6 contracts cited here and in the docs, on Stellar's public servers. No keys, about 10 seconds.
 
 - **Site:** https://eras256.github.io/memoless/
 - **Video, 78 seconds:** https://eras256.github.io/memoless/demo.mp4
@@ -15,7 +15,7 @@ Start with [the steps in the README](README.md#for-judges-60-seconds): the first
 | Working product | [Seven steps](README.md#for-judges-60-seconds) in the README, with no wallet. Or [one command](README.md#how-to-run) that pays, attacks and collects on testnet |
 | Innovation | [The address comes from the invoice, and the page asks the business's website whose account it is](README.md#how-it-differs-from-other-ways-to-be-paid). With no website, [20 digits read on a call](docs/how-it-works.md#the-code-for-a-call) say whether it's the same invoice. If the customer is fooled anyway, [their own account refuses the payment](docs/how-it-works.md#if-everyone-was-fooled) (testnet): it approves businesses, not addresses, because every invoice has a new one. Protocol 30 numbers each payment. [The format is written down](spec/README.md) so any wallet can check an invoice. [What isn't new, and what close projects do better](docs/comparison.md) |
 | Market fit | [Who it is for and why now](README.md#who-it-is-for). The form [opens the XML of the invoicing system](docs/how-it-works.md#from-your-invoicing-system) a business already uses, in Mexico and in Europe. We have no users yet: [two people who know us](docs/testers.md#what-testers-told-us) tried it and said what stands in the way |
-| Code quality | 144 tests: 41 for the contracts, 51 for the checks, 40 for the pages' code and [12 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. Another developer [installs it and checks an invoice in one call](README.md#use-it-in-your-own-app). [Our own review](docs/self-review.md) lists what we found |
+| Code quality | 145 tests: 42 for the contracts, 51 for the checks, 40 for the pages' code and [12 that open the built pages in Chrome](app/browser/pages.test.mjs). Two of them attack it at random: [3,000 edits](src/spec.test.ts) and [200 thefts](contracts/factory/src/test.rs). [A second implementation](spec/check.py), in Python with no libraries, has to give the same addresses. CI also compares the code with what runs on testnet. Another developer [installs it and checks an invoice in one call](README.md#use-it-in-your-own-app). [Our own review](docs/self-review.md) lists what we found |
 
 ## What we say, and where to check it
 
@@ -34,15 +34,17 @@ Start with [the steps in the README](README.md#for-judges-60-seconds): the first
 | Anyone can make, pay and collect an invoice with nothing installed | Step 6 in the README. Ours, after the website said yes: 100 testnet XLM [paid](https://stellar.expert/explorer/testnet/tx/9a7e5e1af66d87cfe52647cbcb85bdaa26ceb8b586e6f4d20e72d899cb5aa204) and [collected](https://stellar.expert/explorer/testnet/tx/c4e4df50f8d035ed5bc5d725e8ed188da523b297e9fe4c9594a8303226474d41) |
 | The same contracts work on mainnet | Seven invoices of ours. The first one, 1 XLM: [paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924). [The whole run](docs/evidence.md#seven-invoices-on-mainnet), or [read live](https://eras256.github.io/memoless/mainnet/) |
 | It works with testnet USDC | [10 USDC collected](https://stellar.expert/explorer/testnet/tx/e9935f3d51780f5edc8bc91c92bc282464e106e10779569dae87e73ae160d70f) |
+| Money that nobody collects isn't lost | [A test](contracts/factory/src/test.rs) moves the clock a year ahead, so the payment gets archived, and then collects it |
+| Paying and collecting cost a little over one US cent | The network fees of our first invoice on mainnet: [0.04 XLM](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [0.07 XLM](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924), at the price of 28 December 2026 |
 | Nobody can change where an invoice pays, us included | No owner, no admin and no upgrade in [`contracts/factory`](contracts/factory/src/lib.rs) or [`contracts/invoice`](contracts/invoice/src/lib.rs) |
-| The code here is the code on testnet | Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) builds it and compares it with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
+| The code here is the code on testnet | Soroban Verifier, a service by 57Blocks, rebuilt the four contracts from this repo and got the same bytes: [invoice](https://sv.blocksmith.co/verify/jobs/dcdbf15d-1eb4-4ae8-8f59-856158e608d0), [factory](https://sv.blocksmith.co/verify/jobs/ab114b1d-d1e6-4c3f-a44b-8c2329a28613), [early payment](https://sv.blocksmith.co/verify/jobs/10aebd09-f47f-470b-b530-ed1e4d3dc17b) and [customer's account](https://sv.blocksmith.co/verify/jobs/7d78ae4e-83ab-4059-9eae-e7d07199f77c). Every [CI run](https://github.com/Eras256/memoless/actions/workflows/ci.yml) compares them too, with [`contracts/testnet.sha256`](contracts/testnet.sha256) |
 | This repo started during the event | [First commit](https://github.com/Eras256/memoless/commit/e75cc07), 14 Dec 2026 |
 
 To see the attack again with new accounts, [run the demo](README.md#how-to-run). Every other run is in [the evidence](docs/evidence.md).
 
 ## Questions you may have
 
-**Why not use a new account for each invoice?** Whoever edits the invoice also edits the account, and nothing shows it. Here the address comes from the invoice, so an edited one stops matching.
+**Why not a new account for each invoice, a memo or a claimable balance?** Whoever edits the invoice also edits those, and nothing shows it. Here the address comes from the invoice, so an edited one stops matching.
 
 **How do you know an invoice is real?** We don't. On a first payment the page asks the website written on it, and asks the customer whether they knew that website. With no website, the customer calls the business and types the 20 digits they read. Another invoice has other digits.
 
@@ -52,11 +54,17 @@ To see the attack again with new accounts, [run the demo](README.md#how-to-run).
 
 **What if the customer never opens the link?** Then the page doesn't help. Someone who pays an account copied from an email, without checking it, isn't covered. Only the account above would refuse, and it's a test.
 
+**What if a thief makes a copy of your page?** Then that copy says whatever the thief wants, and our check can't help. Open this site from your own bookmark and paste the link there. On testnet, a customer who pays from the account above is still covered: the network asks the account, not the page.
+
+**What if nobody collects for months?** The money stays at the invoice's address. The network archives what nobody touches, it doesn't delete it, and [the next transaction that needs it brings it back](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival#contract-data-automatic-restoration). [A test](contracts/factory/src/test.rs) does it with the clock a year ahead. We haven't waited for a real one.
+
+**What does it cost?** We charge nothing. The network's fees for paying and collecting our first invoice on mainnet were 0.11 XLM, a little over one US cent.
+
 **What if your site goes down?** The invoice travels in its link, the format is [written down](spec/README.md) with a second checker in Python, and anyone can call `collect` on the factory with the invoice's terms.
 
 **What if testnet is reset while you judge?** A reset erases every contract and payment on testnet, so our testnet links and the demo would stop working. Our seven invoices on [mainnet](https://eras256.github.io/memoless/mainnet/) would still be there. Stellar [announces resets at least two weeks before](https://developers.stellar.org/docs/networks#testnet-and-futurenet-data-reset), and on 28 December 2026 none was announced.
 
-**Who is your first customer?** None yet. [Two people we know](docs/testers.md) tried it and said what stands in the way.
+**Who is your first customer?** None yet. We'd look for the first ones [in Mexico](README.md#who-it-is-for), where we live and invoices are digital files already. [Two people we know](docs/testers.md) tried it and said what stands in the way.
 
 **Is it audited?** No. [We reviewed it ourselves](docs/self-review.md), with Claude Code.
 

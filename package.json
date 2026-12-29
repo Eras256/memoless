@@ -23,7 +23,8 @@
     "lint": "tsc --noEmit",
     "test": "tsc && node --test dist/*.test.js",
     "demo": "tsc && node dist/demo.js",
-    "demo:guard": "tsc && node dist/guard-demo.js"
+    "demo:guard": "tsc && node dist/guard-demo.js",
+    "verify": "tsc && node dist/verify.js"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
