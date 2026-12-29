@@ -1,0 +1,40 @@
+name: dependency security
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+# Known holes in the packages we use. It says nothing about our own code: nobody has audited it.
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Fails on high or critical. The low ones left are explained in docs/self-review.md.
+      - run: npm audit --package-lock-only --audit-level=high
+      - run: npm audit --package-lock-only --audit-level=high
+        working-directory: app
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cargo-audit 0.23.0
+        run: |
+          d=cargo-audit-x86_64-unknown-linux-musl-v0.23.0
+          curl -sSLO "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/$d.tgz"
+          echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  $d.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin" && tar xzf "$d.tgz" -C "$HOME/.local/bin" --strip-components=1 "$d/cargo-audit"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Two notices are left out: both packages are in the simulator our tests run on, and Stellar's newest SDK still brings them.
+      - run: cargo audit --ignore RUSTSEC-2026-0387 --ignore RUSTSEC-2026-0620
+      # Neither is in the contracts. If one ever gets in, this fails.
+      - name: The contracts carry neither of the two
+        run: |
+          rustup toolchain install
+          cargo tree --locked --workspace -e normal,no-proc-macro --target wasm32v1-none --prefix none > tree.txt
+          grep -q '^soroban-sdk ' tree.txt
+          ! grep -E '^(crypto-bigint|curve25519-dalek) ' tree.txt
