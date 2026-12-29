@@ -67,7 +67,7 @@ On 28 Dec 2026 he opened two invoice files in the form: our own sample, in US do
 
 | He asks for | Now |
 | --- | --- |
-| The original amount in pesos next to the same in USDC, with the exchange rate, the subtotal, the VAT and a reference to the original CFDI, to match the books | Not done. The form shows the original amount when it opens the file, but the invoice only carries the one agreed |
+| The original amount in pesos next to the same in USDC, with the exchange rate, the subtotal, the VAT and a reference to the original CFDI, to match the books | A small part. The invoice keeps the CFDI's own number (series and folio), and the form shows the original amount when it opens the file. The invoice doesn't carry that amount, the rate, the subtotal or the VAT |
 | The pages in Spanish, for Mexico | Not done. They are only in English |
 
 <details>
