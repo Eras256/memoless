@@ -42,7 +42,7 @@ On 24 Dec 2026 Aldo Hernández, from KINEOS, who works in the industrial sector,
 | --- | --- |
 | He had to press "Make the invoice" three times before he saw it | The invoice was there from the first press, off the screen on a phone. Now the page goes to it, and pressing again doesn't make another one |
 | He tried to pay before making the test wallet | One line at the top of the Pay box always says what comes next |
-| It has to work with the payment methods and invoicing systems his company already uses | Half of it, since 28 December: the form [opens the XML](how-it-works.md#from-your-invoicing-system) that invoicing systems export in Mexico and in Europe. It still doesn't connect to any system, or to other ways of paying. He hasn't tried it |
+| It has to work with the payment methods and invoicing systems his company already uses | Half of it, since 28 December: the form [opens the XML](how-it-works.md#from-your-invoicing-system) that invoicing systems export in Mexico and in Europe. It still doesn't connect to any system, or to other ways of paying. [He tried it that day](#he-came-back-to-open-an-xml) |
 | Any business owner should be able to use it "without needing to understand blockchain or cryptocurrencies" | Still true: outside the test wallet, you need a Stellar wallet |
 
 <details>
@@ -55,5 +55,36 @@ On 24 Dec 2026 Aldo Hernández, from KINEOS, who works in the industrial sector,
 > Por nuestra actividad en el sector industrial, el problema de proteger los pagos a proveedores me parece muy relevante. Sí consideraría utilizar una herramienta así, especialmente para pagos importantes, si pudiera integrarse con los medios de pago y sistemas de facturación que utilizamos habitualmente.
 >
 > Me gustó mucho que puedas compartir la factura y el comprobante por WhatsApp. También creo que tienes una oportunidad importante si consigues que cualquier empresario pueda utilizarlo sin necesidad de entender blockchain ni criptomonedas.
+
+</details>
+
+### He came back to open an XML
+
+On 28 Dec 2026 he opened two invoice files in the form: our own sample, in US dollars, and a made-up CFDI 4.0 for 11,600 Mexican pesos. In both, it read the business, the customer, the number, what it's for, the amount and the currency. He didn't have a real company's file at hand, so that is still untested. He said we could quote him if we made clear how far his tests went.
+
+- **What he liked:** with Mexican pesos, "it didn't wrongly carry the amount over to USDC. It left the field empty and asked for the amount agreed. It's a good economic safety decision."
+- **Where he sees it:** "I see potential in it for payments to suppliers, especially international ones."
+
+| He asks for | Now |
+| --- | --- |
+| The original amount in pesos next to the same in USDC, with the exchange rate, the subtotal, the VAT and a reference to the original CFDI, to match the books | Not done. The form shows the original amount when it opens the file, but the invoice only carries the one agreed |
+| The pages in Spanish, for Mexico | Not done. They are only in English |
+
+<details>
+<summary>His words, in Spanish</summary>
+
+> […] acabo de realizar dos pruebas de Memoless: una con tu ejemplo incorporado en USD y otra con un XML sintético CFDI 4.0 mexicano por $11,600 MXN.
+>
+> En ambas, la importación funcionó correctamente. Reconoció el proveedor, cliente, número de factura, concepto, importe y moneda.
+>
+> Me gustó especialmente que, al detectar pesos mexicanos, no trasladó incorrectamente el importe a USDC. Dejó el campo vacío y solicitó introducir el importe acordado. Es una buena decisión de seguridad económica.
+>
+> Desde mi perspectiva empresarial, sería muy útil mostrar el importe original en MXN junto con su equivalente en USDC, incluyendo el tipo de cambio, subtotal, IVA y una referencia al CFDI original para facilitar la conciliación contable.
+>
+> También considero importante incorporar el español para facilitar su adopción en México.
+>
+> Le veo potencial para pagos a proveedores, especialmente internacionales.
+>
+> Por ahora utilicé una factura sintética porque no tenía disponible un XML empresarial real. Todavía queda pendiente esa validación.
 
 </details>

@@ -80,7 +80,7 @@ The invoice travels after the # in the link, so a tool that doesn't run the page
 - Who pays it: companies with several suppliers. They can check up to 20 links at once and, on testnet, approve each supplier once in an account that then pays only their invoices.
 - The problem: the FBI received reports of $3,046,598,558 lost to business email compromise in 2025, in every form, not only invoices ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26).
 - Why now: since 9 October 2025, banks in the euro area must offer to check that the name matches the account before a payment ([European Central Bank](https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html)). A Stellar transfer has no such step of its own.
-- Users: none yet. Two people who know us tried the pages: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector. [Their answers, good and bad](https://github.com/Eras256/memoless/blob/main/docs/testers.md) are in the repo.
+- Users: none yet. Two people who know us tried the pages: a developer who works with us on another project, and Aldo Hernández, from KINEOS, who works in the industrial sector. On 28 Dec he also opened two invoice files in the form, our sample and a made-up Mexican one, and both filled it in. [Their answers, good and bad](https://github.com/Eras256/memoless/blob/main/docs/testers.md) are in the repo.
 - Who would pay: companies that pay many suppliers, for accounts that refuse fake invoices and a record of who approved each supplier. This is a plan: we haven't tested it with any company.
 
 ## Code
