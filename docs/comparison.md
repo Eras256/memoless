@@ -16,7 +16,7 @@
 
 ## Close projects in this event, and what each does well
 
-Any of these may fit you better than Memoless. We read them on 28 December 2026, at the commits linked here. They change fast: if something is wrong or unfair, please open an issue.
+Any of these may fit you better than Memoless. We read them on 28 December 2026, and Pay a Domain on the 31st, at the commits linked here. They change fast: if something is wrong or unfair, please open an issue.
 
 | | What it is | What it does better than Memoless | What we share |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Any of these may fit you better than Memoless. We read them on 28 December 2026,
 | [Waxbill](https://github.com/oopsitsfay/waxbill/blob/452816e10010b8363b03c73fb6243061d0a217b1/README.md) | Invoicing for merchants that collect from many payers | Signs each invoice with a post-quantum key, and the contract itself checks it | A customer is told when an invoice was changed |
 | [Inlet](https://github.com/nurettebayosa/inlet/blob/8ebe1e000577b430ebf30df5b549ba56c91e24dd/README.md) | Invoices for freelancers who bill abroad | Signing up with a passkey, with no fees, and refunds from its contract | The invoice travels in the link, and the page warns if its text was edited |
 | [Drawee](https://github.com/Yeypayeyy/Drawee/blob/b5b32acac2be9759c12ac39699348b5a8c425c38/README.md) | A public register of which company is behind an address | A stronger check, for companies that have an LEI, their number in a worldwide register | Asking who is behind an address before paying it. Its verifier can look at the company's `stellar.toml` too |
+| [Pay a Domain](https://github.com/yashsharma22003/pay-a-domain/blob/8f76f8f04e1ef4d3c323273daeeca9aa24cce94b/README.md) | A company account that pays a supplier only at the address the supplier's own domain published | A stronger check of the website. A contract verifies the domain's signed DNS records (DNSSEC), so the account refuses by itself, whatever a page or an employee says | The payer approves a business once, and its account refuses an address that isn't that business's |
 | [Lockbox](https://github.com/linoxbt/Lockbox/blob/998750b511b02a9c33e9c5361a55423312db29e8/README.md) | An invoice paid early, with whoever paid it repaid from the customer's payment | More tools for it, and it runs on mainnet. Ours is on testnet only | The customer pays the invoice's own address, and whoever paid early gets their money first |
 
 ## What another team says
@@ -36,7 +37,7 @@ Any of these may fit you better than Memoless. We read them on 28 December 2026,
 
 - **An address that comes from the payment's own terms, paid before its contract exists.** Kite, TieOut and Sendrun do it on Stellar in this event too. The parts are older: Ethereum has [CREATE2](https://eips.ethereum.org/EIPS/eip-1014), and Stellar contracts can [derive an address before deploying](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/deploy/index.html).
 - **A warning for an edited invoice.** Waxbill and Inlet have one.
-- **A check of who is behind an address.** Drawee has one. Memoless is for a freelancer or a studio with no number in that register: it asks their website, or for the code they read on a call.
-- **An account with rules of its own, and a list of who it can pay.** A Stellar contract [can be an account like that](https://developers.stellar.org/docs/build/guides/contract-accounts), and several projects in this event make one. A list of addresses doesn't work for invoices that each have a new address. Ours is a list of businesses: it works out each address from the invoice's terms.
+- **A check of who is behind an address.** Drawee and Pay a Domain have one. Memoless is for a freelancer or a studio with no number in that register and no signed DNS records: it asks their website, or for the code they read on a call.
+- **An account with rules of its own, and a list of who it can pay.** A Stellar contract [can be an account like that](https://developers.stellar.org/docs/build/guides/contract-accounts), and several projects in this event make one. A list of addresses doesn't work for invoices that each have a new address. Ours is a list of businesses, as Pay a Domain's is, and it works out each address from the invoice's terms.
 - **Comparing digits on a call.** Messaging apps do it to check who is on the other side. What we add is that the digits come from the invoice's address, so they stand for its account, amount, date and text.
 - **One `W…` address per invoice.** [Our first version](https://github.com/Eras256/memoless/blob/0b1dced/docs/first-version.md) did only that, and other projects do it too.
