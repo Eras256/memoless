@@ -10,7 +10,7 @@ If someone edits your invoice, your customer's page says "Don't pay". **The addr
 
 Someone gets into an email thread, changes the account on an invoice and sends it on. It looks the same, the customer pays, and the money is gone. The FBI received reports of $3,046,598,558 lost to business email compromise in 2025, the fraud this belongs to ([IC3 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), PDF page 26; the figure covers every form of it, not only invoices).
 
-Memoless works out an invoice's Stellar address from the invoice itself: who gets paid, the token, the amount, the date and the text. Edit one of them and the address is another one, so the customer's side can say so before any money moves. If a thief writes the whole invoice again, the page asks the business's own website whose account it is. With no website, the customer calls and types 20 digits that only the real invoice has. And if they are fooled anyway, on testnet their own account can refuse the payment.
+Memoless works out an invoice's Stellar address from the invoice itself: who gets paid, the token, the amount, the date and the text. Edit one of them and the address is another one, so the customer's side can say so before any money moves. If a thief writes the whole invoice again, the page asks the business's own website whose account it is. With no website, the customer calls and types 20 digits that only the real invoice has. And if they are fooled anyway, an account of their own can still refuse the payment: on testnet, anyone can [open one](https://eras256.github.io/memoless/account/).
 
 Built for Stellar Hacks: Full Orbit (DoraHacks, 14 Dec 2026 to 1 Jan 2027). The repo started on 14 December. You make, pay and collect invoices on testnet. We also ran [seven small invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet).
 
@@ -22,7 +22,7 @@ Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 
 2. **[Pay a test invoice](https://eras256.github.io/memoless/).** One button on the home page pays an invoice on testnet. Then a thief tries to take the money twice: with their own account they get 0, and with the real invoice it goes to the studio. Further down, **Now try to rob it** lets you edit an invoice by hand or make 1,000 random edits.
 3. **[Open a perfect forgery](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQUZUNElYRE5VTUxLN0ZLVUFJRlhMUzRBSDJDTFZIRVZKVVlPN0lGNkpKUU8yM1RSRE9EU0JFRyJ9).** The thief wrote the invoice again with their own account, so its address matches. The page asks the website written on it, our [example studio's](https://github.com/Eras256/Eras256.github.io), which lists another account: "Don't pay". Here is [the studio's real one](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDIiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSIsImR1ZSI6MTc5OTIxMzEyMSwicGFydHMiOlsiNTAwMDAwMDAwIiwiNTAwMDAwMDAwIl0sInNlY3JldCI6IjVlMWYwYzlhYjI3ZDQ0MzZiOGExZjNlMDdjNjJkOTU0Iiwid2Vic2l0ZSI6ImVyYXMyNTYuZ2l0aHViLmlvIn0sImFkZHJlc3MiOiJDQTNNV0g3R1NTUlVFQkVRTkdCRlRYWjQ3NVpRQUw2QUhLQVJHUFZHNzI0U0dSQ0tOREtGUTVDRyJ9).
 4. **[Open a forgery with no website on it](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDMiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwiZHVlIjoxODAxNDM5OTk5LCJwYXJ0cyI6WyIxMDAwMDAwMDAwIl0sInNlY3JldCI6ImNjMDRhMDc5MjAzMjQ4YzNlMjBjNGU3ZDRmMjU0ZDE0IiwicGF5ZWUiOiJHRFdVV1ZFS05RU01PQkhQTkRXWFVNWlhISUNEWlEzSUNRTURYVldWSjQ0TUJCWVczTDZGQjU2RyJ9LCJhZGRyZXNzIjoiQ0RWWkVHQUxPWVFNS1ZHUUI0U1ZWQzQyRllPT1dCUURGVFJTWkxOWVFESktGRVZOMjVKUk1GM0sifQ).** Now the call decides. The real studio would read `17053 44847 34949 38490` from its dashboard. Type it: "Don't pay". Type it on [the studio's real one](https://eras256.github.io/memoless/pay/#i=eyJpbnZvaWNlIjp7Im51bWJlciI6IjAwNDMiLCJmcm9tIjoiRXN0dWRpbyBOb3BhbCIsInRvIjoiQWNtZSIsImNvbmNlcHQiOiJCcmFuZCBkZXNpZ24iLCJ0b2tlbiI6IkNETFpGQzNTWUpZRFpUN0s2N1ZaNzVIUEpWSUVVVk5JWEY0N1pHMkZCMlJNUVFWVTJISEdDWVNDIiwiZHVlIjoxODAxNDM5OTk5LCJwYXJ0cyI6WyIxMDAwMDAwMDAwIl0sInNlY3JldCI6ImNjMDRhMDc5MjAzMjQ4YzNlMjBjNGU3ZDRmMjU0ZDE0IiwicGF5ZWUiOiJHQk1DN1ZEVFVNWUJLN1pKQzJWNjI2S1dRT0dBQ1lBQ1I2UVRHU0dJMjRKSzdaQVQ2SVpOSDMyVSJ9LCJhZGRyZXNzIjoiQ0RERzc3NVlYRk8yUUtUSERYRFdOUzdQMzJLVzdXUERGN0tES0kzTVVDVFY0WlNDWE1KQzJXQzIifQ) and it matches.
-5. **[Now fool the customer](https://eras256.github.io/memoless/#fooled).** Press the button: the customer signs a fake invoice, and then a thief steals the key they pay with. Their account refuses both, and you can open the two failed payments on the network.
+5. **[Now fool the customer](https://eras256.github.io/memoless/#fooled).** Press the button: the customer signs a fake invoice, and then a thief steals the key they pay with. Their account refuses both, and you can open the two failed payments on the network. Or, in about 25 seconds more, [open an account of your own](https://eras256.github.io/memoless/account/): press **Use a test wallet**, then **Try a forged one**, and sign it anyway.
 6. **[Do it all yourself](https://eras256.github.io/memoless/invoice/)**, in about a minute more. Press **Fill in an example** and make the invoice, open its payment page, tick that you knew the website, pay with **Use a test wallet**, press **Collect it**, and on the dashboard press **Collect with a test wallet**.
 7. **[Pick Mainnet at the top](https://eras256.github.io/memoless/mainnet/).** The page reads our seven invoices from Stellar's main network: our own money, paid and collected. You can look, not pay.
 
@@ -30,7 +30,7 @@ Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 
 | --- | --- | --- |
 | ![The page says "Don't pay. This invoice was edited after it was made." and the pay buttons are off](docs/img/edited-invoice.png) | ![The page says "Don't pay. This account isn't one of those on eras256.github.io."](docs/img/website-lists-another.png) | ![The page lists what happened: the account paid two real invoices, refused the fake one the customer had signed, and refused the thief who stole the key](docs/img/account-refuses.png) |
 
-**To check our proof all at once,** `npm install && npm run verify` looks up the 81 transactions and 6 contracts this repo cites. No keys, about 10 seconds.
+**To check our proof all at once,** `npm install && npm run verify` looks up the 95 transactions and 7 contracts this repo cites. No keys, about 10 seconds.
 
 **[`JUDGES.md`](JUDGES.md)** goes by what you score, with each claim next to its proof.
 
@@ -42,7 +42,7 @@ Nothing to install, and no wallet. The first step alone shows the idea. Steps 2 
 
 **Where we'd start:** Mexico, where we live. Businesses there [have to issue their invoices as digital files](https://www.diputados.gob.mx/LeyesBiblio/pdf/CFF.pdf) (Código Fiscal, article 29), so the XML that fills in our form already exists.
 
-**Who pays it:** companies with several suppliers. The person who pays checks up to 20 links at once. On testnet, the company can also approve each supplier once, and its account then pays only their invoices, whoever holds the key that day.
+**Who pays it:** companies with several suppliers. The person who pays checks up to 20 links at once. On testnet, the company can also [open an account](https://eras256.github.io/memoless/account/) and approve each supplier once. That account pays only their invoices, whoever holds the key that day: one person approves, and another one can do the paying.
 
 **Why now:** in the United States, 74% of the organizations in [a survey by the Association for Financial Professionals](https://www.financialprofessionals.org/about/learn-more/press-releases/Details/over-75-percent-of-us-firms-experienced-payments-fraud-in-2025-while-ai-adoption-for-fraud-mitigation-lags) were affected by business email compromise in 2025. Banks already react: since 9 October 2025, banks in the euro area must offer to check, for free and before you pay, that the name matches the account ([European Central Bank](https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html), "Verification of payee"). A Stellar transfer has no such step of its own. Memoless adds a check before paying an invoice. It isn't the banks' check, and no bank stands behind the answer.
 
@@ -88,7 +88,7 @@ There is no server of ours in it. [All the details](docs/how-it-works.md).
 
 **What we add:** the page asks the business whose account it is. A thief can write a perfect invoice of their own, and its address will match. On a first payment the page asks the website written on the invoice, and if it lists other accounts, the pay buttons stay off. Few small businesses can publish that list, so there is a second way: every invoice has its own 20 digits, worked out from its address. The customer calls, types what the business reads, and the page says whether it's the same invoice.
 
-All that tells a person not to pay. The last piece doesn't need them to listen: an account that knows which businesses its owner approved, works out each invoice's address from its terms, and refuses the rest. An ordinary list of approved addresses can't do that here, because every invoice has a new one. It runs [on testnet, as a test](docs/how-it-works.md#if-everyone-was-fooled).
+All that tells a person not to pay. The last piece doesn't need them to listen: an account that knows which businesses its owner approved, works out each invoice's address from its terms, and refuses the rest. An ordinary list of approved addresses can't do that here, because every invoice has a new one. On testnet you can [open one](https://eras256.github.io/memoless/account/), and here is [how it works](docs/how-it-works.md#if-everyone-was-fooled).
 
 | | **Memoless** | An account written in an email | A numbered address per invoice | Paying by calling a contract |
 | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ On testnet, unless it says otherwise:
 | Say "Don't pay" if the invoice was edited | [Step 1](#for-judges-60-seconds) |
 | Ask the business's website whose account it is | [Step 3](#for-judges-60-seconds) |
 | Check an invoice on a call: the business reads 20 digits, the customer types them | [Step 4](#for-judges-60-seconds) |
-| Refuse a fake invoice from the customer's own account, even after they signed it. On testnet only | [Step 5](#for-judges-60-seconds) |
+| Give the customer an account that refuses fake invoices, even after they signed one. They approve each business once, and can let someone else do the paying. On testnet only | [Open one](https://eras256.github.io/memoless/account/) |
 | Check up to 20 invoices at once, or an account with no invoice | [Pay](https://eras256.github.io/memoless/pay/) |
 | Pay with a normal transfer, in XLM or USDC, before the contract exists. Also in our own test on mainnet | [Transactions](docs/evidence.md) |
 | Let anyone collect, always to the account on the invoice. Also in our own test on mainnet | [Transactions](docs/evidence.md) |
@@ -131,10 +131,10 @@ On testnet, unless it says otherwise:
 | Paid before its contract exists | [50 testnet XLM](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) |
 | A thief collects with their own account | [They get 0](https://stellar.expert/explorer/testnet/tx/16ccf503cb5029b3c6c3d1ad0e71b47391e97fbd57ae57b116bd8b6f48ce7071) |
 | The thief sends the real collect | [The studio gets the 50 XLM](https://stellar.expert/explorer/testnet/tx/97b5dd35be16a63656c8b3654878cfa87d3d9c9eb0fa34b98da040746be24605) |
-| The customer signs a fake invoice | [Their account refuses it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), and still [pays the real ones](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151) |
+| The customer signs a fake invoice | [Their account refuses it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), and still [pays the real ones](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151). With the wallet Varial, [the same no](https://stellar.expert/explorer/testnet/tx/02369a9f19bec4eddbc3610a4ddc6df5b28ef886b8268c0da3a5e894a8d23169) |
 | Our first invoice on mainnet, 1 XLM | [Paid](https://stellar.expert/explorer/public/tx/01fa44dd6153cb7c291d453ecc7b91624177f71cc2d2c2d9a2f7e0d413f02268) and [collected](https://stellar.expert/explorer/public/tx/4c1ba4dbde6186f95bd137216956107cf9d6006d3a29a2f1e1316a390da0f924) |
 | Someone else rebuilt our four contracts | [Soroban Verifier](docs/evidence.md#contracts), a service by 57Blocks, got the same bytes that run on testnet |
-| Tests | 145 tests: 42 for the contracts, 51 for the checks, 40 for the pages' code and 12 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
+| Tests | 154 tests: 42 for the contracts, 55 for the checks, 44 for the pages' code and 13 in Chrome. [CI](https://github.com/Eras256/memoless/actions/workflows/ci.yml) runs them all |
 
 [Every transaction](docs/evidence.md). No contract has an admin or an upgrade. Only the customer's own account has an owner: the customer. CI checks that this code builds to the same bytes that run on testnet.
 
@@ -145,7 +145,7 @@ On testnet, unless it says otherwise:
 | **`W…` addresses, new in Protocol 30** ([CAP-84](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md)) | Each payment of an invoice has its own number: 1 for the deposit, 2 for the balance. Nobody types a memo, and the network writes the number in the transfer | [`src/address.ts`](src/address.ts), [`src/chain.ts`](src/chain.ts). In our run the network wrote `to_muxed_id: 1` on [the first payment](https://stellar.expert/explorer/testnet/tx/e287949352c18a807b4290864cae2581b86a4b39ab85742eef1b391b4c2ac08e) and `2` on [the second](https://stellar.expert/explorer/testnet/tx/2b4fc2acf7c44c6327a23964b188930a51fd39fc3e666c75543afcaf7c6adba5) |
 | **A contract's address, known before the contract exists** | We work it out from the invoice's terms, so the customer can pay before anything is created | [`src/address.ts`](src/address.ts), [`contracts/factory`](contracts/factory/src/lib.rs) |
 | **Smart contracts** (soroban-sdk 30) | The first collect creates the invoice's contract and pays the account in its terms. No other account can be paid | [`contracts/`](contracts) |
-| **An account with its own rules** (`__check_auth`) | The network asks the customer's account before any money leaves it. It works out the invoice's address from the terms and refuses any other payment | [`contracts/guard`](contracts/guard/src/lib.rs), [`src/guard.ts`](src/guard.ts) |
+| **An account with its own rules** (`__check_auth`) | The network asks the customer's account before any money leaves it. It works out the invoice's address from the terms and refuses any other payment | [`contracts/guard`](contracts/guard/src/lib.rs), [`src/guard.ts`](src/guard.ts), [its page](app/src/app/account) |
 | **Token contracts** (testnet XLM and USDC) | The customer makes a normal transfer. There is no contract of ours to call or approve | [`app/src/lib`](app/src/lib) |
 | **[SEP-1](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0001.md)** (`stellar.toml`) | On a first payment, the page asks the business's website which accounts are theirs | [`src/website.ts`](src/website.ts) |
 
@@ -203,7 +203,7 @@ CI runs [that file](examples/check-before-paying.mjs). When the answer is `stop`
 | --- | --- |
 | Contracts, payments, collections | Real testnet transactions, and [seven invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet), between two accounts we hold |
 | Studio, customer and thief | Made up. The demo makes their accounts |
-| Paying from a browser wallet | Done by hand with Varial on testnet, 23 Dec 2026. Refunds and being paid early weren't tried with one |
+| Using a browser wallet | Paying an invoice: by hand with Varial on testnet, 23 Dec 2026. The account that refuses fake invoices: with Varial too, clicked by a script, 31 Dec 2026. Refunds and being paid early weren't tried with one |
 | Users | None yet |
 | Audit | None. [We reviewed it ourselves](docs/self-review.md). The "dependency security" badge only looks for known holes in the packages we use |
 
@@ -224,7 +224,7 @@ Both wrote in Spanish and the translation is ours. [Their full answers, what sto
 - **It can't warn about a copy of this site.** A thief's copy can say that every invoice is fine. Open ours from your own bookmark and paste the link there.
 - **The website check needs the business to publish a file.** Few small businesses do today, so without it a first payment needs a call. The code makes that call short, and it only helps if the customer dials a number they already had.
 - **It only covers payments to the address.** Someone who pays an account copied from an email, without checking it, isn't covered.
-- **The account that refuses fake invoices is a test.** It uses keys the page makes, and no wallet has it yet.
+- **The account that refuses fake invoices is only on testnet.** No wallet has it built in, so you use it from our page. If its owner approves a thief, it pays the thief.
 - **Nothing is refunded on its own.** A refund is a normal payment that the business decides and signs.
 - **Whoever pays a business early can lose that money** if the customer never pays, or pays some other way. It is for people who already know each other.
 - **You can't pay on mainnet from our pages,** and nothing here is audited.
@@ -246,12 +246,12 @@ Both wrote in Spanish and the translation is ours. [Their full answers, what sto
 
 ## Who made it
 
-- [Giovanny Amador](https://github.com/Eras256): the contracts, the checks in `src/`, the demo and this README.
-- [Monserrat Mendoza](https://github.com/M0nsxx): the pages in `app/`, their design, and the wallet test with Varial.
+- [Giovanny Amador](https://github.com/Eras256): the contracts, the checks in `src/`, the demo, the company account page and this README.
+- [Monserrat Mendoza](https://github.com/M0nsxx): the other pages in `app/`, their design, and the wallet test by hand.
 
 ## How we used AI
 
-We wrote this with Claude Code. Every commit that isn't a merge carries a `Co-Authored-By: Claude` line with the model that wrote it, and every pull request review says in its first line that it was AI-assisted. We decided what to build and did the Varial wallet test by hand.
+We wrote this with Claude Code. Every commit that isn't a merge carries a `Co-Authored-By: Claude` line with the model that wrote it, and every pull request review says in its first line that it was AI-assisted. We decided what to build, and did the wallet test of 23 December by hand.
 
 ## License
 
