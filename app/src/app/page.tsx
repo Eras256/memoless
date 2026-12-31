@@ -247,7 +247,15 @@ export default function Home() {
             they approve a business once, and it only pays that business&rsquo;s invoices.
           </p>
           <GuardRun />
-          <p className="hint">Only here and on testnet, with keys this page makes. No wallet has it yet.</p>
+          <p>
+            <strong>Want one of your own?</strong> Open it with your wallet or a test one, approve a business and pay it.
+          </p>
+          <div className="actions">
+            <Link href="/account" className="btn btn-white">
+              Open your account
+            </Link>
+          </div>
+          <p className="hint">Practice money, on testnet. No wallet has it built in yet: you use it from this site.</p>
         </div>
       </section>
 

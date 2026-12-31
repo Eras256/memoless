@@ -1,10 +1,8 @@
 // What happens when everyone was fooled and the account itself says no. The whole story on
 // testnet, with throwaway keys: a button on the home page, and `npm run demo:guard`.
-import {
-  Asset, Contract, Keypair, SorobanDataBuilder, TransactionBuilder, nativeToScVal, xdr, type rpc,
-} from '@stellar/stellar-sdk';
+import { Asset, Keypair, type rpc } from '@stellar/stellar-sdk';
 import { contractAddress, invoiceContract, paymentAddress, type Invoice } from './address.ts';
-import { approveBusiness, makeGuard, payInvoice, refusalIn, signCall, transfer, type Payer, type Refusal } from './guard.ts';
+import { approveBusiness, makeGuard, payInvoice, refusalIn, withoutAsking, type Payer, type Refusal } from './guard.ts';
 import { call, friendbot, sendAndWait } from './testnet.ts';
 
 export interface StoryStep {
@@ -16,14 +14,6 @@ export interface StoryStep {
 
 const XLM = 10_000_000n;
 const hex = (b: Uint8Array) => Array.from(b, (n) => n.toString(16).padStart(2, '0')).join('');
-
-/** One thing the account keeps, by name: a business it approved, or what it paid to an invoice. */
-const kept = (guard: string, name: string, of: string) =>
-  xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
-    contract: new Contract(guard).address().toScAddress(),
-    key: xdr.ScVal.scvVec([nativeToScVal(name, { type: 'symbol' }), nativeToScVal(of, { type: 'address' })]),
-    durability: xdr.ContractDataDurability.persistent,
-  }));
 
 export async function runGuardStory(
   server: rpc.Server, factory: string, networkPassphrase: string, onStep: (step: StoryStep) => void,
@@ -64,20 +54,9 @@ export async function runGuardStory(
     links: [{ text: 'The first', hash: one }, { text: 'The second', hash: two }],
   });
 
-  // A wallet would stop here: `payInvoice` throws. This sends the payment anyway, with the
-  // resources worked out by hand, so that anyone can see the network refuse it.
+  // A wallet would stop here: `payInvoice` throws. This sends the payment anyway, so that anyone can see the network refuse it.
   const refused = async (sender: Keypair, i: Invoice, to: string, expected: Refusal) => {
-    const payment = transfer(guard, token, to, 10n * XLM);
-    const { transaction, simulated } = await signCall(server, from(sender), i, payment, networkPassphrase);
-    const data = new SorobanDataBuilder(simulated.transactionData.build());
-    const { instructions, diskReadBytes, writeBytes } = data.build().resources;
-    data
-      .appendFootprint([kept(guard, 'Business', i.payee)], [kept(guard, 'Paid', invoiceContract(i, factory, networkPassphrase))])
-      .setResources(instructions + 5_000_000, diskReadBytes + 20_000, writeBytes + 2_000)
-      .setResourceFee(2_000_000);
-    // The fee has to cover the resources too. What isn't used comes back.
-    const tx = TransactionBuilder.cloneFrom(transaction, { fee: '3000000', networkPassphrase, sorobanData: data.build() }).build();
-    const done = await sendAndWait(server, tx, sender);
+    const done = await sendAndWait(server, await withoutAsking(server, from(sender), i, to, 10n * XLM, factory, networkPassphrase), sender);
     const why = refusalIn(done.events, guard);
     if (done.ok || (why && why !== expected)) throw new Error(`Transaction ${done.hash} should have been refused as ${expected}.`);
     return done.hash;

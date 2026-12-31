@@ -30,7 +30,7 @@ We went through our own contracts and the payment page looking for ways to lose 
 - The age of an account is read from one public server, Horizon. If it lies or fails, the page shows a wrong hint or none; it never decides whether you can pay.
 - The website on an invoice is written by whoever made it. A lookalike website that lists the thief's account gets a question, "did you already know it?", not a "Don't pay". A customer who says yes without looking can still be fooled.
 - The page trusts the wallet: it sends what the wallet signed without comparing it with what it asked for.
-- The test wallet (added 24 December) keeps its secret keys (two, and a third since 28 December) in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
+- The test wallet (added 24 December) keeps its secret keys (two, a third since 28 December and a fourth since the 31st) in the browser's localStorage. They only sign with the testnet passphrase and only hold practice money, so losing them costs nothing. A real wallet's key never reaches the page.
 - If a business you paid gets a new account, invoices with the old account still say "same account you paid before".
 - If a deposit is older than about 7 days, the network no longer says which payment it was. The page warns and tells the customer to ask the business before paying again.
 
@@ -60,6 +60,22 @@ Known and left as it is: we can't tell who picks up the phone. A thief who gets 
 Then we took its rules out one at a time, in 13 ways, to see if a test noticed. Two went unnoticed: paying with another token, and making an account without its owner's signature. The contract refused both, but no test said so. We added the two checks, and now the tests catch all 13.
 
 Known and left as it is: the owner can approve a wrong account, and the key can pay an invoice that someone made up in the name of an approved business. That money goes to the business.
+
+## The page that opens that account, 31 December 2026
+
+The contract is the same. What is new is [the page](https://eras256.github.io/memoless/account/), and the same people who wrote it reviewed it.
+
+| What could happen | What stops it |
+| --- | --- |
+| Someone takes the key that pays out of the browser. | It only pays invoices of businesses the owner approved. The owner lets another key pay with one transaction, and the old one stops working. |
+| A thief sends the owner a link that asks to let the thief's key pay. | The page shows the key and says to check it with the person first. If the owner says yes anyway, that key can't approve anyone, take the money out or pay a business that wasn't approved. |
+| Someone opens an account at the address of yours before you do. | The address comes from your wallet's, and opening it needs your wallet's signature. |
+| The owner approves a business without checking it. | The questions of a first payment come first: its website, or the code of a call. If the website lists other accounts, there is no button to approve. |
+| Two people pay the same invoice. | The page asks the network again right before paying. The account refuses to go over what the invoice bills, counting only what it paid itself. |
+
+Trying a real wallet changed the design. The first version asked the wallet to sign for the account, and Varial said no, because the account is a contract. Now the browser makes the key that pays, and the wallet only signs ordinary transactions.
+
+Known and left as it is: that key is in the browser's localStorage, with no password. And the owner trusts the page when they approve: a copy of it could get them to approve a thief.
 
 ## The early payment, 28 December 2026
 

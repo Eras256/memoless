@@ -9,6 +9,7 @@ import NetSwitch from "./net-switch";
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/account", label: "Company account" },
 ];
 
 export default function SiteNav() {

@@ -102,7 +102,21 @@ An ordinary list of approved addresses wouldn't work here, because every invoice
 
 It holds if the person was fooled, if the page was a copy of ours, or if someone stole the key that pays: that key can't do anything else. We ran it: [the account pays an invoice](https://stellar.expert/explorer/testnet/tx/b715cd87b3c10bbf18a02a9bd624ad06365978fa55c56392f931370152281151), [it refuses the same business's invoice with a thief's account on it](https://stellar.expert/explorer/testnet/tx/be207f15db8a7bd3fcb9cdcb6ba3ecc16ed858c48c3ce6cd414db57d9ac06a7b), which the customer had signed, and [it refuses to send the money to whoever stole the key](https://stellar.expert/explorer/testnet/tx/e30d6e3876d8f29398207201b64aa2e112c89232624bef72f210ab47bc48b4a4). The last two are on the network as failed. `npm run demo:guard` does it again with new accounts, and so does a button on [the home page](https://eras256.github.io/memoless/#fooled).
 
-[What it doesn't do](limits.md) has its limits. The main one: it's a test, with keys the page makes. No wallet has it yet.
+**[Anyone can open one](https://eras256.github.io/memoless/account/)** on testnet, with a wallet of their own or a test one. Two keys share the work:
+
+| | The wallet that opens it | The key that pays |
+| --- | --- | --- |
+| Where it lives | In the owner's wallet | In a browser. The page makes it |
+| Pays the invoices of approved businesses | Through that key | Yes |
+| Approves a business, or removes it | Yes | No |
+| Takes the money out | Yes | No |
+| Lets another key pay instead | Yes | No |
+
+So in a company one person approves and another one pays. The owner sends the account's link, the other person's browser makes a key, and the owner lets it pay with one transaction. The page checks each invoice the way [the Pay page](https://eras256.github.io/memoless/pay/) does, and the owner can't approve a business before its website, or the code of a call, says the account is theirs. **Try a forged one** and **Sign it anyway** let you be the person who doesn't listen.
+
+The account's address comes from the wallet's, so the same wallet finds it from any browser. The network keeps the accounts of the approved businesses. Their names stay in the browser.
+
+[What it doesn't do](limits.md) has its limits. The main ones: it's only on testnet, and no wallet has it built in yet.
 
 ## From your invoicing system
 

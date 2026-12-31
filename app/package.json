@@ -10,7 +10,8 @@
     "dev": "next dev",
     "build": "next build",
     "test": "node --test src/lib/*.test.ts",
-    "test:browser": "node --test browser/pages.test.mjs"
+    "test:browser": "node --test browser/pages.test.mjs",
+    "test:live": "node --test browser/account.live.mjs"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",

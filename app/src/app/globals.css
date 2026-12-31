@@ -337,7 +337,7 @@ textarea {
   background: var(--orange);
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1220px) {
   .nav-links {
     display: none;
   }
@@ -1434,6 +1434,30 @@ textarea {
 .batch-list .btn {
   justify-self: start;
   margin-top: 0.4rem;
+}
+
+/* A place for answers that come later: empty, it takes no room between the others. */
+.live:empty {
+  position: absolute;
+}
+
+.approved > li {
+  display: grid;
+  border: var(--bw) solid var(--line);
+}
+
+/* /account: one invoice, from who asks to what the account did */
+.invoice-box {
+  /* Clears the sticky navbar when the page moves to it. */
+  scroll-margin-top: 6rem;
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.invoice-box > section {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .batch-word {

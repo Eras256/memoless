@@ -7,6 +7,7 @@ import { encodeLink } from "@memoless/link.ts";
 
 const INVOICES = "memoless.invoices.v1";
 const PAID = "memoless.paid.v1";
+const APPROVED = "memoless.approved.v1";
 
 export interface SavedInvoice {
   invoice: Invoice;
@@ -32,6 +33,10 @@ export const receiptLink = (invoice: Invoice, address: string) => invoicePage("r
 
 /** For the one person who can pay the business early. Same code: what they pay is read from the contract. */
 export const earlyLink = (invoice: Invoice, address: string) => invoicePage("early", invoice, address);
+
+/** An account of /account, for the person who pays from it. With `key`, for its owner to let that key pay. */
+export const accountLink = (account: string, key?: string) =>
+  `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/account/#a=${account}${key ? `&k=${key}` : ""}`;
 
 /** The dashboard with this invoice open. */
 export const dashboardLink = (address: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/dashboard/#a=${address}`;
@@ -74,5 +79,22 @@ export function rememberPayee(entry: KnownPayee) {
     write(PAID, [...list, entry]);
   } catch {
     // Private mode or full storage: the next check just won't know this account.
+  }
+}
+
+/** A business approved in an account of /account. The network keeps only its Stellar account: the name lives here. */
+export interface ApprovedBusiness extends KnownPayee {
+  account: string;
+}
+
+export const approvedBusinesses = (account: string): ApprovedBusiness[] => read<ApprovedBusiness>(APPROVED).filter((b) => b.account === account);
+
+/** Keeps the name of a business the owner just approved, or forgets it when `name` is null. */
+export function nameApproved(account: string, payee: string, name: string | null) {
+  try {
+    const list = read<ApprovedBusiness>(APPROVED).filter((b) => !(b.account === account && b.payee === payee));
+    write(APPROVED, name === null ? list : [...list, { account, payee, name }]);
+  } catch {
+    // Nowhere to keep it: the account still knows the business, this page just won't list it.
   }
 }

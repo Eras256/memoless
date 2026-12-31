@@ -21,8 +21,13 @@ export async function accountOf(server: rpc.Server, address: string): Promise<Ac
 }
 
 /** Signs, sends and waits for the ledger. `ok` is false when the network took the transaction and it failed. */
-export async function sendAndWait(server: rpc.Server, tx: Transaction, signer: Keypair) {
+export function sendAndWait(server: rpc.Server, tx: Transaction, signer: Keypair) {
   tx.sign(signer);
+  return sendSigned(server, tx);
+}
+
+/** The same, for a transaction someone else signed. */
+export async function sendSigned(server: rpc.Server, tx: Transaction) {
   const sent = await server.sendTransaction(tx);
   if (sent.status !== 'PENDING') throw new Error(`The network didn't take the transaction (${sent.status}). Try again.`);
   const done = await server.pollTransaction(sent.hash, { attempts: 30 });

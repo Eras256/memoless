@@ -11,4 +11,6 @@ export { accountCreated, type AccountAge } from './account.ts';
 // What an invoice received, read from the network: whether it was paid already.
 export { readStatus } from './status.ts';
 // An account that refuses fake invoices, on testnet: payInvoice pays from it, or throws Refused.
-export { Refused, approveBusiness, makeGuard, payInvoice, removeBusiness, withdraw, type Payer, type Refusal } from './guard.ts';
+export {
+  Refused, approveBusiness, approvedAmong, changeKey, makeGuard, payInvoice, readGuard, removeBusiness, withdraw, type GuardState, type Payer, type Refusal,
+} from './guard.ts';

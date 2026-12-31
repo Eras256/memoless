@@ -2,7 +2,8 @@
 // can only pay invoices of the businesses the account's owner approved, and the network
 // makes sure, not a page. Testnet only.
 import {
-  Account, Address, Contract, Operation, StrKey, TransactionBuilder, authorizeEntry, nativeToScVal, rpc, scValToNative, xdr, type Transaction,
+  Account, Address, Contract, Operation, SorobanDataBuilder, StrKey, TransactionBuilder, authorizeEntry, nativeToScVal, rpc, scValToNative, xdr,
+  type Transaction,
 } from '@stellar/stellar-sdk';
 import { invoiceContract, paymentAddress, termsOf, termsToScVal, type Invoice } from './address.ts';
 import { whenBusy } from './status.ts';
@@ -46,11 +47,55 @@ export const makeGuard = (owner: string, key: string, factory: string, salt: Uin
     constructorArgs: [address(owner), bytes(StrKey.decodeEd25519PublicKey(key)), address(factory)],
   });
 
-/** The owner signs these three. A business is approved once, by the account on its invoices. */
+/** The owner signs these four. A business is approved once, by the account on its invoices. */
 export const approveBusiness = (guard: string, business: string) => new Contract(guard).call('approve', address(business));
 export const removeBusiness = (guard: string, business: string) => new Contract(guard).call('remove', address(business));
+/** From now on `key`, a G… address, is the one that pays. The one before can't any more. */
+export const changeKey = (guard: string, key: string) => new Contract(guard).call('change_key', bytes(StrKey.decodeEd25519PublicKey(key)));
 export const withdraw = (guard: string, token: string, to: string, amount: bigint) =>
   new Contract(guard).call('withdraw', address(token), address(to), i128(amount));
+
+/** Who can do what in an account, as the network keeps it. */
+export interface GuardState {
+  /** Approves businesses, changes the key and takes the money out. */
+  owner: string;
+  /** The one that pays, as a G… address. */
+  key: string;
+  factory: string;
+}
+
+/** 'missing' when there is no contract there, and 'other' when its code isn't ours: nothing it says can be trusted then. */
+export async function readGuard(server: rpc.Server, guard: string): Promise<GuardState | 'missing' | 'other'> {
+  const { entries } = await server.getLedgerEntries(new Contract(guard).getFootprint());
+  const entry = entries[0]?.val;
+  if (entry?.type !== 'contractData') return 'missing';
+  const instance = entry.value.val;
+  if (instance.type !== 'scvContractInstance') return 'other';
+  const { executable, storage } = instance.value;
+  if (executable.type !== 'contractExecutableWasm' || String(executable.value) !== GUARD_WASM) return 'other';
+  const kept = new Map((storage ?? []).map((e) => [String((scValToNative(e.key) as unknown[])[0]), scValToNative(e.val) as unknown]));
+  return {
+    owner: kept.get('Owner') as string,
+    key: StrKey.encodeEd25519PublicKey(kept.get('Key') as Uint8Array),
+    factory: kept.get('Factory') as string,
+  };
+}
+
+/** One thing the account keeps, by name: a business it approved, or what it paid to an invoice. */
+const kept = (guard: string, name: 'Business' | 'Paid', of: string) =>
+  xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
+    contract: new Contract(guard).address().toScAddress(),
+    key: xdr.ScVal.scvVec([nativeToScVal(name, { type: 'symbol' }), address(of)]),
+    durability: xdr.ContractDataDurability.persistent,
+  }));
+
+/** Which of these businesses the account's owner approved. The account has no list to read: you ask by name. */
+export async function approvedAmong(server: rpc.Server, guard: string, businesses: string[]): Promise<Set<string>> {
+  if (businesses.length === 0) return new Set();
+  const keys = businesses.map((b) => kept(guard, 'Business', b));
+  const found = new Set((await server.getLedgerEntries(...keys)).entries.map((e) => e.key.toXdr('base64')));
+  return new Set(businesses.filter((_, i) => found.has(keys[i]!.toXdr('base64'))));
+}
 
 /** Moves money out of the account. The network runs it only if the account says yes. */
 export const transfer = (guard: string, token: string, to: string, amount: bigint) =>
@@ -87,6 +132,26 @@ export async function signCall(server: rpc.Server, payer: Payer, invoice: Invoic
     networkPassphrase,
   );
   return { transaction: build(Operation.invokeHostFunction({ func: operation.func, auth: [signed] })), simulated };
+}
+
+/**
+ * A payment nobody asked the account about: it goes to the network as it is, so that anyone can open the
+ * transaction and see it refused. A refused simulation doesn't say what the network needs, so that part
+ * is worked out by hand. For showing what happens to a fooled person or a stolen key, never for paying.
+ */
+export async function withoutAsking(
+  server: rpc.Server, payer: Payer, invoice: Invoice, to: string, amount: bigint, factory: string, networkPassphrase: string,
+): Promise<Transaction> {
+  const { guard } = payer;
+  const { transaction, simulated } = await signCall(server, payer, invoice, transfer(guard, invoice.token, to, amount), networkPassphrase);
+  const data = new SorobanDataBuilder(simulated.transactionData.build());
+  const { instructions, diskReadBytes, writeBytes } = data.build().resources;
+  data
+    .appendFootprint([kept(guard, 'Business', invoice.payee)], [kept(guard, 'Paid', invoiceContract(invoice, factory, networkPassphrase))])
+    .setResources(instructions + 5_000_000, diskReadBytes + 20_000, writeBytes + 2_000)
+    .setResourceFee(2_000_000);
+  // The builder adds what the resources may cost, and what isn't used comes back.
+  return TransactionBuilder.cloneFrom(transaction, { fee: '1000000', networkPassphrase, sorobanData: data.build() }).build();
 }
 
 /** The account's own answer, among everything the network noted while it ran the call. */

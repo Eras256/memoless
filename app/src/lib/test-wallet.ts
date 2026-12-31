@@ -1,5 +1,5 @@
 // A wallet for trying every page with nothing installed. Testnet only: it signs with
-// the testnet passphrase, so its signatures are worth nothing anywhere else. Two keys
+// the testnet passphrase, so its signatures are worth nothing anywhere else. Its keys
 // are made in this browser, one to get paid and one to pay, and kept in localStorage
 // so they survive from one page to the next. They hold practice money.
 import { Account, Asset, Keypair, Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk";
@@ -7,8 +7,9 @@ import { NETWORK_PASSPHRASE, submitSigned } from "@/lib/stellar";
 import { TOKENS, readAccount, type NetAccount, type Token } from "@/lib/tokens";
 import { units } from "@/lib/pay-state";
 
-export type Role = "business" | "customer" | "funder";
-const ROLES: Role[] = ["business", "customer", "funder"];
+/** `customer` also owns the account on /account, and `payer` is someone who only pays from it. */
+export type Role = "business" | "customer" | "funder" | "payer";
+const ROLES: Role[] = ["business", "customer", "funder", "payer"];
 
 const STORE = "memoless.test-wallet.v1";
 const USDC = TOKENS.find((t) => t.code === "USDC")!;
@@ -46,14 +47,17 @@ function keyOf(role: Role): Keypair {
   return kp;
 }
 
+/** Which of the test wallets has this account, or null when it belongs to a real wallet. */
+export const testRole = (address: string): Role | null => ROLES.find((role) => stored(role)?.publicKey() === address) ?? null;
+
 /** The test key for this account, or null when the account belongs to a real wallet. */
 export function testKeyFor(address: string): Keypair | null {
-  for (const role of ROLES) {
-    const kp = stored(role);
-    if (kp?.publicKey() === address) return kp;
-  }
-  return null;
+  const role = testRole(address);
+  return role && stored(role);
 }
+
+/** The address of the test wallet for this role, only if this browser already made one. */
+export const madeBefore = (role: Role): string | null => stored(role)?.publicKey() ?? null;
 
 /** fetch, with an answer a person can use when the network can't be reached. */
 async function get(url: string): Promise<Response> {
