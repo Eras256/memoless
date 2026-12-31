@@ -12,7 +12,7 @@ Someone gets into an email thread, changes the account on an invoice and sends i
 
 Memoless works out an invoice's Stellar address from the invoice itself: who gets paid, the token, the amount, the date and the text. Edit one of them and the address is another one, so the customer's side can say so before any money moves. If a thief writes the whole invoice again, the page asks the business's own website whose account it is. With no website, the customer calls and types 20 digits that only the real invoice has. And if they are fooled anyway, on testnet their own account can refuse the payment.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). The repo started on 14 December. You make, pay and collect invoices on testnet. We also ran [seven small invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet).
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14 Dec 2026 to 1 Jan 2027). The repo started on 14 December. You make, pay and collect invoices on testnet. We also ran [seven small invoices of our own on mainnet](docs/evidence.md#seven-invoices-on-mainnet).
 
 ## For judges, 60 seconds
 

@@ -2,7 +2,7 @@
 
 > The address is the invoice. A customer pays an invoice's Stellar address before its contract exists, and the money can only go to the account written on the invoice. If someone edits the invoice, it gets another address and the payment page says so.
 
-Built for Stellar Hacks: Full Orbit (DoraHacks, 14-29 Dec 2026). You make, pay and collect on Stellar testnet, with no real money. Seven small invoices of our own ran on mainnet. No users yet, not audited. Apache-2.0.
+Built for Stellar Hacks: Full Orbit (DoraHacks, 14 Dec 2026 to 1 Jan 2027). You make, pay and collect on Stellar testnet, with no real money. Seven small invoices of our own ran on mainnet. No users yet, not audited. Apache-2.0.
 
 This file lists what the project does, what it doesn't do, and where to check each claim. Links to stellar.expert are real transactions, on testnet unless it says mainnet.
 
