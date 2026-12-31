@@ -2,14 +2,12 @@
 // The network is cut: only our own files answer, plus one made-up stellar.toml.
 // Run `npm run build` first, with no NEXT_PUBLIC_BASE_PATH. Needs Google Chrome.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
+import { OUT, serve } from "./site.mjs";
 
-const OUT = join(import.meta.dirname, "..", "out");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".txt": "text/plain" };
 // The example studio: the one account its website lists here.
 const STUDIO = "GBMC7VDTUMYBK7ZJC2V626KWQOGACYACR6QTGSGI24JK7ZAT6IZNH32U";
 const THIEF = "GDWUWVEKNQSMOBHPNDWXUMZXHICDZQ3ICQMDXVWVJ44MBBYW3L6FB56G";
@@ -17,23 +15,17 @@ const THIEF = "GDWUWVEKNQSMOBHPNDWXUMZXHICDZQ3ICQMDXVWVJ44MBBYW3L6FB56G";
 const EARLY =
   "eyJpbnZvaWNlIjp7Im51bWJlciI6IkUtUEMiLCJmcm9tIjoiVGVzdCBzdHVkaW8iLCJ0byI6IlRlc3QgY3VzdG9tZXIiLCJjb25jZXB0IjoiRWFybHkgcGF5bWVudCB0ZXN0IiwidG9rZW4iOiJDRExaRkMzU1lKWURaVDdLNjdWWjc1SFBKVklFVVZOSVhGNDdaRzJGQjJSTVFRVlUySEhHQ1lTQyIsInBheWVlIjoiQ0M1SlE1S0pFTFJQWEQzSlBTNlY0UktSUURBU1pOV1BZNDY3QkNGS1VBRllUQzJKWlFRRENVN0UiLCJkdWUiOjE3OTk3MTE5OTksInBhcnRzIjpbIjEwMDAwMDAwMCJdLCJzZWNyZXQiOiI4OWZhZjEwODIwMDdiOGZiMWEwMmNiZGU4NmMyNjNlZCJ9LCJhZGRyZXNzIjoiQ0FWUEdUNlc3T0JSUjczWlk2RVNHMkhUUlBPWTNMVURRNVU2RFlKQjJHTENUSEtDUFhSWVdUUFoifQ";
 
-let server, browser, base;
+let site, browser, base;
 
 before(async () => {
-  server = createServer((req, res) => {
-    let file = join(OUT, decodeURIComponent(new URL(req.url, "http://x").pathname));
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-    if (!existsSync(file)) return void res.writeHead(404).end();
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  base = `http://127.0.0.1:${server.address().port}`;
+  site = await serve();
+  base = site.base;
   browser = await chromium.launch({ channel: "chrome" });
 });
 
 after(async () => {
   await browser?.close();
-  server?.close();
+  site?.close();
 });
 
 /** A page with the network cut. Errors thrown by our code fail the test. */
@@ -283,6 +275,26 @@ test("paying early needs the link: no list, and nothing to sign without the netw
   assert.equal(await page.getByText("This signs nothing and costs nothing.").count(), 0);
 });
 
+test("the account page opens nothing without the network, and says who a link is for", async (t) => {
+  const account = "CDHKKYROYRJCGSHQ3JT2PL7IP5OWB6IBNP5W2RTHJCIBLZS4BOJ6CB6W";
+  const page = await open(t, "/account/", 320, 700);
+  await button(page, "Use a test wallet").click();
+  await page.getByRole("alert").getByText("The test network didn't answer.").waitFor();
+  assert.equal(await button(page, "Use a test wallet").isDisabled(), false);
+  for (const [hash, title, says] of [
+    [`#a=${account}`, "Open the account you were sent", "To pay from it, use a wallet of yours"],
+    [`#a=${account}&k=${THIEF}`, "Open the account you were sent", "Someone asks you to let them pay from it."],
+    // Half a link is no link.
+    [`#a=${account.slice(0, -1)}`, "Open your account", "The wallet that opens it owns it."],
+  ]) {
+    await page.goto("about:blank");
+    await page.goto(`${base}/account/${hash}`);
+    await page.getByRole("heading", { name: title }).waitFor();
+    await page.getByText(says).waitFor();
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, hash);
+  }
+});
+
 test("the mainnet page has nothing to pay with", async (t) => {
   const page = await open(t, "/mainnet/");
   assert.equal(await page.getByRole("button", { name: /pay|wallet|collect/i }).count(), 0);
@@ -290,7 +302,7 @@ test("the mainnet page has nothing to pay with", async (t) => {
 
 test("every page fits a small phone and has its own picture for link previews", async (t) => {
   const pictures = new Set();
-  for (const path of ["/", "/invoice/", "/pay/", "/receipt/", "/dashboard/", "/mainnet/"]) {
+  for (const path of ["/", "/invoice/", "/pay/", "/receipt/", "/dashboard/", "/account/", "/mainnet/"]) {
     const page = await open(t, path, 320, 700);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
@@ -300,5 +312,5 @@ test("every page fits a small phone and has its own picture for link previews", 
       pictures.add(picture);
     }
   }
-  assert.equal(pictures.size, 6);
+  assert.equal(pictures.size, 7);
 });

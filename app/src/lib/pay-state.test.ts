@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_LINKS, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, linksIn, nextStep, payPlan } from "./pay-state.ts";
+import { MAX_LINKS, codeFrom, codeFromHash, dueDay, groupsOf4, isOverdue, linksIn, nextPart, nextStep, payPlan } from "./pay-state.ts";
 
 const parts = [500_000_000n, 500_000_000n];
 const read = (received: bigint, partsPaid: bigint[] | null = null) => ({ kind: "read" as const, amount: 1_000_000_000n, received, partsPaid });
@@ -10,6 +10,13 @@ test("nothing paid: buttons on, no note", () => {
   assert.equal(p.allOff, false);
   assert.deepEqual(p.partDone, [false, false]);
   assert.equal(p.note, null);
+});
+
+test("the account pays the parts in order, and asks a person when what arrived doesn't fit them", () => {
+  const parts = ["300", "700"];
+  assert.deepEqual([0n, 300n, 1000n, 1001n].map((v) => nextPart(parts, v)), [1, 2, "paid", "paid"]);
+  // The balance first, or a wrong amount: paying the next one could pay twice.
+  assert.deepEqual([1n, 299n, 700n].map((v) => nextPart(parts, v)), ["unclear", "unclear", "unclear"]);
 });
 
 test("already paid or overpaid: every button off", () => {

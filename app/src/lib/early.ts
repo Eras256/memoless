@@ -48,8 +48,8 @@ const REFUSED: Record<string, string> = {
   6: "The invoice already received money, so it can't be paid early any more.",
 };
 
-/** Builds, signs and sends one operation, and waits for the ledger. */
-export async function sendAs(signer: string, operation: xdr.Operation): Promise<string> {
+/** Builds, signs and sends one operation, and waits for the ledger. `refused` says what each error of the contract it calls means. */
+export async function sendAs(signer: string, operation: xdr.Operation, refused: Record<string, string> = REFUSED): Promise<string> {
   const tx = new TransactionBuilder(await server.getAccount(signer), { fee: "1000000", networkPassphrase: NETWORK_PASSPHRASE })
     .addOperation(operation)
     .setTimeout(120)
@@ -59,7 +59,7 @@ export async function sendAs(signer: string, operation: xdr.Operation): Promise<
     ready = await whenBusy(() => server.prepareTransaction(tx));
   } catch (e) {
     const said = e instanceof Error ? e.message : "";
-    const why = REFUSED[/Error\(Contract, #(\d+)\)/.exec(said)?.[1] ?? ""];
+    const why = refused[/Error\(Contract, #(\d+)\)/.exec(said)?.[1] ?? ""];
     if (why) throw new Error(why);
     // The simulation's text is long and technical. The usual reason is money.
     if (/HostError/.test(said)) throw new Error("The network refused it. Check that the account has enough money, and that both accounts accept this currency.");

@@ -153,6 +153,19 @@ export function sumParts(parts: string[]): bigint {
   return parts.reduce((s, p) => s + BigInt(p), 0n);
 }
 
+/**
+ * The payment to make now, counted from 1, when the parts are paid in order. 'unclear' when what
+ * arrived isn't the first parts exactly: then a person has to look.
+ */
+export function nextPart(parts: string[], received: bigint): number | "paid" | "unclear" {
+  let sum = 0n;
+  for (const [i, part] of parts.entries()) {
+    if (received === sum) return i + 1;
+    sum += BigInt(part);
+  }
+  return received >= sum ? "paid" : "unclear";
+}
+
 /** An account in groups of 4, so it can be read out and compared in full. */
 export function groupsOf4(account: string): string[] {
   return account.match(/.{1,4}/g) ?? [];

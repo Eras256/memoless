@@ -13,6 +13,7 @@ export default function PhoneCodeForm({
   number,
   onAnswer,
   folded,
+  then = "You can pay below.",
 }: {
   address: string;
   from: string;
@@ -20,6 +21,8 @@ export default function PhoneCodeForm({
   onAnswer: (answer: Phoned) => void;
   /** The website already answered, so the call is one more way to be sure. */
   folded: boolean;
+  /** What to do once it matches. */
+  then?: string;
 }) {
   const [text, setText] = useState("");
   const answer = checkPhoneCode(text, address);
@@ -48,7 +51,7 @@ export default function PhoneCodeForm({
         invoice {number}. This page doesn&apos;t show it, so it can only come from them.
       </p>
       <p role="status">
-        {answer === "match" && <strong>It matches. You can pay below.</strong>}
+        {answer === "match" && <strong>It matches. {then}</strong>}
         {answer === "other" && (
           <strong>It doesn&apos;t match. Ask them to read it again. If it still doesn&apos;t, this invoice isn&apos;t the one they made.</strong>
         )}

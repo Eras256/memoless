@@ -6,12 +6,17 @@ export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const NETWORK_PASSPHRASE = Networks.TESTNET;
 /** Seconds a payment stays valid once built. After that the network can't take it. */
 const VALID_FOR = 120;
-const EXPLORER_TX = "https://stellar.expert/explorer/testnet/tx/";
+const EXPLORER = "https://stellar.expert/explorer/testnet/";
 
 const server = new rpc.Server(RPC_URL);
 
 export function explorerTxUrl(hash: string): string {
-  return `${EXPLORER_TX}${hash}`;
+  return `${EXPLORER}tx/${hash}`;
+}
+
+/** A contract's page: what it holds, and everything it did. */
+export function explorerAccountUrl(contract: string): string {
+  return `${EXPLORER}contract/${contract}`;
 }
 
 // "1.5" XLM -> "15000000" stroops. Up to 7 decimals, no rounding.

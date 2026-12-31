@@ -11,6 +11,7 @@ export default function SiteFooter() {
         <Link href="/invoice">Create an invoice</Link>
         <Link href="/pay">Pay an invoice</Link>
         <Link href="/dashboard">Dashboard</Link>
+        <Link href="/account">Company account</Link>
         <Link href="/#how-it-works">How it works</Link>
         <Link href="/mainnet">Our mainnet invoices</Link>
         <a href={GITHUB_URL}>GitHub</a>
