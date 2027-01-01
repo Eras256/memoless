@@ -3,7 +3,7 @@
 Start with [the steps in the README](README.md#for-judges-60-seconds): the first five need no wallet and nothing to install. This page is for checking what we say. To check it all at once, `npm install && npm run verify` looks up the 95 transactions and 7 contracts cited here and in the docs, on Stellar's public servers. No keys, about 10 seconds.
 
 - **Site:** https://eras256.github.io/memoless/
-- **Video, 78 seconds:** https://eras256.github.io/memoless/demo.mp4
+- **Video, 78 seconds:** https://eras256.github.io/memoless/demo.mp4 ([scene by scene](docs/evidence.md#the-video))
 - **Factory on testnet:** [`CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK`](https://stellar.expert/explorer/testnet/contract/CC4LPNCU4H7CFBB7FIQQDAREGI5Y37JE2Z5HRUSAK4OYCRRKQBAS4QAK)
 - **Factory on mainnet, our own test:** [`CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4`](https://stellar.expert/explorer/public/contract/CCFXY2JMUQXXYTIO7FBTODK5HHR5JAZ7WQTCZXFKJKJXEZB3PMZWGDA4)
 - **The version we submitted:** [`full-orbit`](https://github.com/Eras256/memoless/releases/tag/full-orbit)

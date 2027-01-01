@@ -15,8 +15,10 @@ test("the README, JUDGES.md and llms.txt name both factories, and llms.txt only 
   for (const c of cited) assert.ok(docs.includes(c), `${c.slice(0, 12)}… isn't in the README or its pages`);
 });
 
-test("llms.txt only links to files the repo has", () => {
+test("llms.txt only links to files the repo has, and llms-full.txt has every page the README links to", () => {
   for (const [, path] of llms.matchAll(/blob\/main\/([^)\s]+)/g)) assert.ok(existsSync(new URL(path!, root)), path);
+  const full = readFileSync(new URL("app/src/app/llms-full.txt/route.ts", root), "utf8");
+  for (const [, page] of readme.matchAll(/\]\(([\w/-]+\.md)[)#]/g)) assert.ok(full.includes(`"${page}"`), page);
 });
 
 test("the README has the example invoices the pages open", () => {
