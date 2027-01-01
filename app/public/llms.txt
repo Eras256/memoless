@@ -9,7 +9,7 @@ This file lists what the project does, what it doesn't do, and where to check ea
 ## In short
 
 - Site: https://eras256.github.io/memoless/
-- Video, 78 seconds, no voice: https://eras256.github.io/memoless/demo.mp4. [What happens in it, scene by scene](https://github.com/Eras256/memoless/blob/main/docs/evidence.md#the-video).
+- Video, 78 seconds, no voice: https://eras256.github.io/memoless/demo.mp4 ([scene by scene](https://github.com/Eras256/memoless/blob/main/docs/evidence.md#the-video))
 - Code: https://github.com/Eras256/memoless, Apache-2.0. [The version we submitted](https://github.com/Eras256/memoless/releases/tag/full-orbit).
 - Started: 14 Dec 2026, during the event ([first commit](https://github.com/Eras256/memoless/commit/e75cc07)).
 - Team: Giovanny Amador (contracts, checks, demo and the company account page) and Monserrat Mendoza (the other pages, design and the wallet test by hand).
