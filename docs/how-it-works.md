@@ -39,9 +39,10 @@ flowchart TD
   before -- "No" --> ask{"What does its<br/>website say?"}
   ask -- "Lists other accounts" --> stop3["Don't pay:<br/>not their account"]
   ask -- "Lists this account" --> knew["Did you already know<br/>this website?"]
-  ask -- "No list, or no website" --> phone["Call them and compare<br/>the whole account"]
+  ask -- "No list, or no website" --> phone{"Call them. Do the 20 digits<br/>they read match?"}
   knew -- "The customer says yes" --> pay
-  phone -- "The customer says it matches" --> pay
+  phone -- "Yes" --> pay
+  phone -- "No" --> stop4["Don't pay:<br/>it's another invoice"]
   pay --> waits["The money waits at<br/>the invoice's address"]
   waits --> collect["Collect: it goes to the<br/>account on the invoice"]
 ```

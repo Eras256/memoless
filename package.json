@@ -1,6 +1,9 @@
 {
   "name": "memoless",
   "version": "0.0.1",
+  "description": "Works out an invoice's Stellar address from the invoice itself, and says whether to pay it.",
+  "homepage": "https://eras256.github.io/memoless/",
+  "repository": "github:Eras256/memoless",
   "private": true,
   "type": "module",
   "exports": {

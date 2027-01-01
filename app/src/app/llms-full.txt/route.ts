@@ -5,7 +5,7 @@ import { GITHUB_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const FILES = ["README.md", "JUDGES.md", "docs/how-it-works.md", "docs/evidence.md", "docs/comparison.md", "docs/testers.md", "docs/limits.md", "docs/self-review.md"];
+const FILES = ["README.md", "JUDGES.md", "docs/how-it-works.md", "docs/evidence.md", "docs/comparison.md", "docs/testers.md", "docs/limits.md", "docs/self-review.md", "spec/README.md", "AGENTS.md", "SECURITY.md"];
 
 export function GET() {
   // Links to files in the repo only work from the repo: make them absolute.
